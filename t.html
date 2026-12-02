@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>زیوان | گالری طلای لوکس</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Lenis (نسخه پایدار) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #070f1a;
+      --bg-blue: #0a1628;
+      --gold: #d4af37;
+      --gold-light: #f5e6c8;
+      --gold-soft: rgba(212, 175, 55, 0.15);
+      --text: #f8f4e8;
+      --text-muted: #a8b2c4;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 1;
+      padding: 0 24px;
+    }
+
+    .hero-logo {
+      font-size: clamp(3.5rem, 10vw, 7rem);
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .hero-tagline {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 300;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+      margin-bottom: 3rem;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .hero-btn {
+      display: inline-block;
+      padding: 16px 48px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      transition: all 0.4s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      background: transparent;
+    }
+
+    .hero-btn:hover {
+      background: var(--gold);
+      color: var(--bg-deep);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      opacity: 0;
+    }
+
+    /* PRICE BAR */
+    .price-bar {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, rgba(10,22,40,0.95), rgba(7,15,26,0.98));
+      border-top: 1px solid var(--gold-soft);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 28px 24px;
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .price-item {
+      text-align: center;
+    }
+
+    .price-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .price-value {
+      font-size: 1.6rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* TRUST */
+    .trust {
+      position: relative;
+      z-index: 2;
+      padding: 100px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .trust-card {
+      text-align: center;
+      padding: 30px 20px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(10, 22, 40, 0.4);
+      transition: all 0.4s ease;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .trust-card:hover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .trust-icon {
+      font-size: 1.8rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .trust-title {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--gold-light);
+    }
+
+    .trust-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* PRODUCTS */
+    .products {
+      position: relative;
+      z-index: 2;
+      padding: 80px 24px 120px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300;
+      color: var(--gold);
+      margin-bottom: 60px;
+      letter-spacing: 0.1em;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+    }
+
+    .product-card {
+      background: rgba(10, 22, 40, 0.5);
+      border: 1px solid var(--gold-soft);
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0;
+      transform: translateY(50px);
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .product-image {
+      height: 280px;
+      background: linear-gradient(145deg, #0d1a2d, #07101c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.08), transparent 70%);
+    }
+
+    .jewelry-placeholder {
+      font-size: 4.5rem;
+      color: var(--gold);
+      opacity: 0.7;
+      transition: all 0.5s ease;
+    }
+
+    .product-card:hover .jewelry-placeholder {
+      transform: scale(1.15);
+      opacity: 1;
+    }
+
+    .product-info {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .product-name {
+      font-size: 1.15rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .product-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .product-price {
+      font-size: 1.25rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 60px 24px;
+      text-align: center;
+      border-top: 1px solid var(--gold-soft);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer .logo {
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+      letter-spacing: 0.15em;
+    }
+
+    @media (max-width: 600px) {
+      .price-bar { gap: 30px; }
+      .product-image { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+
+  <section class="hero">
+    <div class="hero-logo">زیوان</div>
+    <div class="hero-tagline">طلای خالص · اجرت پایین · ارسال رایگان</div>
+    <a href="#products" class="hero-btn">ورود به گالری</a>
+    <div class="scroll-cue">Scroll to explore</div>
+  </section>
+
+  <div class="price-bar">
+    <div class="price-item">
+      <div class="price-label">قیمت لحظه‌ای طلا ۱۸ عیار</div>
+      <div class="price-value">۳٬۲۴۵٬۰۰۰ تومان</div>
+    </div>
+    <div class="price-item">
+      <div class="price-label">قیمت سکه تمام</div>
+      <div class="price-value">۳۸٬۹۵۰٬۰۰۰ تومان</div>
+    </div>
+  </div>
+
+  <section class="trust">
+    <div class="trust-card">
+      <div class="trust-icon">✦</div>
+      <div class="trust-title">فاکتور رسمی</div>
+      <div class="trust-desc">تمام محصولات با فاکتور معتبر اتحادیه طلا و جواهر</div>
+    </div>
+    <div class="trust-card">
+      <div class="trust-icon">✧</div>
+      <div class="trust-title">ارسال رایگان</div>
+      <div class="trust-desc">ارسال رایگان به سراسر کشور با بسته‌بندی امن و بیمه</div>
+    </div>
+    <div class="trust-card">
+      <div class="trust-icon">❖</div>
+      <div class="trust-title">ضمانت اصالت</div>
+      <div class="trust-desc">تضمین عیار و اصالت طلا با امکان برگشت ۷ روزه</div>
+    </div>
+  </section>
+
+  <section class="products" id="products">
+    <h2 class="section-title">منتخب گالری</h2>
+    
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-image"><div class="jewelry-placeholder">○</div></div>
+        <div class="product-info">
+          <div class="product-name">گردنبند مینیمال</div>
+          <div class="product-meta">وزن: ۴.۲ گرم · اجرت: ۸٪</div>
+          <div class="product-price">۱۵٬۸۹۰٬۰۰۰ تومان</div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-image"><div class="jewelry-placeholder">◎</div></div>
+        <div class="product-info">
+          <div class="product-name">گوشواره ظریف</div>
+          <div class="product-meta">وزن: ۲.۸ گرم · اجرت: ۹٪</div>
+          <div class="product-price">۱۰٬۴۵۰٬۰۰۰ تومان</div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-image"><div class="jewelry-placeholder">◉</div></div>
+        <div class="product-info">
+          <div class="product-name">دستبند کلاسیک</div>
+          <div class="product-meta">وزن: ۶.۱ گرم · اجرت: ۷٪</div>
+          <div class="product-price">۲۲٬۳۰۰٬۰۰۰ تومان</div>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-image"><div class="jewelry-placeholder">◈</div></div>
+        <div class="product-info">
+          <div class="product-name">انگشتر ساده</div>
+          <div class="product-meta">وزن: ۳.۴ گرم · اجرت: ۸٪</div>
+          <div class="product-price">۱۲٬۷۸۰٬۰۰۰ تومان</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">زیوان</div>
+    <p>گالری طلای لوکس · خرید مستقیم با اجرت مناسب</p>
+  </footer>
+
+  <script>
+    // Particles
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let width, height;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 1.8 + 0.4;
+        this.speedX = (Math.random() - 0.5) * 0.25;
+        this.speedY = (Math.random() - 0.5) * 0.25;
+        this.opacity = Math.random() * 0.45 + 0.1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.reset();
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) particles.push(new Particle());
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Lenis + GSAP (روش درست و پایدار)
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5
+    });
+
+    // اتصال Lenis به GSAP
+    lenis.on('scroll', ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+
+    gsap.ticker.lagSmoothing(0);
+
+    // GSAP Animations
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero
+    gsap.to('.hero-logo', { opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', delay: 0.2 });
+    gsap.to('.hero-tagline', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.5 });
+    gsap.to('.hero-btn', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 0.8 });
+    gsap.to('.scroll-cue', { opacity: 0.6, duration: 1, delay: 1.3 });
+
+    // Trust cards
+    gsap.to('.trust-card', {
+      opacity: 1,
+      y: 0,
+      duration: 0.9,
+      stagger: 0.15,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.trust',
+        start: 'top 80%',
+      }
+    });
+
+    // Title
+    gsap.to('.section-title', {
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.section-title',
+        start: 'top 85%',
+      }
+    });
+
+    // Products
+    gsap.to('.product-card', {
+      opacity: 1,
+      y: 0,
+      duration: 0.9,
+      stagger: 0.12,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.product-grid',
+        start: 'top 80%',
+      }
+    });
+  </script>
+</body>
+</html>
