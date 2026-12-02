@@ -124,3 +124,24 @@ class ProductImage(models.Model):
         verbose_name = 'تصویر محصول'
         verbose_name_plural = 'تصاویر محصول'
         ordering = ['order']
+
+class ProductReview(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='reviews',
+        verbose_name='محصول',
+    )
+    name = models.CharField('نام', max_length=100)
+    text = models.TextField('متن نظر')
+    rating = models.PositiveSmallIntegerField('امتیاز', default=5)  # 1 تا 5
+    is_approved = models.BooleanField('تایید شده', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.name} - {self.product.name} ({self.rating})'
+
+    class Meta:
+        verbose_name = 'نظر محصول'
+        verbose_name_plural = 'نظرات محصولات'
+        ordering = ['-created_at']

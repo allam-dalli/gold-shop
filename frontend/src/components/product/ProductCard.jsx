@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Gem, Play, Pause, GitCompare, Loader2, Eye, AlertCircle } from 'lucide-react';
 import { m, useMotionValue, useTransform, useSpring } from 'framer-motion';
 
-const PLACEHOLDER_GRADIENT =
-  'bg-gradient-to-br from-[#F5EDD8] to-[#E8D9B0]';
+const PLACEHOLDER_GRADIENT = 'bg-gradient-to-br from-[#F5EDD8] to-[#E8D9B0]';
 
 const formatPrice = (num) => {
   if (num == null || isNaN(num)) return '۰';
@@ -21,16 +20,16 @@ const getVariants = (p) => {
   return p.variants.filter((v) => v.is_active !== false);
 };
 
-const getWeights = (p) => {
-  return getVariants(p)
+const getWeights = (p) =>
+  getVariants(p)
     .map((v) => Number(v.weight))
     .filter((w) => !isNaN(w) && w > 0);
-};
 
 const getTotalStock = (p) =>
   getVariants(p).reduce((s, v) => s + (Number(v.stock) || 0), 0);
 
 const getMainImage = (p) => {
+  if (p?.main_image) return p.main_image;
   if (!p || !Array.isArray(p.images) || !p.images.length) return null;
   const main = p.images.find((i) => i.is_main) || p.images[0];
   return main?.image_url || main?.url || main?.image || null;
@@ -38,14 +37,22 @@ const getMainImage = (p) => {
 
 const getMinPrice = (p, goldRate) => {
   if (!goldRate) return null;
+
   const weights = getWeights(p);
-  if (!weights.length) return null;
-  const minWeight = Math.min(...weights);
+  const minWeight = weights.length
+    ? Math.min(...weights)
+    : p?.min_weight != null
+    ? Number(p.min_weight)
+    : null;
+
+  if (!minWeight || isNaN(minWeight)) return null;
+
   const karat = Number(p.karat) || 18;
   const goldValue = minWeight * (goldRate / 18) * karat;
   const making = goldValue * ((parseFloat(p.making_charge_percent) || 0) / 100);
   const profit = (goldValue + making) * ((parseFloat(p.profit_percent) || 0) / 100);
   const vat = (goldValue + making + profit) * 0.09;
+
   return {
     total: goldValue + making + profit + vat,
     weight: minWeight,
@@ -62,7 +69,7 @@ const cardVariants = {
   }),
 };
 
-function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideoId }) {
+function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingVideoId }) {
   const [isFavorite, setIsFavorite] = useState(false);
   const [isComparing, setIsComparing] = useState(false);
   const [showHeartAnim, setShowHeartAnim] = useState(false);
@@ -74,28 +81,54 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [12, -12]), { stiffness: 300, damping: 30 });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, 12]), { stiffness: 300, damping: 30 });
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [12, -12]), {
+    stiffness: 300,
+    damping: 30,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, 12]), {
+    stiffness: 300,
+    damping: 30,
+  });
 
-  const isVideoPlaying = playingVideoId === product.id;
+  const canControlVideo = typeof setPlayingVideoId === 'function';
+  const isVideoPlaying = canControlVideo && playingVideoId === product.id;
+  const hasVideo = Boolean(product.video_url);
 
-  // 🖼️ داده‌های واقعی API
   const mainImage = getMainImage(product);
   const weights = getWeights(product);
+
+  const minWeight = weights.length
+    ? Math.min(...weights)
+    : product.min_weight != null
+    ? Number(product.min_weight)
+    : null;
+
+  const maxWeight = weights.length
+    ? Math.max(...weights)
+    : product.max_weight != null
+    ? Number(product.max_weight)
+    : null;
+
+  const hasMultiWeight =
+    minWeight != null && maxWeight != null && minWeight !== maxWeight;
+
   const totalStock = getTotalStock(product);
-  const isOutOfStock = totalStock <= 0;
-  const minWeight = weights.length ? Math.min(...weights) : null;
-  const maxWeight = weights.length ? Math.max(...weights) : null;
-  const hasMultiWeight = weights.length > 1;
+
+  const isOutOfStock =
+    product.in_stock === false ||
+    (product.in_stock == null && totalStock <= 0 && minWeight == null);
+
   const karat = Number(product.karat) || 18;
   const priceInfo = getMinPrice(product, goldRate);
 
   useEffect(() => {
     const sync = () => {
-      const favs = JSON.parse(localStorage.getItem('wishlist') || '[]');
-      const comp = JSON.parse(localStorage.getItem('compare_list') || '[]');
-      setIsFavorite(favs.includes(product.id));
-      setIsComparing(comp.includes(product.id));
+      try {
+        const favs = JSON.parse(localStorage.getItem('wishlist') || '[]');
+        const comp = JSON.parse(localStorage.getItem('compare_list') || '[]');
+        setIsFavorite(favs.includes(product.id));
+        setIsComparing(comp.includes(product.id));
+      } catch {}
     };
     sync();
     window.addEventListener('wishlistUpdated', sync);
@@ -149,60 +182,71 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
     mouseY.set(0);
   };
 
+  // 🖱️ دسکتاپ: با ورود موس ویدیو پلی شود، با خروج متوقف
   const handleMouseEnter = () => {
+    if (!hasVideo || !canControlVideo) return;
     if (window.matchMedia('(hover: none)').matches) return;
-    if (product.video_url) setPlayingVideoId(product.id);
+    setPlayingVideoId(product.id);
   };
 
   const handleMouseLeave = () => {
+    if (!hasVideo || !canControlVideo) return;
     if (window.matchMedia('(hover: none)').matches) return;
-    if (product.video_url) setPlayingVideoId(null);
+    setPlayingVideoId(null);
   };
 
-  const handleTouchStart = () => {
-    if (product.video_url) setPlayingVideoId(product.id);
-  };
-
-  const handleTouchEnd = () => {
-    if (product.video_url) setPlayingVideoId(null);
+  // 📱 موبایل: با لمس ناحیه ویدیو، پلی/پاز شود (بدون رفتن به صفحه محصول)
+  const handleVideoAreaClick = (e) => {
+    if (!hasVideo || !canControlVideo) return;
+    if (!window.matchMedia('(hover: none)').matches) return; // فقط دستگاه لمسی
+    e.preventDefault();
+    e.stopPropagation();
+    setPlayingVideoId(isVideoPlaying ? null : product.id);
   };
 
   const toggleVideo = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!product.video_url) return;
+    if (!hasVideo || !canControlVideo) return;
     setPlayingVideoId(isVideoPlaying ? null : product.id);
   };
 
   const toggleFavorite = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const list = JSON.parse(localStorage.getItem('wishlist') || '[]');
-    const currently = list.includes(product.id);
-    const newList = currently ? list.filter((id) => id !== product.id) : [...list, product.id];
-    if (!currently) {
-      setShowHeartAnim(true);
-      setTimeout(() => setShowHeartAnim(false), 600);
-    }
-    localStorage.setItem('wishlist', JSON.stringify(newList));
-    window.dispatchEvent(new Event('wishlistUpdated'));
+    try {
+      const list = JSON.parse(localStorage.getItem('wishlist') || '[]');
+      const currently = list.includes(product.id);
+      const newList = currently ? list.filter((id) => id !== product.id) : [...list, product.id];
+      if (!currently) {
+        setShowHeartAnim(true);
+        setTimeout(() => setShowHeartAnim(false), 600);
+      }
+      localStorage.setItem('wishlist', JSON.stringify(newList));
+      window.dispatchEvent(new Event('wishlistUpdated'));
+    } catch {}
   };
 
   const toggleCompare = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const list = JSON.parse(localStorage.getItem('compare_list') || '[]');
-    const currently = list.includes(product.id);
-    if (currently) {
-      localStorage.setItem('compare_list', JSON.stringify(list.filter((id) => id !== product.id)));
-    } else {
-      if (list.length >= 4) {
-        alert('حداکثر ۴ محصول را می‌توانید مقایسه کنید.');
-        return;
+    try {
+      const list = JSON.parse(localStorage.getItem('compare_list') || '[]');
+      const currently = list.includes(product.id);
+      if (currently) {
+        localStorage.setItem(
+          'compare_list',
+          JSON.stringify(list.filter((id) => id !== product.id))
+        );
+      } else {
+        if (list.length >= 4) {
+          alert('حداکثر ۴ محصول را می‌توانید مقایسه کنید.');
+          return;
+        }
+        localStorage.setItem('compare_list', JSON.stringify([...list, product.id]));
       }
-      localStorage.setItem('compare_list', JSON.stringify([...list, product.id]));
-    }
-    window.dispatchEvent(new Event('compareUpdated'));
+      window.dispatchEvent(new Event('compareUpdated'));
+    } catch {}
   };
 
   return (
@@ -224,19 +268,21 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
         >
           <m.div
             className="absolute inset-0 rounded-3xl pointer-events-none z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-            style={{ background: 'radial-gradient(circle at 50% 0%, rgba(201,169,97,0.12), transparent 70%)' }}
+            style={{
+              background:
+                'radial-gradient(circle at 50% 0%, rgba(201,169,97,0.12), transparent 70%)',
+            }}
           />
 
-          {/* 📸 تصویر / ویدیو */}
           <div
             className="relative aspect-square overflow-hidden touch-manipulation"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            onTouchCancel={handleTouchEnd}
+            onClick={handleVideoAreaClick}
           >
-            <div className={`absolute inset-0 ${PLACEHOLDER_GRADIENT} flex flex-col items-center justify-center`}>
+            <div
+              className={`absolute inset-0 ${PLACEHOLDER_GRADIENT} flex flex-col items-center justify-center`}
+            >
               <Gem size={56} className="text-[#C9A961]/60" strokeWidth={1.2} />
               <span className="text-xs mt-3 text-[#1E3A5F]/50">بدون تصویر</span>
             </div>
@@ -248,13 +294,15 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
                 referrerPolicy="no-referrer"
                 loading={index < 4 ? 'eager' : 'lazy'}
                 onError={() => setImageError(true)}
-                className={`relative z-10 w-full h-full object-cover ${isVideoPlaying ? 'opacity-0' : 'opacity-100'}`}
+                className={`relative z-10 w-full h-full object-cover ${
+                  isVideoPlaying ? 'opacity-0' : 'opacity-100'
+                }`}
                 whileHover={{ scale: 1.08 }}
                 transition={{ duration: 0.6, ease: 'easeOut' }}
               />
             )}
 
-            {product.video_url && (
+            {hasVideo && (
               <video
                 ref={videoRef}
                 src={product.video_url}
@@ -274,19 +322,24 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
               </div>
             )}
 
-            {product.video_url && (
+            {/* دکمه پلی/پاز (فقط موبایل) */}
+            {hasVideo && canControlVideo && (
               <m.button
                 onClick={toggleVideo}
                 onTouchStart={(e) => e.stopPropagation()}
                 onTouchEnd={(e) => e.stopPropagation()}
                 whileTap={{ scale: 0.85 }}
-                className="absolute bottom-14 left-3 z-30 lg:hidden w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white flex items-center justify-center shadow-lg"
+                className="absolute bottom-14 left-3 z-30 lg:hidden w-10 h-10 rounded-full bg-black/60 backdrop-blur-md text-white flex items-center justify-center shadow-lg"
+                aria-label={isVideoPlaying ? 'توقف ویدیو' : 'پخش ویدیو'}
               >
-                {isVideoPlaying ? <Pause size={16} fill="white" /> : <Play size={16} fill="white" />}
+                {isVideoPlaying ? (
+                  <Pause size={16} fill="white" />
+                ) : (
+                  <Play size={16} fill="white" />
+                )}
               </m.button>
             )}
 
-            {/* بج‌ها */}
             <div className="absolute top-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
               {product.is_new && (
                 <m.span
@@ -320,7 +373,6 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
               )}
             </div>
 
-            {/* علاقه‌مندی */}
             <m.button
               onClick={toggleFavorite}
               onTouchStart={(e) => e.stopPropagation()}
@@ -329,12 +381,17 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
               whileTap={{ scale: 0.85 }}
               className="absolute top-3 left-3 z-20 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center"
             >
-              <m.div animate={showHeartAnim ? { scale: [1, 1.5, 1] } : {}} transition={{ duration: 0.4 }}>
-                <Heart size={18} className={isFavorite ? 'fill-red-500 text-red-500' : 'text-gray-500'} />
+              <m.div
+                animate={showHeartAnim ? { scale: [1, 1.5, 1] } : {}}
+                transition={{ duration: 0.4 }}
+              >
+                <Heart
+                  size={18}
+                  className={isFavorite ? 'fill-red-500 text-red-500' : 'text-gray-500'}
+                />
               </m.div>
             </m.button>
 
-            {/* مقایسه */}
             <m.button
               onClick={toggleCompare}
               onTouchStart={(e) => e.stopPropagation()}
@@ -348,7 +405,6 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
               {isComparing ? 'در مقایسه' : 'مقایسه'}
             </m.button>
 
-            {/* نوار مشاهده جزئیات */}
             <div
               className="absolute bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-2 py-3 border-t border-white/30 transition-all duration-400 md:translate-y-full md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100"
               style={{
@@ -362,14 +418,13 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
             </div>
           </div>
 
-          {/* 📝 اطلاعات محصول */}
           <div className="p-5 flex flex-col flex-1 relative z-10">
             <h3 className="text-sm md:text-base font-bold text-[#1E3A5F] mb-2 line-clamp-1 group-hover:text-[#C9A961] transition-colors">
               {product.name}
             </h3>
 
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 flex-wrap">
-              {weights.length > 0 && (
+              {minWeight != null && (
                 <span className="bg-gradient-to-r from-gray-50 to-gray-100 px-2 py-0.5 rounded-full text-[11px] border border-gray-100">
                   {hasMultiWeight
                     ? `${formatWeight(minWeight)} تا ${formatWeight(maxWeight)} گرم`
@@ -389,7 +444,9 @@ function ProductCard({ product, goldRate, index, playingVideoId, setPlayingVideo
                   </p>
                   <p
                     className={`text-lg font-bold transition-colors ${
-                      isOutOfStock ? 'text-gray-400' : 'text-[#1E3A5F] group-hover:text-[#C9A961]'
+                      isOutOfStock
+                        ? 'text-gray-400'
+                        : 'text-[#1E3A5F] group-hover:text-[#C9A961]'
                     }`}
                     dir="ltr"
                   >

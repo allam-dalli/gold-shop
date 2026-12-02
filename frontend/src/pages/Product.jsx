@@ -2,10 +2,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Heart, ShoppingBag, Scale, Gem, ShieldCheck, Truck, RotateCcw,
-  Star, ChevronLeft, ChevronRight, ZoomIn, Bell, Share2,
-  CheckCircle2, AlertCircle, Minus, Plus, Sparkles, Award,
-  MessageCircle, ArrowRight,
+  Heart, ShoppingBag, Scale, ShieldCheck, Truck, RotateCcw,
+  ChevronLeft, ChevronRight, ZoomIn, Bell, Share2,
+  CheckCircle2, AlertCircle, Minus, Plus, Sparkles, Award, Star,
+  ArrowRight, GitCompare,
 } from 'lucide-react';
 import api from '../services/api';
 import useGoldPrice from '../hooks/useGoldPrice';
@@ -13,12 +13,16 @@ import { useCart } from '../contexts/CartContext';
 import { useWishlist } from '../contexts/WishlistContext';
 import CountUp from '../components/ui/CountUp';
 import ProductCard from '../components/product/ProductCard';
+import CompareDrawer from '../components/product/CompareDrawer';
 
 const VAT_PERCENT = 9;
 const PRICE_LOCK_MINUTES = 15;
 
 const PLACEHOLDER =
   'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect fill="%23f3f4f6" width="400" height="400"/><text x="50%" y="50%" text-anchor="middle" fill="%239ca3af" font-size="16">تصویر موجود نیست</text></svg>';
+
+const COLOR_LABELS = { yellow: 'زرد', white: 'سفید', rose: 'رزگلد' };
+const BRILLIANCE_LABELS = { polished: 'براق', matte: 'مات', mirror: 'آینه‌ای' };
 
 const formatPrice = (num) => {
   if (num == null || isNaN(num)) return '۰';
@@ -105,6 +109,16 @@ export default function Product() {
   const [lockRemaining, setLockRemaining] = useState(PRICE_LOCK_MINUTES * 60);
   const [toast, setToast] = useState(null);
 
+  const [showPriceAlert, setShowPriceAlert] = useState(false);
+  const [alertPrice, setAlertPrice] = useState('');
+  const [compareIds, setCompareIds] = useState([]);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [playingVideoId, setPlayingVideoId] = useState(null);
+  const [compareProducts, setCompareProducts] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [reviewName, setReviewName] = useState('');
+  const [reviewText, setReviewText] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
   const galleryRef = useRef(null);
 
   const showToast = (msg) => {
@@ -123,6 +137,12 @@ export default function Product() {
         setProduct(res.data);
         setSelectedWeight(pickWeight(res.data));
         setSelectedImage(0);
+        try {
+          const saved = JSON.parse(localStorage.getItem(`reviews_${res.data.id}`) || '[]');
+          setReviews(Array.isArray(saved) ? saved : []);
+        } catch {
+          setReviews([]);
+        }
         try {
           const cat = categoryName(res.data.category);
           const simRes = await api.get(
@@ -152,6 +172,42 @@ export default function Product() {
     return () => clearInterval(interval);
   }, [selectedWeight, goldRate]);
 
+  useEffect(() => {
+    const sync = () => {
+      try {
+        const ids = JSON.parse(localStorage.getItem('compare_list') || '[]');
+        setCompareIds(ids);
+      } catch {
+        setCompareIds([]);
+      }
+    };
+    sync();
+    window.addEventListener('compareUpdated', sync);
+    return () => window.removeEventListener('compareUpdated', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!compareIds.length) {
+      setCompareProducts([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api.get('/products/');
+        const all = res.data.results || res.data || [];
+        if (!cancelled) {
+          setCompareProducts(all.filter((p) => compareIds.includes(p.id)));
+        }
+      } catch {
+        if (!cancelled) setCompareProducts([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [compareIds]);
+
   const effectiveWeight = selectedWeight ?? pickWeight(product) ?? 0;
   const totalStock = getStock(product);
   const selectedStock = getStockForWeight(product, effectiveWeight);
@@ -174,6 +230,7 @@ export default function Product() {
   }, [product, goldRate, effectiveWeight]);
 
   const inWishlist = product ? isInWishlist(product.id) : false;
+  const inCompare = product ? compareIds.includes(product.id) : false;
 
   const handleAddToCart = () => {
     if (!product || !price || selectedStock <= 0) return;
@@ -215,35 +272,76 @@ export default function Product() {
     } catch {}
   };
 
-  const handlePriceAlert = () => {
-    const val = window.prompt('قیمت هدف (تومان) را وارد کنید:');
-    if (val && !isNaN(val) && Number(val) > 0) {
-      try {
-        localStorage.setItem(`price_alert_${product.id}`, String(Number(val)));
-        showToast('هشدار قیمت ثبت شد');
-      } catch {
-        showToast('ثبت هشدار ناموفق بود');
+  const handleCompare = () => {
+    if (!product) return;
+    try {
+      const list = JSON.parse(localStorage.getItem('compare_list') || '[]');
+      const exists = list.includes(product.id);
+
+      if (exists) {
+        const next = list.filter((id) => id !== product.id);
+        localStorage.setItem('compare_list', JSON.stringify(next));
+        window.dispatchEvent(new Event('compareUpdated'));
+        showToast('از لیست مقایسه حذف شد');
+        return;
       }
+
+      if (list.length >= 4) {
+        showToast('حداکثر ۴ محصول قابل مقایسه است');
+        return;
+      }
+
+      localStorage.setItem('compare_list', JSON.stringify([...list, product.id]));
+      window.dispatchEvent(new Event('compareUpdated'));
+      showToast('به لیست مقایسه اضافه شد');
+    } catch {
+      showToast('عملیات مقایسه ناموفق بود');
     }
   };
 
-  const handleCompare = () => {
+  const handleClearCompare = () => {
+    localStorage.setItem('compare_list', '[]');
+    window.dispatchEvent(new Event('compareUpdated'));
+    setIsCompareOpen(false);
+  };
+
+  const submitReview = () => {
+    if (!product) return;
+    if (!reviewName.trim() || !reviewText.trim()) {
+      showToast('نام و متن نظر را وارد کنید');
+      return;
+    }
+    const item = {
+      id: Date.now(),
+      name: reviewName.trim(),
+      text: reviewText.trim(),
+      rating: reviewRating,
+      date: new Date().toLocaleDateString('fa-IR'),
+    };
+    const next = [item, ...reviews];
+    setReviews(next);
     try {
-      const list = JSON.parse(localStorage.getItem('compare') || '[]');
-      if (list.find((p) => p.id === product.id)) {
-        showToast('این محصول قبلاً اضافه شده');
-        return;
-      }
-      list.push({
-        id: product.id,
-        slug: product.slug,
-        name: product.name,
-        image: normalizeImages(product.images)[0] || PLACEHOLDER,
-      });
-      localStorage.setItem('compare', JSON.stringify(list));
-      showToast('به لیست مقایسه اضافه شد');
+      localStorage.setItem(`reviews_${product.id}`, JSON.stringify(next));
+    } catch {}
+    setReviewName('');
+    setReviewText('');
+    setReviewRating(5);
+    showToast('نظر شما ثبت شد');
+  };
+
+  const submitPriceAlert = () => {
+    if (!product) return;
+    if (!alertPrice || isNaN(alertPrice) || Number(alertPrice) <= 0) {
+      showToast('قیمت معتبر وارد کنید');
+      return;
+    }
+    try {
+      localStorage.setItem(`price_alert_${product.id}`, String(Number(alertPrice)));
+      setShowPriceAlert(false);
+      setAlertPrice('');
+      showToast('هشدار قیمت ثبت شد');
     } catch {
-      showToast('افزودن به مقایسه ناموفق بود');
+      showToast('ثبت هشدار ناموفق بود');
     }
   };
 
@@ -310,7 +408,9 @@ export default function Product() {
                 {displayImages.length > 1 && (
                   <>
                     <button
-                      onClick={() => setSelectedImage((i) => (i - 1 + displayImages.length) % displayImages.length)}
+                      onClick={() =>
+                        setSelectedImage((i) => (i - 1 + displayImages.length) % displayImages.length)
+                      }
                       className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-lg hover:bg-white transition-all opacity-0 group-hover:opacity-100"
                     >
                       <ChevronRight size={20} className="text-[#1E3A5F]" />
@@ -326,10 +426,14 @@ export default function Product() {
 
                 <div className="absolute top-3 right-3 flex flex-col gap-2">
                   {product.is_new && (
-                    <span className="px-3 py-1 rounded-full bg-[#C9A961] text-white text-xs font-bold shadow-lg">جدید</span>
+                    <span className="px-3 py-1 rounded-full bg-[#C9A961] text-white text-xs font-bold shadow-lg">
+                      جدید
+                    </span>
                   )}
                   {product.is_bestseller && (
-                    <span className="px-3 py-1 rounded-full bg-[#1E3A5F] text-white text-xs font-bold shadow-lg">پرفروش</span>
+                    <span className="px-3 py-1 rounded-full bg-[#1E3A5F] text-white text-xs font-bold shadow-lg">
+                      پرفروش
+                    </span>
                   )}
                 </div>
 
@@ -380,7 +484,9 @@ export default function Product() {
                 )}
                 <span className="text-xs text-gray-400">کد: {product.id}</span>
                 {totalStock <= 0 && (
-                  <span className="text-xs px-2 py-1 rounded-lg bg-red-50 text-red-600 font-medium">ناموجود</span>
+                  <span className="text-xs px-2 py-1 rounded-lg bg-red-50 text-red-600 font-medium">
+                    ناموجود
+                  </span>
                 )}
               </div>
               <h1 className="text-2xl md:text-3xl font-bold text-[#1E3A5F] mb-3 leading-tight">
@@ -388,44 +494,63 @@ export default function Product() {
               </h1>
             </div>
 
-            {/* وزن */}
+            {/* مشخصات سریع */}
             <div className="p-4 bg-white rounded-2xl border border-gray-200">
-              <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-bold text-[#1E3A5F] flex items-center gap-2">
-                  <Scale size={16} className="text-[#C9A961]" />
-                  وزن
-                </label>
-                <span className="text-xs text-gray-500">{formatWeight(effectiveWeight)} گرم</span>
-              </div>
-              {weightOptions.length > 1 ? (
-                <div className="grid grid-cols-3 gap-2">
-                  {weightOptions.map((w) => (
-                    <button
-                      key={w}
-                      onClick={() => setSelectedWeight(Number(w))}
-                      className={`py-2 rounded-xl text-sm font-bold transition-all ${
-                        Number(selectedWeight) === Number(w)
-                          ? 'bg-[#1E3A5F] text-white'
-                          : 'bg-gray-50 text-gray-600 border border-gray-200 hover:border-[#C9A961]'
-                      }`}
-                    >
-                      {formatWeight(w)} گرم
-                    </button>
-                  ))}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-[11px] text-gray-400 mb-1 flex items-center gap-1">
+                    <Scale size={11} className="text-[#C9A961]" />
+                    وزن
+                  </p>
+                  {weightOptions.length > 1 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {weightOptions.map((w) => (
+                        <button
+                          key={w}
+                          onClick={() => setSelectedWeight(Number(w))}
+                          className={`px-2 py-1 rounded-lg text-xs font-bold transition-all ${
+                            Number(selectedWeight) === Number(w)
+                              ? 'bg-[#1E3A5F] text-white'
+                              : 'bg-white text-gray-600 border border-gray-200'
+                          }`}
+                        >
+                          {formatWeight(w)}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm font-bold text-[#1E3A5F]">
+                      {effectiveWeight ? `${formatWeight(effectiveWeight)} گرم` : '—'}
+                    </p>
+                  )}
                 </div>
-              ) : (
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <CheckCircle2 size={14} className="text-green-500" />
-                  {effectiveWeight ? `${formatWeight(effectiveWeight)} گرم` : 'وزن ثبت نشده'}
-                </div>
-              )}
-            </div>
 
-            {/* عیار */}
-            <div className="flex items-center gap-3">
-              <Gem size={16} className="text-[#C9A961]" />
-              <span className="text-sm text-gray-600">عیار:</span>
-              <span className="text-sm font-bold text-[#1E3A5F]">{product.karat || 18} عیار</span>
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-[11px] text-gray-400 mb-1">عیار</p>
+                  <p className="text-sm font-bold text-[#1E3A5F]">{product.karat || 18} عیار</p>
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-[11px] text-gray-400 mb-1">اجرت</p>
+                  <p className="text-sm font-bold text-[#1E3A5F]">
+                    {parseFloat(product.making_charge_percent) || 0}٪
+                  </p>
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-[11px] text-gray-400 mb-1">رنگ</p>
+                  <p className="text-sm font-bold text-[#1E3A5F]">
+                    {COLOR_LABELS[product.color] || product.color || '—'}
+                  </p>
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-[11px] text-gray-400 mb-1">درخشندگی</p>
+                  <p className="text-sm font-bold text-[#1E3A5F]">
+                    {BRILLIANCE_LABELS[product.brilliance] || product.brilliance || '—'}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* کارت فاکتور */}
@@ -442,7 +567,9 @@ export default function Product() {
                       <m.span
                         animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
                         transition={{ duration: 2, repeat: Infinity }}
-                        className={`w-2 h-2 rounded-full ${rateLoading ? 'bg-yellow-500' : 'bg-green-500'}`}
+                        className={`w-2 h-2 rounded-full ${
+                          rateLoading ? 'bg-yellow-500' : 'bg-green-500'
+                        }`}
                       />
                       نرخ لحظه‌ای هر گرم {product.karat || 18} عیار
                     </div>
@@ -469,22 +596,36 @@ export default function Product() {
                       />
                     )}
                     {price.vat > 0 && (
-                      <PriceRow label={`مالیات بر ارزش افزوده (${VAT_PERCENT}٪)`} value={price.vat} />
+                      <PriceRow
+                        label={`مالیات بر ارزش افزوده (${VAT_PERCENT}٪)`}
+                        value={price.vat}
+                      />
                     )}
                   </div>
 
                   <div className="pt-4 border-t border-white/20">
                     <p className="text-xs text-gray-300 mb-1">مبلغ نهایی قابل پرداخت</p>
                     <div className="flex items-baseline gap-2">
-                      <CountUp end={price.total} duration={1} className="text-3xl font-bold text-[#C9A961]" />
+                      <CountUp
+                        end={price.total}
+                        duration={1}
+                        className="text-3xl font-bold text-[#C9A961]"
+                      />
                       <span className="text-gray-400 text-sm">تومان</span>
                     </div>
                   </div>
 
-                  <div className={`mt-3 flex items-center gap-2 text-xs ${lockRemaining > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                  <div
+                    className={`mt-3 flex items-center gap-2 text-xs ${
+                      lockRemaining > 0 ? 'text-green-400' : 'text-red-400'
+                    }`}
+                  >
                     <ShieldCheck size={14} />
                     {lockRemaining > 0 ? (
-                      <span>این قیمت تا {lockMinutes}:{String(lockSeconds).padStart(2, '0')} دیگر معتبر است</span>
+                      <span>
+                        این قیمت تا {lockMinutes}:{String(lockSeconds).padStart(2, '0')} دیگر
+                        معتبر است
+                      </span>
                     ) : (
                       <span>قیمت منقضی شده — در حال به‌روزرسانی</span>
                     )}
@@ -530,7 +671,12 @@ export default function Product() {
               >
                 <AnimatePresence mode="wait">
                   {addedToCart ? (
-                    <m.span key="added" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2">
+                    <m.span
+                      key="added"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2"
+                    >
                       <CheckCircle2 size={18} />
                       به سبد اضافه شد
                     </m.span>
@@ -540,7 +686,12 @@ export default function Product() {
                       ناموجود
                     </m.span>
                   ) : (
-                    <m.span key="add" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2">
+                    <m.span
+                      key="add"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2"
+                    >
                       <ShoppingBag size={18} />
                       افزودن به سبد خرید
                     </m.span>
@@ -560,10 +711,51 @@ export default function Product() {
                   showToast(inWishlist ? 'از علاقه‌مندی حذف شد' : 'به علاقه‌مندی اضافه شد');
                 }}
               />
-              <ActionBtn icon={Bell} label="هشدار قیمت" onClick={handlePriceAlert} />
-              <ActionBtn icon={Scale} label="مقایسه" onClick={handleCompare} />
+              <ActionBtn
+                icon={Bell}
+                label="هشدار قیمت"
+                active={showPriceAlert}
+                onClick={() => setShowPriceAlert((s) => !s)}
+              />
+              <ActionBtn
+                icon={GitCompare}
+                label={inCompare ? 'در مقایسه' : 'مقایسه'}
+                active={inCompare}
+                onClick={handleCompare}
+              />
               <ActionBtn icon={Share2} label="اشتراک" onClick={handleShare} />
             </div>
+
+            {/* کشوی هشدار قیمت */}
+            <AnimatePresence>
+              {showPriceAlert && (
+                <m.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 bg-white border border-gray-200 rounded-2xl space-y-3">
+                    <p className="text-sm text-gray-600">
+                      اگر قیمت به این مبلغ یا کمتر رسید، اطلاع داده می‌شود:
+                    </p>
+                    <input
+                      type="number"
+                      value={alertPrice}
+                      onChange={(e) => setAlertPrice(e.target.value)}
+                      placeholder="قیمت هدف (تومان)"
+                      className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961]"
+                    />
+                    <button
+                      onClick={submitPriceAlert}
+                      className="w-full h-11 rounded-xl bg-[#1E3A5F] text-white text-sm font-bold hover:bg-[#152A45] transition-colors"
+                    >
+                      ثبت هشدار
+                    </button>
+                  </div>
+                </m.div>
+              )}
+            </AnimatePresence>
 
             {/* نشان اعتماد */}
             <div className="grid grid-cols-2 gap-3">
@@ -586,6 +778,7 @@ export default function Product() {
             {[
               { id: 'description', label: 'توضیحات' },
               { id: 'specs', label: 'مشخصات' },
+              { id: 'reviews', label: `نظرات (${reviews.length.toLocaleString('fa-IR')})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -599,7 +792,11 @@ export default function Product() {
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                   />
                 )}
-                <span className={`relative z-10 ${activeTab === tab.id ? 'text-white' : 'text-gray-500'}`}>
+                <span
+                  className={`relative z-10 ${
+                    activeTab === tab.id ? 'text-white' : 'text-gray-500'
+                  }`}
+                >
                   {tab.label}
                 </span>
               </button>
@@ -620,16 +817,129 @@ export default function Product() {
                     {product.description || 'توضیحاتی برای این محصول ثبت نشده است.'}
                   </div>
                 )}
+
                 {activeTab === 'specs' && (
                   <div className="grid md:grid-cols-2 gap-4">
                     <SpecRow label="وزن" value={`${formatWeight(effectiveWeight)} گرم`} />
                     <SpecRow label="عیار" value={`${product.karat || 18} عیار`} />
+                    <SpecRow
+                      label="رنگ"
+                      value={COLOR_LABELS[product.color] || product.color || '—'}
+                    />
+                    <SpecRow
+                      label="درخشندگی"
+                      value={
+                        BRILLIANCE_LABELS[product.brilliance] || product.brilliance || '—'
+                      }
+                    />
                     <SpecRow label="دسته‌بندی" value={categoryName(product.category)} />
                     <SpecRow label="جنسیت" value={genderLabel(product.gender) || '—'} />
-                    <SpecRow label="اجرت ساخت" value={`${parseFloat(product.making_charge_percent) || 0}٪`} />
-                    <SpecRow label="سود فروشنده" value={`${parseFloat(product.profit_percent) || 0}٪`} />
+                    <SpecRow
+                      label="اجرت ساخت"
+                      value={`${parseFloat(product.making_charge_percent) || 0}٪`}
+                    />
+                    <SpecRow
+                      label="سود فروشنده"
+                      value={`${parseFloat(product.profit_percent) || 0}٪`}
+                    />
                     <SpecRow label="کد محصول" value={String(product.id)} />
-                    <SpecRow label="موجودی" value={selectedStock > 0 ? 'موجود' : 'ناموجود'} />
+                    <SpecRow
+                      label="موجودی"
+                      value={selectedStock > 0 ? 'موجود' : 'ناموجود'}
+                    />
+                  </div>
+                )}
+
+                {activeTab === 'reviews' && (
+                  <div className="space-y-6">
+                    <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 space-y-3">
+                      <p className="text-sm font-bold text-[#1E3A5F]">ثبت نظر شما</p>
+
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => setReviewRating(n)}
+                            className="p-0.5"
+                          >
+                            <Star
+                              size={20}
+                              className={
+                                n <= reviewRating
+                                  ? 'fill-[#C9A961] text-[#C9A961]'
+                                  : 'text-gray-300'
+                              }
+                            />
+                          </button>
+                        ))}
+                        <span className="text-xs text-gray-500 mr-2">
+                          {reviewRating} از ۵
+                        </span>
+                      </div>
+
+                      <input
+                        type="text"
+                        value={reviewName}
+                        onChange={(e) => setReviewName(e.target.value)}
+                        placeholder="نام شما"
+                        className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961]"
+                      />
+                      <textarea
+                        value={reviewText}
+                        onChange={(e) => setReviewText(e.target.value)}
+                        placeholder="نظر خود را بنویسید..."
+                        rows={3}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961] resize-none"
+                      />
+                      <button
+                        onClick={submitReview}
+                        className="h-11 px-6 rounded-xl bg-[#1E3A5F] text-white text-sm font-bold hover:bg-[#152A45] transition-colors"
+                      >
+                        ارسال نظر
+                      </button>
+                    </div>
+
+                    {reviews.length === 0 ? (
+                      <div className="text-center py-8 text-gray-400 text-sm">
+                        هنوز نظری ثبت نشده است. اولین نفر باشید.
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {reviews.map((r) => (
+                          <div
+                            key={r.id}
+                            className="p-4 bg-white rounded-2xl border border-gray-100"
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-full bg-[#C9A961]/15 flex items-center justify-center text-xs font-bold text-[#1E3A5F]">
+                                  {r.name?.charAt(0) || '؟'}
+                                </div>
+                                <div>
+                                  <p className="text-sm font-bold text-[#1E3A5F]">{r.name}</p>
+                                  <p className="text-[10px] text-gray-400">{r.date}</p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-0.5">
+                                {[1, 2, 3, 4, 5].map((n) => (
+                                  <Star
+                                    key={n}
+                                    size={12}
+                                    className={
+                                      n <= r.rating
+                                        ? 'fill-[#C9A961] text-[#C9A961]'
+                                        : 'text-gray-200'
+                                    }
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                            <p className="text-sm text-gray-600 leading-relaxed">{r.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </m.div>
@@ -650,14 +960,24 @@ export default function Product() {
                 <Sparkles size={18} className="text-[#C9A961]" />
                 محصولات مشابه
               </h2>
-              <Link to="/shop" className="text-sm text-[#1E3A5F] hover:text-[#C9A961] flex items-center gap-1">
+              <Link
+                to="/shop"
+                className="text-sm text-[#1E3A5F] hover:text-[#C9A961] flex items-center gap-1"
+              >
                 مشاهده همه
                 <ArrowRight size={14} />
               </Link>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {similar.map((item) => (
-                <ProductCard key={item.id} product={item} />
+              {similar.map((item, idx) => (
+                <ProductCard
+                  key={item.id}
+                  product={item}
+                  goldRate={goldRate}
+                  index={idx}
+                  playingVideoId={playingVideoId}
+                  setPlayingVideoId={setPlayingVideoId}
+                />
               ))}
             </div>
           </m.div>
@@ -695,6 +1015,38 @@ export default function Product() {
         </div>
       )}
 
+      {/* دکمه شناور مقایسه */}
+      <AnimatePresence>
+        {compareIds.length > 0 && (
+          <m.button
+            initial={{ scale: 0, opacity: 0, y: 50 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0, opacity: 0, y: 50 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsCompareOpen(true)}
+            className="fixed z-40 h-14 w-14 lg:w-auto lg:px-5 rounded-full bg-[#1E3A5F] text-white shadow-2xl flex items-center justify-center gap-3 font-bold border border-[#C9A961]/40 left-4 bottom-40 lg:bottom-6 lg:left-auto lg:right-6"
+            aria-label="مقایسه محصولات"
+          >
+            <div className="relative">
+              <GitCompare size={22} />
+              <span className="absolute -top-2 -right-2 bg-[#C9A961] text-[#1E3A5F] text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#1E3A5F] font-bold">
+                {compareIds.length}
+              </span>
+            </div>
+            <span className="text-sm hidden lg:inline">مقایسه محصولات</span>
+          </m.button>
+        )}
+      </AnimatePresence>
+
+      <CompareDrawer
+        isOpen={isCompareOpen}
+        onClose={() => setIsCompareOpen(false)}
+        products={compareProducts}
+        goldRate={goldRate}
+        onClear={handleClearCompare}
+      />
+
       {/* Toast */}
       <AnimatePresence>
         {toast && (
@@ -716,7 +1068,9 @@ function PriceRow({ label, value }) {
   return (
     <div className="flex items-center justify-between">
       <span className="text-gray-300">{label}</span>
-      <span className="font-medium" dir="ltr">{formatPrice(value)}</span>
+      <span className="font-medium" dir="ltr">
+        {formatPrice(value)}
+      </span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Product, ProductVariant, ProductImage
+from .models import Category, Product, ProductVariant, ProductImage, ProductReview
 
 
 class ProductVariantInline(admin.TabularInline):
@@ -47,3 +47,12 @@ class ProductAdmin(admin.ModelAdmin):
             'fields': ('is_active', 'is_new', 'is_bestseller')
         }),
     )
+
+
+@admin.register(ProductReview)
+class ProductReviewAdmin(admin.ModelAdmin):
+    list_display = ('name', 'product', 'rating', 'is_approved', 'created_at')
+    list_filter = ('is_approved', 'rating', 'created_at')
+    search_fields = ('name', 'text', 'product__name')
+    list_editable = ('is_approved',)
+    readonly_fields = ('created_at',)

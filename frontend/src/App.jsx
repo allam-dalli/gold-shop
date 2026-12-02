@@ -12,11 +12,13 @@ import Prices from './pages/Prices';
 import Calculator from './pages/Calculator';
 import FloatingCalculator from './components/ui/FloatingCalculator';
 import Shop from './pages/Shop';
-import Product from './pages/Product'; // 👈 جدید
+import Product from './pages/Product';
+import AccountLayout from './components/layout/AccountLayout'; // 👈 جدید
+import Wishlist from './pages/account/Wishlist'; // 👈 جدید
 import { useAuth } from './contexts/AuthContext';
-import { CartProvider } from './contexts/CartContext'; // 👈 جدید
-import { WishlistProvider } from './contexts/WishlistContext'; // 👈 جدید
-import { LazyMotion, domAnimation } from "framer-motion";
+import { CartProvider } from './contexts/CartContext';
+import { WishlistProvider } from './contexts/WishlistContext';
+import { LazyMotion, domAnimation } from 'framer-motion';
 
 function Layout() {
   return (
@@ -49,7 +51,16 @@ export default function App() {
             <Route path="/prices" element={<Prices />} />
             <Route path="/calculator" element={<Calculator />} />
             <Route path="/shop" element={<Shop />} />
-            <Route path="/product/:slug" element={<Product />} /> {/* 👈 جدید */}
+            <Route path="/product/:slug" element={<Product />} />
+
+            {/* پنل کاربری */}
+            <Route
+              path="/account"
+              element={user ? <AccountLayout /> : <Navigate to="/login" />}
+            >
+              <Route index element={<Navigate to="/account/wishlist" replace />} />
+              <Route path="wishlist" element={<Wishlist />} />
+            </Route>
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -1,6 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Product, ProductVariant, ProductImage
-
+from .models import Category, Product, ProductVariant, ProductImage, ProductReview
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -60,6 +59,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, read_only=True)
     variants = ProductVariantSerializer(many=True, read_only=True)
     in_stock = serializers.SerializerMethodField()
+    reviews = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -69,8 +69,22 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             'making_charge_percent', 'profit_percent',
             'is_new', 'is_bestseller',
             'images', 'variants', 'in_stock',
-            'video_url', 'created_at',
+            'video_url', 'created_at','reviews'
         ]
 
     def get_in_stock(self, obj):
         return obj.variants.filter(is_active=True, stock__gt=0).exists()
+    def get_reviews(self, obj):
+        qs = obj.reviews.filter(is_approved=True)[:20]
+        return ProductReviewSerializer(qs, many=True).data
+    
+class ProductReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductReview
+        fields = ['id', 'name', 'text', 'rating', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+    def validate_rating(self, value):
+        if value < 1 or value > 5:
+            raise serializers.ValidationError('امتیاز باید بین ۱ تا ۵ باشد.')
+        return value
