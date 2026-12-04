@@ -1,46 +1,64 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 
-export default function CountUp({ end, duration = 1.5, delay = 0 }) {
-  const [value, setValue] = useState(0);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+const formatFa = (num) => {
+  if (num == null || isNaN(num)) return '۰';
+  return Math.round(Number(num)).toLocaleString('fa-IR');
+};
+
+/**
+ * end      : عدد نهایی
+ * duration : مدت انیمیشن (ثانیه)
+ * className: کلاس‌های tailwind
+ */
+export default function CountUp({ end = 0, duration = 1, className = '' }) {
+  const target = Math.round(Number(end) || 0);
+  const [display, setDisplay] = useState(0);
+  const frameRef = useRef(null);
+  const startRef = useRef(null);
+  const fromRef = useRef(0);
 
   useEffect(() => {
-    if (!isInView) return;
-    
-    const startTime = Date.now() + delay * 1000;
-    let animationFrame;
-    
-    const animate = () => {
-      const now = Date.now();
-      if (now < startTime) {
-        animationFrame = requestAnimationFrame(animate);
-        return;
-      }
-      
-      const elapsed = (now - startTime) / 1000;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // easing: easeOutCubic
-      const eased = 1 - Math.pow(1 - progress, 3);
-      
-      setValue(Math.floor(eased * end));
-      
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(animate);
+    // اگر مقدار عوض شد، از عدد فعلی تا عدد جدید انیمیت کن
+    const from = fromRef.current;
+    const to = target;
+    const durationMs = Math.max(0.2, Number(duration) || 1) * 1000;
+
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    startRef.current = null;
+
+    // اگر اختلاف خیلی کم است، مستقیم بگذار
+    if (from === to) {
+      setDisplay(to);
+      fromRef.current = to;
+      return;
+    }
+
+    const tick = (now) => {
+      if (startRef.current == null) startRef.current = now;
+      const elapsed = now - startRef.current;
+      const t = Math.min(1, elapsed / durationMs);
+      // easeOutCubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = Math.round(from + (to - from) * eased);
+      setDisplay(current);
+
+      if (t < 1) {
+        frameRef.current = requestAnimationFrame(tick);
       } else {
-        setValue(end);
+        fromRef.current = to;
       }
     };
-    
-    animationFrame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [end, duration, delay, isInView]);
+
+    frameRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    };
+  }, [target, duration]);
 
   return (
-    <motion.span ref={ref} dir="ltr">
-      {Number(value).toLocaleString('fa-IR')}
-    </motion.span>
+    <span className={className} dir="ltr">
+      {formatFa(display)}
+    </span>
   );
 }

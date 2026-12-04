@@ -5,7 +5,7 @@ import {
   Heart, ShoppingBag, Scale, ShieldCheck, Truck, RotateCcw,
   ChevronLeft, ChevronRight, ZoomIn, Bell, Share2,
   CheckCircle2, AlertCircle, Minus, Plus, Sparkles, Award, Star,
-  ArrowRight, GitCompare,
+  ArrowRight, GitCompare, ChevronDown,
 } from 'lucide-react';
 import api from '../services/api';
 import useGoldPrice from '../hooks/useGoldPrice';
@@ -17,6 +17,54 @@ import CompareDrawer from '../components/product/CompareDrawer';
 
 const VAT_PERCENT = 9;
 const PRICE_LOCK_MINUTES = 15;
+
+// بعداً از پنل ادمین می‌آید — فعلاً ثابت
+// isActive را از پنل می‌توانی خاموش/روشن کنی
+const PAYMENT_METHODS = [
+  {
+    id: 'online',
+    label: 'پرداخت آنلاین',
+    feePercent: 0,
+    installments: 0,
+    desc: 'پرداخت امن از طریق درگاه بانکی',
+    isActive: true,
+  },
+  {
+    id: 'card',
+    label: 'کارت به کارت',
+    feePercent: 0,
+    installments: 0,
+    desc: 'انتقال مستقیم به کارت فروشگاه',
+    isActive: true,
+  },
+  {
+    id: 'digipay',
+    label: 'اقساط دیجی‌پی',
+    feePercent: 10,
+    installments: 4,
+    desc: '۴ قسط مساوی — بدون سود',
+    isActive: true,
+  },
+  {
+    id: 'snapppay',
+    label: 'اقساط اسنپ‌پی',
+    feePercent: 15,
+    installments: 4,
+    desc: '۴ قسط مساوی — بدون سود',
+    isActive: true,
+  },
+  {
+    id: 'usdt',
+    label: 'پرداخت با تتر (USDT)',
+    feePercent: 0,
+    installments: 0,
+    desc: 'مبلغ معادل به تتر محاسبه می‌شود',
+    isActive: true,
+  },
+];
+
+// نرخ تقریبی تتر به تومان — بعداً از API / پنل
+const USDT_TOMAN_RATE = 1_150_000;
 
 const PLACEHOLDER =
   'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect fill="%23f3f4f6" width="400" height="400"/><text x="50%" y="50%" text-anchor="middle" fill="%239ca3af" font-size="16">تصویر موجود نیست</text></svg>';
@@ -32,6 +80,14 @@ const formatPrice = (num) => {
 const formatWeight = (num) => {
   if (num == null || num === '' || isNaN(num)) return '—';
   return Number(num).toLocaleString('fa-IR', { maximumFractionDigits: 2 });
+};
+
+const formatUsdt = (num) => {
+  if (num == null || isNaN(num) || num <= 0) return '۰';
+  return Number(num).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 };
 
 const genderLabel = (g) => {
@@ -119,7 +175,16 @@ export default function Product() {
   const [reviewName, setReviewName] = useState('');
   const [reviewText, setReviewText] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
+
+  const [paymentMethod, setPaymentMethod] = useState('online');
+  const [paymentOpen, setPaymentOpen] = useState(false);
+
   const galleryRef = useRef(null);
+
+  const activeMethods = useMemo(
+    () => PAYMENT_METHODS.filter((m) => m.isActive !== false),
+    []
+  );
 
   const showToast = (msg) => {
     setToast(msg);
@@ -138,8 +203,9 @@ export default function Product() {
         setSelectedWeight(pickWeight(res.data));
         setSelectedImage(0);
         try {
-          const saved = JSON.parse(localStorage.getItem(`reviews_${res.data.id}`) || '[]');
-          setReviews(Array.isArray(saved) ? saved : []);
+          const revRes = await api.get(`/products/${slug}/reviews/`);
+          const data = revRes.data;
+          setReviews(Array.isArray(data) ? data : data.results || []);
         } catch {
           setReviews([]);
         }
@@ -213,21 +279,42 @@ export default function Product() {
   const selectedStock = getStockForWeight(product, effectiveWeight);
 
   const price = useMemo(() => {
-    if (!product || !goldRate || !effectiveWeight) return null;
-    const w = effectiveWeight;
-    const goldValue = w * (goldRate / 18) * (product.karat || 18);
+    const rate = Number(goldRate);
+    const w = Number(effectiveWeight);
+    if (!product || !rate || !w || isNaN(rate) || isNaN(w)) return null;
+
+    const karat = Number(product.karat) || 18;
+    const goldValue = w * (rate / 18) * karat;
     const making = goldValue * ((parseFloat(product.making_charge_percent) || 0) / 100);
     const profit = (goldValue + making) * ((parseFloat(product.profit_percent) || 0) / 100);
     const vat = (goldValue + making + profit) * (VAT_PERCENT / 100);
+
     return {
       goldValue,
       making,
       profit,
       vat,
       total: goldValue + making + profit + vat,
-      perGram: goldRate * ((product.karat || 18) / 18),
+      perGram: rate * (karat / 18),
     };
   }, [product, goldRate, effectiveWeight]);
+
+  const selectedPayment =
+    activeMethods.find((m) => m.id === paymentMethod) || activeMethods[0] || null;
+
+  const paymentFee = price && selectedPayment
+    ? (price.total * (selectedPayment.feePercent || 0)) / 100
+    : 0;
+  const finalTotal = price ? price.total + paymentFee : 0;
+
+  const installmentCount = selectedPayment?.installments || 0;
+  const installmentAmount =
+    installmentCount > 0 ? finalTotal / installmentCount : 0;
+
+  const usdtAmount =
+    paymentMethod === 'usdt' && finalTotal > 0
+      ? finalTotal / USDT_TOMAN_RATE
+      : 0;
 
   const inWishlist = product ? isInWishlist(product.id) : false;
   const inCompare = product ? compareIds.includes(product.id) : false;
@@ -241,7 +328,11 @@ export default function Product() {
       image: normalizeImages(product.images)[0] || PLACEHOLDER,
       weight: effectiveWeight,
       karat: product.karat,
-      unitPrice: price.total,
+      unitPrice: finalTotal,
+      paymentMethod,
+      installmentCount: installmentCount || undefined,
+      installmentAmount: installmentCount ? installmentAmount : undefined,
+      usdtAmount: paymentMethod === 'usdt' ? usdtAmount : undefined,
       quantity,
     });
     setAddedToCart(true);
@@ -305,28 +396,25 @@ export default function Product() {
     setIsCompareOpen(false);
   };
 
-  const submitReview = () => {
+  const submitReview = async () => {
     if (!product) return;
     if (!reviewName.trim() || !reviewText.trim()) {
       showToast('نام و متن نظر را وارد کنید');
       return;
     }
-    const item = {
-      id: Date.now(),
-      name: reviewName.trim(),
-      text: reviewText.trim(),
-      rating: reviewRating,
-      date: new Date().toLocaleDateString('fa-IR'),
-    };
-    const next = [item, ...reviews];
-    setReviews(next);
     try {
-      localStorage.setItem(`reviews_${product.id}`, JSON.stringify(next));
-    } catch {}
-    setReviewName('');
-    setReviewText('');
-    setReviewRating(5);
-    showToast('نظر شما ثبت شد');
+      await api.post(`/products/${product.slug}/reviews/`, {
+        name: reviewName.trim(),
+        text: reviewText.trim(),
+        rating: reviewRating,
+      });
+      setReviewName('');
+      setReviewText('');
+      setReviewRating(5);
+      showToast('نظر شما ثبت شد و پس از تایید نمایش داده می‌شود');
+    } catch {
+      showToast('ثبت نظر ناموفق بود');
+    }
   };
 
   const submitPriceAlert = () => {
@@ -383,26 +471,29 @@ export default function Product() {
                 className="relative aspect-square bg-white rounded-3xl overflow-hidden border border-gray-200 group cursor-zoom-in"
               >
                 <AnimatePresence mode="wait">
-                  <m.img
+                  <m.div
                     key={selectedImage}
-                    src={displayImages[selectedImage]}
-                    alt={product.name}
-                    onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
-                    initial={{ opacity: 0, scale: 1.05 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="w-full h-full object-cover"
-                    style={
-                      zoomPos.show
-                        ? {
-                            transform: 'scale(1.8)',
-                            transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
-                            transition: 'transform 0.2s ease-out',
-                          }
-                        : {}
-                    }
-                  />
+                    transition={{ duration: 0.3 }}
+                    className="w-full h-full"
+                  >
+                    <img
+                      src={displayImages[selectedImage]}
+                      alt={product.name}
+                      onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
+                      className="w-full h-full object-cover transition-transform duration-200 ease-out"
+                      style={
+                        zoomPos.show
+                          ? {
+                              transform: 'scale(1.8)',
+                              transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                            }
+                          : { transform: 'scale(1)' }
+                      }
+                    />
+                  </m.div>
                 </AnimatePresence>
 
                 {displayImages.length > 1 && (
@@ -605,14 +696,47 @@ export default function Product() {
 
                   <div className="pt-4 border-t border-white/20">
                     <p className="text-xs text-gray-300 mb-1">مبلغ نهایی قابل پرداخت</p>
+
+                    {paymentFee > 0 && (
+                      <div className="flex items-center justify-between text-xs text-gray-300 mb-2">
+                        <span>کارمزد ({selectedPayment?.feePercent}٪)</span>
+                        <span dir="ltr">+ {formatPrice(paymentFee)} تومان</span>
+                      </div>
+                    )}
+
                     <div className="flex items-baseline gap-2">
                       <CountUp
-                        end={price.total}
-                        duration={1}
+                        key={`${paymentMethod}-${Math.round(finalTotal)}`}
+                        end={finalTotal}
+                        duration={0.8}
                         className="text-3xl font-bold text-[#C9A961]"
                       />
                       <span className="text-gray-400 text-sm">تومان</span>
                     </div>
+
+                    {/* مبلغ هر قسط */}
+                    {installmentCount > 0 && (
+                      <p className="mt-2 text-xs text-[#C9A961]">
+                        پرداخت در {installmentCount.toLocaleString('fa-IR')} قسط مساوی — هر قسط:{' '}
+                        <span className="font-bold" dir="ltr">
+                          {formatPrice(installmentAmount)}
+                        </span>{' '}
+                        تومان
+                      </p>
+                    )}
+
+                    {/* معادل تتر */}
+                    {paymentMethod === 'usdt' && usdtAmount > 0 && (
+                      <p className="mt-2 text-xs text-[#C9A961]">
+                        معادل تقریبی:{' '}
+                        <span className="font-bold" dir="ltr">
+                          {formatUsdt(usdtAmount)} USDT
+                        </span>
+                        <span className="text-gray-400 mr-1">
+                          (نرخ حدودی {formatPrice(USDT_TOMAN_RATE)} تومان)
+                        </span>
+                      </p>
+                    )}
                   </div>
 
                   <div
@@ -636,6 +760,115 @@ export default function Product() {
               <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-2xl text-sm text-yellow-800 flex items-start gap-2">
                 <AlertCircle size={16} className="shrink-0 mt-0.5" />
                 <span>برای نمایش قیمت، ابتدا وزن محصول باید ثبت شود.</span>
+              </div>
+            )}
+
+            {/* کشوی روش پرداخت */}
+            {price && activeMethods.length > 0 && (
+              <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setPaymentOpen((o) => !o)}
+                  className="w-full flex items-center justify-between p-4 text-right"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <ShieldCheck size={16} className="text-[#C9A961] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#1E3A5F]">روش پرداخت</p>
+                      <p className="text-[11px] text-gray-500 truncate">
+                        {selectedPayment?.label || 'انتخاب کنید'}
+                        {installmentCount > 0 &&
+                          ` — هر قسط ${formatPrice(installmentAmount)} تومان`}
+                        {paymentMethod === 'usdt' &&
+                          usdtAmount > 0 &&
+                          ` — ${formatUsdt(usdtAmount)} USDT`}
+                      </p>
+                    </div>
+                  </div>
+                  <m.span
+                    animate={{ rotate: paymentOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="shrink-0 text-gray-400"
+                  >
+                    <ChevronDown size={18} />
+                  </m.span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {paymentOpen && (
+                    <m.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-4 pb-4 space-y-2 border-t border-gray-100 pt-3">
+                        {activeMethods.map((method) => {
+                          const methodFee =
+                            (price.total * (method.feePercent || 0)) / 100;
+                          const methodTotal = price.total + methodFee;
+                          const perInstallment =
+                            method.installments > 0
+                              ? methodTotal / method.installments
+                              : 0;
+                          const methodUsdt =
+                            method.id === 'usdt' && methodTotal > 0
+                              ? methodTotal / USDT_TOMAN_RATE
+                              : 0;
+                          const selected = paymentMethod === method.id;
+
+                          return (
+                            <button
+                              key={method.id}
+                              type="button"
+                              onClick={() => {
+                                setPaymentMethod(method.id);
+                                setPaymentOpen(false);
+                              }}
+                              className={`w-full text-right p-3 rounded-xl border transition-all ${
+                                selected
+                                  ? 'border-[#C9A961] bg-[#C9A961]/10'
+                                  : 'border-gray-200 hover:border-[#C9A961]/40'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <p className="text-sm font-bold text-[#1E3A5F]">
+                                    {method.label}
+                                  </p>
+                                  <p className="text-[11px] text-gray-500 mt-0.5">
+                                    {method.desc}
+                                  </p>
+                                  {method.installments > 0 && (
+                                    <p className="text-[11px] text-[#C9A961] mt-1">
+                                      هر قسط:{' '}
+                                      <span dir="ltr" className="font-bold">
+                                        {formatPrice(perInstallment)}
+                                      </span>{' '}
+                                      تومان
+                                    </p>
+                                  )}
+                                  {method.id === 'usdt' && methodUsdt > 0 && (
+                                    <p className="text-[11px] text-[#C9A961] mt-1" dir="ltr">
+                                      ≈ {formatUsdt(methodUsdt)} USDT
+                                    </p>
+                                  )}
+                                </div>
+                                {selected && (
+                                  <CheckCircle2
+                                    size={18}
+                                    className="text-[#C9A961] shrink-0 mt-0.5"
+                                  />
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </m.div>
+                  )}
+                </AnimatePresence>
               </div>
             )}
 
@@ -757,7 +990,6 @@ export default function Product() {
               )}
             </AnimatePresence>
 
-            {/* نشان اعتماد */}
             <div className="grid grid-cols-2 gap-3">
               <TrustItem icon={Award} title="ضمانت اصالت" desc="فاکتور رسمی با کد رهگیری" />
               <TrustItem icon={Truck} title="ارسال بیمه‌شده" desc="ارسال امن با بیمه" />
@@ -854,7 +1086,6 @@ export default function Product() {
                   <div className="space-y-6">
                     <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 space-y-3">
                       <p className="text-sm font-bold text-[#1E3A5F]">ثبت نظر شما</p>
-
                       <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((n) => (
                           <button
@@ -877,7 +1108,6 @@ export default function Product() {
                           {reviewRating} از ۵
                         </span>
                       </div>
-
                       <input
                         type="text"
                         value={reviewName}
@@ -918,7 +1148,12 @@ export default function Product() {
                                 </div>
                                 <div>
                                   <p className="text-sm font-bold text-[#1E3A5F]">{r.name}</p>
-                                  <p className="text-[10px] text-gray-400">{r.date}</p>
+                                  <p className="text-[10px] text-gray-400">
+                                    {r.date ||
+                                      (r.created_at
+                                        ? new Date(r.created_at).toLocaleDateString('fa-IR')
+                                        : '')}
+                                  </p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-0.5">
@@ -947,7 +1182,6 @@ export default function Product() {
           </div>
         </m.div>
 
-        {/* محصولات مشابه */}
         {similar.length > 0 && (
           <m.div
             initial={{ opacity: 0, y: 20 }}
@@ -984,7 +1218,6 @@ export default function Product() {
         )}
       </div>
 
-      {/* نوار ثابت موبایل */}
       {price && (
         <div className="fixed bottom-0 left-0 right-0 lg:hidden bg-white/95 backdrop-blur-lg border-t border-gray-200 p-3 z-40">
           <div className="flex items-center gap-3">
@@ -992,10 +1225,15 @@ export default function Product() {
               <p className="text-xs text-gray-500">مبلغ نهایی</p>
               <div className="flex items-baseline gap-1">
                 <span className="text-lg font-bold text-[#1E3A5F]" dir="ltr">
-                  {formatPrice(price.total)}
+                  {formatPrice(finalTotal)}
                 </span>
                 <span className="text-xs text-gray-500">تومان</span>
               </div>
+              {installmentCount > 0 && (
+                <p className="text-[10px] text-[#C9A961]">
+                  هر قسط {formatPrice(installmentAmount)} تومان
+                </p>
+              )}
             </div>
             <button
               onClick={handleAddToCart}
@@ -1015,7 +1253,6 @@ export default function Product() {
         </div>
       )}
 
-      {/* دکمه شناور مقایسه */}
       <AnimatePresence>
         {compareIds.length > 0 && (
           <m.button
@@ -1047,7 +1284,6 @@ export default function Product() {
         onClear={handleClearCompare}
       />
 
-      {/* Toast */}
       <AnimatePresence>
         {toast && (
           <m.div
