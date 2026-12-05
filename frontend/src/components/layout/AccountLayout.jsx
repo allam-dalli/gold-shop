@@ -11,7 +11,7 @@ const menuItems = [
   { to: '/account', icon: LayoutDashboard, label: 'داشبورد', end: true, soon: true },
   { to: '/account/orders', icon: Package, label: 'سفارش‌ها', soon: true },
   { to: '/account/wishlist', icon: Heart, label: 'علاقه‌مندی‌ها' },
-  { to: '/account/profile', icon: User, label: 'پروفایل', soon: true },
+  { to: '/account/profile', icon: User, label: 'پروفایل'},
   { to: '/account/addresses', icon: MapPin, label: 'آدرس‌ها', soon: true },
   { to: '/account/reviews', icon: Star, label: 'دیدگاه‌ها', soon: true },
   { to: '/account/support', icon: MessageCircle, label: 'پشتیبانی', soon: true },

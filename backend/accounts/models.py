@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
+
 class UserManager(BaseUserManager):
     def create_user(self, phone, password=None, **extra_fields):
         if not phone:
@@ -15,12 +16,39 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault('is_superuser', True)
         return self.create_user(phone, password, **extra_fields)
 
+
 class User(AbstractUser):
     username = None
-    email = None
+    email = models.EmailField('ایمیل', blank=True, default='')
     phone = models.CharField('موبایل', max_length=11, unique=True)
     full_name = models.CharField('نام کامل', max_length=150, blank=True)
     national_id = models.CharField('کد ملی', max_length=10, blank=True)
+    birth_date = models.CharField('تاریخ تولد ', max_length=10, blank=True, default='')
+
+    # KYC
+    kyc_status = models.CharField(
+        'وضعیت احراز',
+        max_length=20,
+        choices=[
+            ('none', 'ثبت‌نشده'),
+            ('pending', 'در انتظار'),
+            ('approved', 'تایید'),
+            ('rejected', 'رد'),
+        ],
+        default='none',
+    )
+    kyc_note = models.TextField('توضیح KYC', blank=True, default='')
+
+    # مالی
+    wallet_balance = models.DecimalField(
+        'موجودی کیف پول', max_digits=14, decimal_places=0, default=0
+    )
+
+    # اعلان‌ها
+    notify_sms = models.BooleanField('پیامک', default=True)
+    notify_email = models.BooleanField('ایمیل', default=True)
+    notify_price_alert = models.BooleanField('هشدار قیمت', default=True)
+    notify_order = models.BooleanField('وضعیت سفارش', default=True)
 
     USERNAME_FIELD = 'phone'
     REQUIRED_FIELDS = []
@@ -28,3 +56,46 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.phone
+
+
+class Address(models.Model):
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='addresses', verbose_name='کاربر'
+    )
+    title = models.CharField('عنوان', max_length=50, default='منزل')
+    province = models.CharField('استان', max_length=50)
+    city = models.CharField('شهر', max_length=50)
+    postal_code = models.CharField('کد پستی', max_length=10, blank=True, default='')
+    address_line = models.TextField('آدرس')
+    receiver_name = models.CharField('نام گیرنده', max_length=100)
+    receiver_phone = models.CharField('موبایل گیرنده', max_length=20)
+    is_default = models.BooleanField('پیش‌فرض', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+class BankAccount(models.Model):
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='bank_accounts', verbose_name='کاربر'
+    )
+    title = models.CharField('عنوان', max_length=50, default='حساب اصلی')
+    card_number = models.CharField('شماره کارت', max_length=16, blank=True, default='')
+    account_number = models.CharField('شماره حساب', max_length=30, blank=True, default='')
+    sheba = models.CharField('شبا', max_length=26, blank=True, default='')
+    is_verified = models.BooleanField('تأیید شده', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'حساب بانکی'
+        verbose_name_plural = 'حساب‌های بانکی'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.title} - {self.user.phone}' 
+
+    class Meta:
+        verbose_name = 'آدرس'
+        verbose_name_plural = 'آدرس‌ها'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.title} - {self.user.phone}'
+

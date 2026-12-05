@@ -15,6 +15,7 @@ import Shop from './pages/Shop';
 import Product from './pages/Product';
 import AccountLayout from './components/layout/AccountLayout'; // 👈 جدید
 import Wishlist from './pages/account/Wishlist'; // 👈 جدید
+import Profile from './pages/account/Profile';
 import { useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { WishlistProvider } from './contexts/WishlistContext';
@@ -54,11 +55,9 @@ export default function App() {
             <Route path="/product/:slug" element={<Product />} />
 
             {/* پنل کاربری */}
-            <Route
-              path="/account"
-              element={user ? <AccountLayout /> : <Navigate to="/login" />}
-            >
-              <Route index element={<Navigate to="/account/wishlist" replace />} />
+            <Route path="/account" element={user ? <AccountLayout /> : <Navigate to="/login" />}>
+              <Route index element={<Navigate to="/account/profile" replace />} />
+              <Route path="profile" element={<Profile />} />
               <Route path="wishlist" element={<Wishlist />} />
             </Route>
           </Route>
