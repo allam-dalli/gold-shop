@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Package, CheckCircle2, Clock, MapPin, Phone, Truck, Home, AlertCircle, ArrowRight, FileText, CreditCard, XCircle, Copy } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 import FadeIn from '../components/ui/FadeIn';
+import api from '../services/api';
 
 const STEPS = [
   { id: 'placed', label: 'ثبت سفارش', icon: FileText, desc: 'سفارش شما ثبت شد', summary: 'سفارش شما دریافت شد و در صف بررسی قرار گرفت.' },
@@ -100,6 +101,14 @@ export default function Track() {
 
   const canSubmit = phoneValid && orderValid && !loading;
 
+  const handleReset = () => {
+    setResult(null);
+    setNotFound(false);
+    setOrderCode('');
+    setPhone('');
+    setError('');
+  };
+
   const handleTrack = async (e) => {
     e.preventDefault();
     if (!canSubmit) return;
@@ -108,35 +117,50 @@ export default function Track() {
     setLoading(true);
 
     try {
-      await new Promise(r => setTimeout(r, 800)); 
+      const res = await api.get('/orders/track/', {
+        params: {
+          code: orderCode.trim(),
+          phone: phone.trim()
+        }
+      });
       
-      if (orderCode.toUpperCase() === 'WRONG') {
-        setNotFound(true);
-        return;
-      }
+      const data = res.data;
+      if (!data) throw new Error('داده‌ای یافت نشد');
+
+      let mappedStatus = 'placed';
+      if (data.status === 'pending') mappedStatus = 'placed';
+      else if (data.payment_status === 'paid' && data.status === 'paid') mappedStatus = 'paid';
+      else if (data.status === 'processing') mappedStatus = 'preparing';
+      else if (data.status === 'shipped') mappedStatus = 'shipped';
+      else if (data.status === 'delivered') mappedStatus = 'delivered';
+
+      // 👇 استفاده از optional chaining برای جلوگیری از کرش
+      const safeItems = data.items?.map(i => ({ 
+        name: i.name_snapshot || 'محصول', 
+        weight: `${i.weight || 0} گرم`, 
+        qty: i.quantity || 1, 
+        price: Number(i.total || 0).toLocaleString('fa-IR') 
+      })) || [];
 
       setResult({
-        code: orderCode,
-        status: 'shipped', // برای تست انیمیشن‌های مختلف این را عوض کنید
-        items: [{ name: 'گوشواره اسپادانا طلا', weight: '۵.۰۵ گرم', qty: 1, price: '۱۶۶٬۳۰۰٬۰۰۰' }],
-        total: '۱۶۶٬۳۰۰٬۰۰۰',
-        trackingCode: '۱۲۳۴۵۶۷۸۹۰',
-        estimatedDelivery: '۱۴۰۳/۰۸/۰۵',
-        address: 'استان البرز، کرج، عظیمیه، بلوار طالقانی، پلاک ۱۲۰',
+        code: data.code,
+        status: mappedStatus,
+        items: safeItems,
+        total: Number(data.total || 0).toLocaleString('fa-IR'),
+        trackingCode: data.tracking_code || null,
+        estimatedDelivery: 'به زودی',
+        address: `${data.province || ''}، ${data.city || ''}، ${data.full_address || ''}`,
       });
-    } catch {
-      setError('ارتباط با سرور برقرار نشد.');
+    } catch (err) {
+      // 👇 مدیریت خطای 404 و سایر خطاها بدون کرش کردن صفحه
+      if (err.response && err.response.status === 404) {
+        setNotFound(true);
+      } else {
+        setError('ارتباط با سرور برقرار نشد یا خطایی رخ داد. لطفاً دوباره تلاش کنید.');
+      }
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleReset = () => {
-    setResult(null);
-    setNotFound(false);
-    setOrderCode('');
-    setPhone('');
-    setError('');
   };
 
   const currentIndex = result ? STEPS.findIndex(s => s.id === result.status) : 0;
@@ -178,12 +202,6 @@ export default function Track() {
                       placeholder="مثلاً ORD-1403-00456"
                       dir="ltr"
                     />
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-all duration-300 ${orderCode.length > 0 && !orderValid ? 'opacity-100 scale-100' : 'opacity-0 scale-50 pointer-events-none'}`}>
-                      <AlertCircle size={20} className="text-red-500" />
-                    </div>
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-all duration-300 ${orderValid && orderCode.length > 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-50 pointer-events-none'}`}>
-                      <CheckCircle2 size={20} className="text-green-500" />
-                    </div>
                   </div>
                   <div className={`overflow-hidden transition-all duration-300 ${orderError ? 'max-h-8 mt-1.5 opacity-100' : 'max-h-0 opacity-0'}`}>
                     <p className="text-xs text-red-600 flex items-center gap-1"><AlertCircle size={12} />{orderError}</p>
@@ -207,17 +225,19 @@ export default function Track() {
                       dir="ltr"
                       maxLength={11}
                     />
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-all duration-300 ${phone.length > 0 && !phoneValid ? 'opacity-100 scale-100' : 'opacity-0 scale-50 pointer-events-none'}`}>
-                      <AlertCircle size={20} className="text-red-500" />
-                    </div>
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-all duration-300 ${phoneValid && phone.length > 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-50 pointer-events-none'}`}>
-                      <CheckCircle2 size={20} className="text-green-500" />
-                    </div>
                   </div>
                   <div className={`overflow-hidden transition-all duration-300 ${phoneError ? 'max-h-8 mt-1.5 opacity-100' : 'max-h-0 opacity-0'}`}>
                     <p className="text-xs text-red-600 flex items-center gap-1"><AlertCircle size={12} />{phoneError}</p>
                   </div>
                 </div>
+
+                {/* 👇 نمایش ارور سرور به جای سیاه شدن صفحه */}
+                {error && (
+                  <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-sm flex items-start gap-2">
+                    <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                    <p>{error}</p>
+                  </div>
+                )}
 
                 <button
                   type="submit"
@@ -278,14 +298,11 @@ export default function Track() {
 
                 <div className="h-px bg-gray-100 w-full" />
                 
-                {/* 🎬 تایم‌لاین */}
                 <div className="p-8 relative">
                   <div className="absolute top-[52px] bottom-[52px] right-[52px] w-0.5 bg-gray-200" />
                   <div 
                     className="absolute top-[52px] right-[52px] w-0.5 bg-[#C9A961] transition-all duration-1000"
-                    style={{ 
-                      height: `calc(${(currentIndex / (STEPS.length - 1)) * 100}% - ${currentIndex === 4 ? '0px' : '0px'})` 
-                    }}
+                    style={{ height: `calc(${(currentIndex / (STEPS.length - 1)) * 100}% - ${currentIndex === 4 ? '0px' : '0px'})` }}
                   />
 
                   <div className="space-y-8">
@@ -297,8 +314,6 @@ export default function Track() {
                       
                       return (
                         <div key={step.id} className="relative flex items-center gap-6">
-                          
-                          {/* 👇 اصلاح نهایی کلاس‌های آیکون */}
                           <div className={`
                             relative z-10 w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-500
                             ${isDone ? 'bg-[#C9A961] border-2 border-[#C9A961] text-white' : ''}
@@ -325,10 +340,7 @@ export default function Track() {
                   </div>
                 </div>
 
-                {/* اطلاعات تکمیلی */}
                 <div className="px-8 pb-8">
-                  
-                  {/* باکس کد رهگیری */}
                   {result.trackingCode && (
                     <div className="mb-6 relative overflow-hidden rounded-xl bg-gradient-to-r from-gray-50 to-[#F8F6F0] border border-gray-200 p-1">
                       <div className="flex flex-col sm:flex-row justify-between items-center bg-white/60 backdrop-blur-sm rounded-lg p-4 gap-4">

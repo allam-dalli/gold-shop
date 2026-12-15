@@ -977,8 +977,7 @@ export default function Product() {
                       value={alertPrice}
                       onChange={(e) => setAlertPrice(e.target.value)}
                       placeholder="قیمت هدف (تومان)"
-                      className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961]"
-                    />
+                        className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm text-gray-900 bg-gray-50 outline-none focus:border-[#C9A961] focus:bg-white transition-colors"dir="ltr"/>
                     <button
                       onClick={submitPriceAlert}
                       className="w-full h-11 rounded-xl bg-[#1E3A5F] text-white text-sm font-bold hover:bg-[#152A45] transition-colors"
@@ -1113,14 +1112,14 @@ export default function Product() {
                         value={reviewName}
                         onChange={(e) => setReviewName(e.target.value)}
                         placeholder="نام شما"
-                        className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961]"
+                        className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961] !text-gray-900 bg-white placeholder:text-gray-400 [color-scheme:light]"
                       />
                       <textarea
                         value={reviewText}
                         onChange={(e) => setReviewText(e.target.value)}
                         placeholder="نظر خود را بنویسید..."
                         rows={3}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961] resize-none"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#C9A961] resize-none !text-gray-900 bg-white placeholder:text-gray-400 [color-scheme:light]"
                       />
                       <button
                         onClick={submitReview}

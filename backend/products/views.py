@@ -53,10 +53,6 @@ class ProductDetailView(generics.RetrieveAPIView):
 
 
 class ProductReviewListCreateView(APIView):
-    """
-    GET  /api/products/<slug>/reviews/  → لیست نظرات تاییدشده
-    POST /api/products/<slug>/reviews/  → ثبت نظر جدید (نیاز به تایید ادمین)
-    """
     permission_classes = [AllowAny]
 
     def get_product(self, slug):
@@ -83,7 +79,10 @@ class ProductReviewListCreateView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        review = serializer.save(product=product, is_approved=False)
+        # 👇 اگر کاربر لاگین کرده بود، نظرش را به حسابش وصل می‌کنیم
+        user = request.user if request.user.is_authenticated else None
+
+        review = serializer.save(product=product, user=user, is_approved=False)
         return Response(
             {
                 'detail': 'نظر شما ثبت شد و پس از تایید نمایش داده می‌شود.',

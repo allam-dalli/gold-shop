@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import {
   User, MapPin, ShieldCheck, Lock, Bell, Wallet,
-  Plus, Trash2, Loader2, CheckCircle2, AlertCircle,
+  Plus, Trash2, Loader2, CheckCircle2, AlertCircle, UploadCloud,Edit2
 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatWithCommas, numberToWords } from '../../utils/format';
+
 
 const TABS = [
   { id: 'info', label: 'اطلاعات', icon: User },
-  { id: 'address', label: 'آدرس‌ها', icon: MapPin },
+  { id: 'finance', label: 'مالی', icon: Wallet },
   { id: 'kyc', label: 'احراز هویت', icon: ShieldCheck },
   { id: 'security', label: 'امنیت', icon: Lock },
+  { id: 'address', label: 'آدرس‌ها', icon: MapPin },
   { id: 'notify', label: 'اعلان‌ها', icon: Bell },
-  { id: 'finance', label: 'مالی', icon: Wallet },
 ];
 
 const inputBase =
-  'w-full h-11 px-3 rounded-xl border text-sm text-gray-900 placeholder:text-gray-400 outline-none bg-white transition-colors';
+  'w-full h-11 px-3 rounded-xl border text-sm !text-gray-900 placeholder:text-gray-400 outline-none bg-white transition-colors';
 
 const borderFor = (hasValue, valid) => {
   if (!hasValue) return 'border-gray-300 focus:border-[#1E3A5F]';
@@ -202,6 +204,101 @@ function ErrorLine({ show, text }) {
   );
 }
 
+/* -------------------- KYC (آپلود مدارک) -------------------- */
+function KycTab({ me, onChange }) {
+  const [nationalCard, setNationalCard] = useState(null);
+  const [birthCertificate, setBirthCertificate] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const map = {
+    none: 'ثبت نشده',
+    pending: 'در انتظار بررسی',
+    approved: 'تایید شده',
+    rejected: 'رد شده',
+  };
+
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!nationalCard) {
+      alert('لطفاً تصویر کارت ملی را انتخاب کنید');
+      return;
+    }
+
+    setLoading(true);
+    const formData = new FormData();
+    formData.append('kyc_national_card', nationalCard);
+    if (birthCertificate) {
+      formData.append('kyc_birth_certificate', birthCertificate);
+    }
+
+    try {
+      const res = await api.post('/accounts/me/kyc/', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      onChange(res.data);
+    } catch (err) {
+      alert(err?.response?.data?.detail || 'خطا در ارسال مدارک');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-md space-y-4">
+      <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+        <p className="text-sm text-gray-600">وضعیت فعلی:</p>
+        <p className={`text-sm font-bold ${me?.kyc_status === 'approved' ? 'text-green-600' : me?.kyc_status === 'pending' ? 'text-amber-600' : 'text-gray-500'}`}>
+          {map[me?.kyc_status] || me?.kyc_status}
+        </p>
+      </div>
+
+      {me?.kyc_note && (
+        <p className="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl">{me.kyc_note}</p>
+      )}
+
+      {(me?.kyc_status === 'none' || me?.kyc_status === 'rejected') ? (
+        <form onSubmit={handleUpload} className="p-5 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50 space-y-4">
+          <p className="text-xs text-gray-500 mb-2">تصاویر باید واضح و خوانا باشند (فرمت JPG یا PNG).</p>
+          
+          <div>
+            <label className="text-sm font-bold text-[#1E3A5F] block mb-2">تصویر کارت ملی (الزامی)</label>
+            <input 
+              type="file" 
+              accept="image/*" 
+              onChange={(e) => setNationalCard(e.target.files[0])} 
+              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-[#C9A961] file:text-white hover:file:bg-[#B89851]" 
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-bold text-[#1E3A5F] block mb-2">تصویر شناسنامه (اختیاری)</label>
+            <input 
+              type="file" 
+              accept="image/*" 
+              onChange={(e) => setBirthCertificate(e.target.files[0])} 
+              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-gray-200 file:text-gray-700 hover:file:bg-gray-300" 
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 bg-[#1E3A5F] text-white rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+          >
+            {loading ? <Loader2 className="animate-spin" size={18} /> : <><UploadCloud size={18}/> ارسال مدارک</>}
+          </button>
+        </form>
+      ) : (
+        <div className="p-4 bg-blue-50 text-blue-800 rounded-xl text-sm border border-blue-200 text-center">
+          {me?.kyc_status === 'pending' 
+            ? 'مدارک شما در حال بررسی توسط کارشناسان است. به زودی نتیجه به شما اطلاع داده می‌شود.'
+            : 'حساب شما با موفقیت تایید شده است.'}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* -------------------- اطلاعات -------------------- */
 function InfoTab({ me, onSaved }) {
   const parsed = parseJalali(me?.birth_date);
@@ -358,8 +455,10 @@ function AddressTab({ addresses, onChange }) {
     receiver_phone: '',
     is_default: true,
   };
+  
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
+  const [editId, setEditId] = useState(null); // 👈 حافظه برای حالت ویرایش
 
   const provinceOk = form.province.trim().length >= 2;
   const cityOk = form.city.trim().length >= 2;
@@ -368,13 +467,22 @@ function AddressTab({ addresses, onChange }) {
   const phoneOk = isValidPhone(form.receiver_phone);
   const formOk = provinceOk && cityOk && lineOk && receiverOk && phoneOk;
 
+  // 👇 این تابع تصمیم می‌گیرد آدرس جدید بسازد یا ویرایش کند
   const add = async (e) => {
     e.preventDefault();
     if (!formOk) return;
     setSaving(true);
     try {
-      await api.post('/accounts/addresses/', form);
+      if (editId) {
+        // اگر در حال ویرایش بود (editId مقدار داشت)
+        await api.patch(`/accounts/addresses/${editId}/`, form);
+      } else {
+        // اگر آدرس جدید بود
+        await api.post('/accounts/addresses/', form);
+      }
+      // بعد از اتمام، فرم را پاک میکنیم و از حالت ویرایش خارج میشویم
       setForm({ ...empty, is_default: false });
+      setEditId(null); 
       await onChange();
     } catch {
       alert('خطا در ثبت آدرس');
@@ -411,9 +519,25 @@ function AddressTab({ addresses, onChange }) {
                 {a.receiver_name} · {a.receiver_phone}
               </p>
             </div>
-            <button type="button" onClick={() => remove(a.id)} className="text-red-400 hover:text-red-600 shrink-0">
-              <Trash2 size={16} />
-            </button>
+            
+            <div className="flex items-start">
+              {/* 👇 دکمه ویرایش */}
+              <button 
+                type="button" 
+                onClick={() => {
+                  setForm({ ...a }); 
+                  setEditId(a.id);   
+                }} 
+                className="text-blue-400 hover:text-blue-600 shrink-0 mr-2"
+              >
+                <Edit2 size={16} />
+              </button>
+              
+              {/* 👇 دکمه حذف */}
+              <button type="button" onClick={() => remove(a.id)} className="text-red-400 hover:text-red-600 shrink-0">
+                <Trash2 size={16} />
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -421,7 +545,7 @@ function AddressTab({ addresses, onChange }) {
       <form onSubmit={add} className="grid sm:grid-cols-2 gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100">
         <p className="sm:col-span-2 text-sm font-bold text-[#1E3A5F] flex items-center gap-2">
           <Plus size={16} className="text-[#C9A961]" />
-          آدرس جدید
+          {editId ? 'ویرایش آدرس' : 'آدرس جدید'} {/* 👈 عنوان فرم عوض میشه */}
         </p>
 
         <Field label="عنوان">
@@ -429,170 +553,152 @@ function AddressTab({ addresses, onChange }) {
             onChange={(e) => setForm({ ...form, title: e.target.value })} />
         </Field>
         <Field label="استان" required>
-          <input
-            className={`${inputBase} ${borderFor(!!form.province, provinceOk)}`}
-            value={form.province}
-            onChange={(e) => setForm({ ...form, province: onlyPersianName(e.target.value) })}
-          />
+          <input className={`${inputBase} ${borderFor(!!form.province, provinceOk)}`} value={form.province} onChange={(e) => setForm({ ...form, province: onlyPersianName(e.target.value) })} />
         </Field>
         <Field label="شهر" required>
-          <input
-            className={`${inputBase} ${borderFor(!!form.city, cityOk)}`}
-            value={form.city}
-            onChange={(e) => setForm({ ...form, city: onlyPersianName(e.target.value) })}
-          />
+          <input className={`${inputBase} ${borderFor(!!form.city, cityOk)}`} value={form.city} onChange={(e) => setForm({ ...form, city: onlyPersianName(e.target.value) })} />
         </Field>
         <Field label="کد پستی">
-          <input
-            dir="ltr"
-            maxLength={10}
-            className={inputBase}
-            value={form.postal_code}
-            onChange={(e) => setForm({ ...form, postal_code: onlyDigits(e.target.value).slice(0, 10) })}
-          />
+          <input dir="ltr" maxLength={10} className={inputBase} value={form.postal_code} onChange={(e) => setForm({ ...form, postal_code: onlyDigits(e.target.value).slice(0, 10) })} />
         </Field>
         <Field label="نام گیرنده" required>
-          <input
-            className={`${inputBase} ${borderFor(!!form.receiver_name, receiverOk)}`}
-            value={form.receiver_name}
-            onChange={(e) => setForm({ ...form, receiver_name: onlyPersianName(e.target.value) })}
-          />
+          <input className={`${inputBase} ${borderFor(!!form.receiver_name, receiverOk)}`} value={form.receiver_name} onChange={(e) => setForm({ ...form, receiver_name: onlyPersianName(e.target.value) })} />
         </Field>
         <Field label="موبایل گیرنده" required>
-          <input
-            dir="ltr"
-            maxLength={11}
-            className={`${inputBase} ${borderFor(!!form.receiver_phone, phoneOk)}`}
-            value={form.receiver_phone}
-            onChange={(e) =>
-              setForm({ ...form, receiver_phone: onlyDigits(e.target.value).slice(0, 11) })
-            }
-            placeholder="09xxxxxxxxx"
-          />
+          <input dir="ltr" maxLength={11} className={`${inputBase} ${borderFor(!!form.receiver_phone, phoneOk)}`} value={form.receiver_phone} onChange={(e) => setForm({ ...form, receiver_phone: onlyDigits(e.target.value).slice(0, 11) })} placeholder="09xxxxxxxxx" />
           <ErrorLine show={!!form.receiver_phone && !phoneOk} text="شماره باید ۱۱ رقم و با ۰۹ شروع شود" />
         </Field>
         <div className="sm:col-span-2">
           <Field label="آدرس کامل" required>
-            <textarea
-              className={`${inputBase} h-24 py-3 ${borderFor(!!form.address_line, lineOk)}`}
-              value={form.address_line}
-              onChange={(e) => setForm({ ...form, address_line: e.target.value })}
-            />
+            <textarea className={`${inputBase} h-24 py-3 ${borderFor(!!form.address_line, lineOk)}`} value={form.address_line} onChange={(e) => setForm({ ...form, address_line: e.target.value })} />
           </Field>
         </div>
         <label className="flex items-center gap-2 text-sm text-gray-600 sm:col-span-2">
-          <input
-            type="checkbox"
-            checked={form.is_default}
-            onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
-            className="accent-[#C9A961]"
-          />
+          <input type="checkbox" checked={form.is_default} onChange={(e) => setForm({ ...form, is_default: e.target.checked })} className="accent-[#C9A961]" />
           آدرس پیش‌فرض
         </label>
-        <button
-          type="submit"
-          disabled={saving || !formOk}
-          className="h-11 rounded-xl bg-[#C9A961] text-white text-sm font-bold sm:col-span-2 disabled:opacity-40"
-        >
-          {saving ? '...' : 'افزودن آدرس'}
-        </button>
+        
+        <div className="sm:col-span-2 flex gap-2">
+          {/* 👇 دکمه ثبت (متنش داینامیک شده) */}
+          <button type="submit" disabled={saving || !formOk} className="flex-1 h-11 rounded-xl bg-[#C9A961] text-white text-sm font-bold disabled:opacity-40">
+            {saving ? '...' : editId ? 'ذخیره تغییرات' : 'افزودن آدرس'}
+          </button>
+          
+          {/* 👇 دکمه انصراف (فقط در حالت ویرایش دیده میشه) */}
+          {editId && (
+            <button 
+              type="button" 
+              onClick={() => { setForm(empty); setEditId(null); }} 
+              className="px-4 h-11 rounded-xl bg-gray-200 text-gray-700 text-sm font-bold"
+            >
+              انصراف
+            </button>
+          )}
+        </div>
       </form>
     </div>
   );
 }
-
-/* -------------------- KYC -------------------- */
-function KycTab({ me, onChange }) {
-  const map = {
-    none: 'ثبت نشده',
-    pending: 'در انتظار بررسی',
-    approved: 'تایید شده',
-    rejected: 'رد شده',
-  };
-  const [loading, setLoading] = useState(false);
-
-  const request = async () => {
-    setLoading(true);
-    try {
-      const res = await api.post('/accounts/me/kyc/');
-      onChange(res.data);
-    } catch (e) {
-      alert(e?.response?.data?.detail || 'خطا');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="max-w-md space-y-4">
-      <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
-        <p className="text-xs text-gray-500 mb-1">وضعیت احراز هویت</p>
-        <p className="text-base font-bold text-[#1E3A5F]">
-          {map[me?.kyc_status] || me?.kyc_status}
-        </p>
-      </div>
-      {me?.kyc_note && (
-        <p className="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl">{me.kyc_note}</p>
-      )}
-      {me?.kyc_status === 'none' || me?.kyc_status === 'rejected' ? (
-        <button
-          type="button"
-          onClick={request}
-          disabled={loading}
-          className="h-11 px-5 rounded-xl bg-[#1E3A5F] text-white text-sm font-bold disabled:opacity-50"
-        >
-          {loading ? '...' : 'ارسال درخواست احراز هویت'}
-        </button>
-      ) : (
-        <p className="text-xs text-gray-400">
-          {me?.kyc_status === 'pending'
-            ? 'درخواست شما در صف بررسی است.'
-            : 'حساب شما تایید شده است.'}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /* -------------------- امنیت -------------------- */
 function SecurityTab({ onDone }) {
-  const [old_password, setOld] = useState('');
+  const [step, setStep] = useState('form');
+  const [currentPassword, setCurrent] = useState('');
   const [new_password, setNew] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [confirm_password, setConfirm] = useState('');
+  const [otp, setOtp] = useState('');
+  const [sending, setSending] = useState(false);
+  const [changing, setChanging] = useState(false);
 
   const newOk =
     new_password.length >= 8 &&
     /[A-Za-z]/.test(new_password) &&
     /\d/.test(new_password);
+  const matchOk = new_password && confirm_password && new_password === confirm_password;
+  const currentOk = currentPassword.length >= 6;
 
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!newOk || !old_password) return;
-    setLoading(true);
+  const handleSendOtp = async (e) => {
+    e.preventDefault(); // 👈 این خط مهم‌ترین تغییر است
+    if (!newOk || !matchOk || !currentOk) return;
+    setSending(true);
     try {
-      const res = await api.post('/accounts/me/password/', {
-        old_password,
-        new_password,
-      });
-      onDone(res.data.detail || 'رمز تغییر کرد');
-      setOld('');
-      setNew('');
+      await api.post('/accounts/me/password/send-otp/', { current_password: currentPassword });
+      setStep('otp');
+      onDone('کد تایید به شماره شما ارسال شد');
     } catch (err) {
-      alert(err?.response?.data?.detail || 'خطا');
+      alert(err?.response?.data?.detail || 'خطا در ارسال کد');
     } finally {
-      setLoading(false);
+      setSending(false);
     }
   };
 
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (!otp) return;
+    setChanging(true);
+    try {
+      const res = await api.post('/accounts/me/password/change/', {
+        current_password: currentPassword,
+        new_password,
+        confirm_password,
+        otp,
+      });
+      onDone(res.data.detail || 'رمز تغییر کرد');
+      setStep('form');
+      setCurrent('');
+      setNew('');
+      setConfirm('');
+      setOtp('');
+    } catch (err) {
+      alert(err?.response?.data?.detail || 'خطا');
+    } finally {
+      setChanging(false);
+    }
+  };
+
+  if (step === 'otp') {
+    return (
+      <form onSubmit={handleChangePassword} className="max-w-sm space-y-3">
+        <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-700">
+          کد تایید به شماره موبایل شما ارسال شد. (کد تست: 123456)
+        </div>
+        <Field label="کد تایید" required>
+          <input
+            dir="ltr"
+            maxLength={6}
+            className={`${inputBase} text-center font-mono text-lg tracking-widest`}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="------"
+            required
+          />
+        </Field>
+        <button
+          type="submit"
+          disabled={changing || otp.length !== 6}
+          className="h-11 px-5 rounded-xl bg-[#C9A961] text-white text-sm font-bold disabled:opacity-40"
+        >
+          {changing ? '...' : 'تغییر رمز عبور'}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setStep('form'); setOtp(''); }}
+          className="h-11 px-5 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold"
+        >
+          بازگشت
+        </button>
+      </form>
+    );
+  }
+
   return (
-    <form onSubmit={submit} className="max-w-sm space-y-3">
+    <form onSubmit={handleSendOtp} className="max-w-sm space-y-3">
       <Field label="رمز فعلی" required>
         <input
           type="password"
           dir="ltr"
           className={inputBase}
-          value={old_password}
-          onChange={(e) => setOld(e.target.value)}
+          value={currentPassword}
+          onChange={(e) => setCurrent(e.target.value)}
           required
         />
       </Field>
@@ -605,17 +711,25 @@ function SecurityTab({ onDone }) {
           onChange={(e) => setNew(e.target.value)}
           required
         />
-        <ErrorLine
-          show={!!new_password && !newOk}
-          text="حداقل ۸ کاراکتر، شامل حرف و عدد"
+        <ErrorLine show={!!new_password && !newOk} text="حداقل ۸ کاراکتر، شامل حرف و عدد" />
+      </Field>
+      <Field label="تکرار رمز جدید" required>
+        <input
+          type="password"
+          dir="ltr"
+          className={`${inputBase} ${borderFor(!!confirm_password, matchOk)}`}
+          value={confirm_password}
+          onChange={(e) => setConfirm(e.target.value)}
+          required
         />
+        <ErrorLine show={!!confirm_password && !matchOk} text="رمزها یکسان نیستند" />
       </Field>
       <button
         type="submit"
-        disabled={loading || !newOk || !old_password}
+        disabled={sending || !newOk || !matchOk || !currentOk}
         className="h-11 px-5 rounded-xl bg-[#1E3A5F] text-white text-sm font-bold disabled:opacity-40"
       >
-        {loading ? '...' : 'تغییر رمز عبور'}
+        {sending ? '...' : 'ارسال کد تایید'}
       </button>
     </form>
   );
@@ -675,25 +789,45 @@ function NotifyTab({ me, onSaved }) {
 
 /* -------------------- مالی + کارت/حساب/شبا -------------------- */
 function FinanceTab({ me, onChange }) {
+  const [subTab, setSubTab] = useState('wallet'); // 'wallet' | 'history' | 'bank'
+  const [amount, setAmount] = useState('');
+  const [transactions, setTransactions] = useState([]);
+  const [loadingTx, setLoadingTx] = useState(false);
+
   const list = me?.bank_accounts || [];
-  const empty = {
-    title: 'حساب اصلی',
-    card_number: '',
-    account_number: '',
-    sheba: 'IR',
-  };
+  const empty = { title: 'حساب اصلی', card_number: '', account_number: '', sheba: 'IR' };
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    api.get('/accounts/wallet/')
+      .then(res => setTransactions(res.data))
+      .catch(err => console.log(err));
+  }, []);
+
+  const handleDeposit = async () => {
+    const val = amount.replace(/,/g, '');
+    if (!val || val <= 0) return;
+    setLoadingTx(true);
+    try {
+      await api.post('/accounts/wallet/deposit/', { amount: val });
+      setAmount('');
+      const res = await api.get('/accounts/wallet/');
+      setTransactions(res.data);
+      onChange();
+      alert('کیف پول با موفقیت شارژ شد');
+    } catch {
+      alert('خطا در شارژ کیف پول');
+    } finally {
+      setLoadingTx(false);
+    }
+  };
+
   const cardOk = form.card_number.length === 0 || isValidCard(form.card_number);
-  const accountOk =
-    form.account_number.length === 0 || isValidAccount(form.account_number);
+  const accountOk = form.account_number.length === 0 || isValidAccount(form.account_number);
   const shebaRaw = (form.sheba || '').replace(/\s/g, '').toUpperCase();
   const shebaOk = shebaRaw === 'IR' || shebaRaw === '' || isValidSheba(shebaRaw);
-  const hasOne =
-    isValidCard(form.card_number) ||
-    isValidAccount(form.account_number) ||
-    isValidSheba(shebaRaw);
+  const hasOne = isValidCard(form.card_number) || isValidAccount(form.account_number) || isValidSheba(shebaRaw);
   const formOk = hasOne && cardOk && accountOk && shebaOk;
 
   const add = async (e) => {
@@ -728,147 +862,160 @@ function FinanceTab({ me, onChange }) {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div className="p-5 rounded-2xl bg-[#1E3A5F] text-white">
-        <p className="text-xs text-gray-300">موجودی کیف پول</p>
-        <p className="text-2xl font-bold text-[#C9A961] mt-1" dir="ltr">
-          {formatPrice(me?.wallet_balance)}{' '}
-          <span className="text-sm font-normal text-gray-300">تومان</span>
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-bold text-[#1E3A5F]">حساب‌ها و کارت‌های ثبت‌شده</p>
-        {list.length === 0 && (
-          <p className="text-sm text-gray-400">هنوز حسابی ثبت نشده است.</p>
-        )}
-        {list.map((b) => (
-          <div
-            key={b.id}
-            className="p-4 rounded-2xl border border-gray-100 flex justify-between gap-3"
+    <div className="space-y-4">
+      {/* زیر-تب‌ها */}
+      <div className="flex gap-1 bg-gray-50 rounded-xl p-1">
+        {[
+          { id: 'wallet', label: 'کیف پول' },
+          { id: 'history', label: 'تاریخچه تراکنش‌ها' },
+          { id: 'bank', label: 'حساب‌ها و کارت‌ها' },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setSubTab(t.id)}
+            className={`flex-1 py-2.5 rounded-lg text-xs md:text-sm font-bold transition-colors ${
+              subTab === t.id
+                ? 'bg-[#1E3A5F] text-white shadow-sm'
+                : 'text-gray-600 hover:bg-white'
+            }`}
           >
-            <div className="min-w-0 space-y-1">
-              <p className="text-sm font-bold text-[#1E3A5F]">
-                {b.title}{' '}
-                {b.is_verified ? (
-                  <span className="text-[10px] text-green-600">تأیید شده</span>
-                ) : (
-                  <span className="text-[10px] text-amber-600">در انتظار تأیید</span>
-                )}
-              </p>
-              {b.card_number && (
-                <p className="text-xs text-gray-500" dir="ltr">
-                  کارت: {maskCard(b.card_number)}
-                </p>
-              )}
-              {b.account_number && (
-                <p className="text-xs text-gray-500" dir="ltr">
-                  حساب: {b.account_number}
-                </p>
-              )}
-              {b.sheba && (
-                <p className="text-xs text-gray-500" dir="ltr">
-                  شبا: {b.sheba}
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => remove(b.id)}
-              className="text-red-400 hover:text-red-600 shrink-0"
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
+            {t.label}
+          </button>
         ))}
       </div>
 
-      <form
-        onSubmit={add}
-        className="grid sm:grid-cols-2 gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100"
-      >
-        <p className="sm:col-span-2 text-sm font-bold text-[#1E3A5F] flex items-center gap-2">
-          <Plus size={16} className="text-[#C9A961]" />
-          افزودن کارت / حساب / شبا
-        </p>
-        <p className="sm:col-span-2 text-[11px] text-gray-400">
-          حداقل یکی از سه فیلد کارت، حساب یا شبا را کامل وارد کنید. تأیید نهایی توسط پشتیبانی انجام می‌شود.
-        </p>
+      {/* زیر-تب: کیف پول */}
+      {subTab === 'wallet' && (
+        <div className="space-y-4">
+          <div className="p-5 rounded-2xl bg-[#1E3A5F] text-white flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+              <p className="text-xs text-gray-300">موجودی کیف پول</p>
+              <p className="text-2xl font-bold text-[#C9A961] mt-1" dir="ltr">
+                {formatPrice(me?.wallet_balance)} <span className="text-sm font-normal text-gray-300">تومان</span>
+              </p>
+            </div>
+            <div className="flex flex-col items-end gap-1 w-full sm:w-auto">
+              <div className="flex gap-2 w-full">
+                <input
+                  value={amount}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/,/g, '');
+                    if (!isNaN(val)) setAmount(formatWithCommas(val));
+                  }}
+                  placeholder="مبلغ شارژ"
+                  className="flex-1 sm:w-40 h-11 px-3 rounded-xl text-gray-900 bg-white text-sm outline-none"
+                />
+                <button
+                  onClick={handleDeposit}
+                  disabled={loadingTx}
+                  className="px-4 h-11 bg-[#C9A961] text-[#1E3A5F] font-bold rounded-xl text-sm whitespace-nowrap"
+                >
+                  {loadingTx ? '...' : 'شارژ'}
+                </button>
+              </div>
+              {amount && (
+                <p className="text-[10px] text-[#C9A961] w-full text-left pr-1">
+                  {numberToWords(amount.replace(/,/g, ''))} تومان
+                </p>
+              )}
+            </div>
+          </div>
+          <p className="text-[11px] text-gray-400 text-center">
+            💡 شارژ کیف پول فعلاً به صورت تستی است (بدون درگاه). بعد از اتصال به درگاه، پرداخت واقعی انجام می‌شود.
+          </p>
+        </div>
+      )}
 
-        <Field label="عنوان">
-          <input
-            className={inputBase}
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            placeholder="مثلاً کارت ملت"
-          />
-        </Field>
+      {/* زیر-تب: تاریخچه */}
+      {subTab === 'history' && (
+        <div className="space-y-2 max-h-[400px] overflow-y-auto custom-scrollbar pr-1">
+          {transactions.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-8">تراکنشی ندارید.</p>
+          ) : (
+            transactions.map((tx) => (
+              <div key={tx.id} className="flex justify-between items-center p-3 rounded-xl border border-gray-100 bg-gray-50">
+                <div>
+                  <p className="text-sm font-bold text-[#1E3A5F]">{tx.type}</p>
+                  <p className="text-xs text-gray-500">{tx.description} - {tx.date}</p>
+                </div>
+                <p className={`text-sm font-bold ${tx.type === 'شارژ کیف پول' ? 'text-green-600' : 'text-red-600'}`} dir="ltr">
+                  {tx.type === 'شارژ کیف پول' ? '+' : '-'} {formatPrice(tx.amount)}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
-        <Field label="شماره کارت (۱۶ رقم)">
-          <input
-            dir="ltr"
-            maxLength={16}
-            className={`${inputBase} ${borderFor(!!form.card_number, cardOk)}`}
-            value={form.card_number}
-            onChange={(e) =>
-              setForm({ ...form, card_number: onlyDigits(e.target.value).slice(0, 16) })
-            }
-            placeholder="6037..."
-          />
-          <ErrorLine
-            show={!!form.card_number && !cardOk}
-            text={
-              form.card_number.length < 16
-                ? `${16 - form.card_number.length} رقم دیگر`
-                : 'شماره کارت نامعتبر'
-            }
-          />
-        </Field>
+      {/* زیر-تب: حساب‌ها */}
+      {subTab === 'bank' && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            {list.length === 0 && (
+              <p className="text-sm text-gray-400">هنوز حسابی ثبت نشده است.</p>
+            )}
+            {list.map((b) => (
+              <div key={b.id} className="p-4 rounded-2xl border border-gray-100 flex justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <p className="text-sm font-bold text-[#1E3A5F]">
+                    {b.title}{' '}
+                    {b.is_verified ? (
+                      <span className="text-[10px] text-green-600">تأیید شده</span>
+                    ) : (
+                      <span className="text-[10px] text-amber-600">در انتظار تأیید</span>
+                    )}
+                  </p>
+                  {b.card_number && (
+                    <p className="text-xs text-gray-500" dir="ltr">کارت: {maskCard(b.card_number)}</p>
+                  )}
+                  {b.account_number && (
+                    <p className="text-xs text-gray-500" dir="ltr">حساب: {b.account_number}</p>
+                  )}
+                  {b.sheba && (
+                    <p className="text-xs text-gray-500" dir="ltr">شبا: {b.sheba}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => remove(b.id)}
+                  className="text-red-400 hover:text-red-600 shrink-0"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
 
-        <Field label="شماره حساب">
-          <input
-            dir="ltr"
-            maxLength={30}
-            className={`${inputBase} ${borderFor(!!form.account_number, accountOk)}`}
-            value={form.account_number}
-            onChange={(e) =>
-              setForm({ ...form, account_number: onlyDigits(e.target.value).slice(0, 30) })
-            }
-            placeholder="فقط رقم"
-          />
-          <ErrorLine
-            show={!!form.account_number && !accountOk}
-            text="حداقل ۸ رقم"
-          />
-        </Field>
-
-        <Field label="شماره شبا">
-          <input
-            dir="ltr"
-            maxLength={26}
-            className={`${inputBase} ${borderFor(shebaRaw.length > 2, shebaOk)}`}
-            value={form.sheba}
-            onChange={(e) => {
-              let v = e.target.value.toUpperCase().replace(/[^IR0-9]/gi, '');
-              if (!v.startsWith('IR')) v = 'IR' + onlyDigits(v);
-              setForm({ ...form, sheba: v.slice(0, 26) });
-            }}
-            placeholder="IRxxxxxxxxxxxxxxxxxxxxxxxx"
-          />
-          <ErrorLine
-            show={shebaRaw.length > 2 && !shebaOk}
-            text={`شبا باید IR + ۲۴ رقم باشد (${Math.max(0, 26 - shebaRaw.length)} کاراکتر مانده)`}
-          />
-        </Field>
-
-        <button
-          type="submit"
-          disabled={saving || !formOk}
-          className="h-11 rounded-xl bg-[#C9A961] text-white text-sm font-bold sm:col-span-2 disabled:opacity-40"
-        >
-          {saving ? '...' : 'ثبت حساب بانکی'}
-        </button>
-      </form>
+          <form onSubmit={add} className="grid sm:grid-cols-2 gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+            <p className="sm:col-span-2 text-sm font-bold text-[#1E3A5F] flex items-center gap-2">
+              <Plus size={16} className="text-[#C9A961]" /> افزودن کارت / حساب / شبا
+            </p>
+            <Field label="عنوان">
+              <input className={inputBase} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="مثلاً کارت ملت" />
+            </Field>
+            <Field label="شماره کارت (۱۶ رقم)">
+              <input dir="ltr" maxLength={16} className={`${inputBase} ${borderFor(!!form.card_number, cardOk)}`} value={form.card_number} onChange={(e) => setForm({ ...form, card_number: onlyDigits(e.target.value).slice(0, 16) })} placeholder="6037..." />
+              <ErrorLine show={!!form.card_number && !cardOk} text={form.card_number.length < 16 ? `${16 - form.card_number.length} رقم دیگر` : 'شماره کارت نامعتبر'} />
+            </Field>
+            <Field label="شماره حساب">
+              <input dir="ltr" maxLength={30} className={`${inputBase} ${borderFor(!!form.account_number, accountOk)}`} value={form.account_number} onChange={(e) => setForm({ ...form, account_number: onlyDigits(e.target.value).slice(0, 30) })} placeholder="فقط رقم" />
+              <ErrorLine show={!!form.account_number && !accountOk} text="حداقل ۸ رقم" />
+            </Field>
+            <Field label="شماره شبا">
+              <input dir="ltr" maxLength={26} className={`${inputBase} ${borderFor(shebaRaw.length > 2, shebaOk)}`} value={form.sheba} onChange={(e) => {
+                let v = e.target.value.toUpperCase().replace(/[^IR0-9]/gi, '');
+                if (!v.startsWith('IR')) v = 'IR' + onlyDigits(v);
+                setForm({ ...form, sheba: v.slice(0, 26) });
+              }} placeholder="IRxxxxxxxxxxxxxxxxxxxxxxxx" />
+              <ErrorLine show={shebaRaw.length > 2 && !shebaOk} text={`شبا باید IR + ۲۴ رقم باشد`} />
+            </Field>
+            <button type="submit" disabled={saving || !formOk} className="h-11 rounded-xl bg-[#C9A961] text-white text-sm font-bold sm:col-span-2 disabled:opacity-40">
+              {saving ? '...' : 'ثبت حساب بانکی'}
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

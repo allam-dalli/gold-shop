@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.text import slugify
+from django.conf import settings
 
 
 class Category(models.Model):
@@ -132,6 +133,12 @@ class ProductReview(models.Model):
         related_name='reviews',
         verbose_name='محصول',
     )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, 
+                             on_delete=models.CASCADE, 
+                             related_name='reviews', 
+                             verbose_name='کاربر', 
+                             null=True, blank=True) 
+    
     name = models.CharField('نام', max_length=100)
     text = models.TextField('متن نظر')
     rating = models.PositiveSmallIntegerField('امتیاز', default=5)  # 1 تا 5
@@ -145,3 +152,17 @@ class ProductReview(models.Model):
         verbose_name = 'نظر محصول'
         verbose_name_plural = 'نظرات محصولات'
         ordering = ['-created_at']
+        
+class GoldPrice(models.Model):
+    KARAT_CHOICES = [(18, '۱۸ عیار'), (21, '۲۱ عیار'), (24, '۲۴ عیار')]
+    karat = models.IntegerField('عیار', choices=KARAT_CHOICES, default=18)
+    price_per_gram = models.DecimalField('قیمت هر گرم (تومان)', max_digits=15, decimal_places=0)
+    fetched_at = models.DateTimeField('زمان ثبت', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'نرخ طلا'
+        verbose_name_plural = 'نرخ‌های طلا'
+        ordering = ['-fetched_at']
+
+    def __str__(self):
+        return f'{self.karat} عیار - {self.price_per_gram} تومان'

@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -43,7 +43,10 @@ INSTALLED_APPS = [
     # Local apps
     'accounts',
     'blog',
-    'products'
+    'products',
+    'orders',
+    'support',
+    'finance'
 ]
 
 MIDDLEWARE = [
@@ -164,3 +167,13 @@ CORS_ALLOWED_ORIGINS = [
     'http://172.20.10.7:4173'
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher", # 👈 الگوریتم اصلی و مدرن
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher", # 👈 برای پشتیبانی از رمزهای قدیمی
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+]

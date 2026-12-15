@@ -2,19 +2,22 @@ import { useState, Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Package, Heart, User, MessageCircle,
-  LogOut, ChevronLeft, MapPin, Star, Menu, X, Loader2
+  LogOut, ChevronLeft, MapPin, Star, Menu, X, Loader2 , Gift , Landmark
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { m, AnimatePresence } from 'framer-motion';
 
 const menuItems = [
-  { to: '/account', icon: LayoutDashboard, label: 'داشبورد', end: true, soon: true },
-  { to: '/account/orders', icon: Package, label: 'سفارش‌ها', soon: true },
+  { to: '/account', icon: LayoutDashboard, label: 'داشبورد', end: true },
+  { to: '/account/orders', icon: Package, label: 'سفارش‌ها'},
   { to: '/account/wishlist', icon: Heart, label: 'علاقه‌مندی‌ها' },
+  { to: '/account/gold-fund', icon: Landmark, label: 'صندوق طلا' },
   { to: '/account/profile', icon: User, label: 'پروفایل'},
-  { to: '/account/addresses', icon: MapPin, label: 'آدرس‌ها', soon: true },
-  { to: '/account/reviews', icon: Star, label: 'دیدگاه‌ها', soon: true },
-  { to: '/account/support', icon: MessageCircle, label: 'پشتیبانی', soon: true },
+  { to: '/account/addresses', icon: MapPin, label: 'آدرس‌ها', },
+  { to: '/account/gift-cards', icon: Gift, label: 'کارت هدیه' },
+  { to: '/account/referral', icon: Gift, label: 'دعوت دوستان' },
+  { to: '/account/reviews', icon: Star, label: 'دیدگاه‌ها',  },
+  { to: '/account/support', icon: MessageCircle, label: 'پشتیبانی', },
 ];
 
 export default function AccountLayout() {

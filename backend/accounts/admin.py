@@ -1,26 +1,40 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Address , BankAccount
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from .models import User, Address, BankAccount, Notification
 
+# 👇 ساخت فرم‌های اختصاصی برای جایگزینی phone به جای username
+class CustomUserCreationForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ('phone', 'full_name')
+
+class CustomUserChangeForm(UserChangeForm):
+    class Meta:
+        model = User
+        fields = ('phone', 'full_name', 'email', 'national_id', 'birth_date', 'kyc_status', 'kyc_note', 'kyc_national_card', 'kyc_birth_certificate', 'wallet_balance', 'notify_sms', 'notify_email', 'notify_price_alert', 'notify_order')
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    list_display = ('phone', 'full_name', 'kyc_status', 'wallet_balance', 'is_staff')
+    form = CustomUserChangeForm
+    add_form = CustomUserCreationForm
+    
+    list_display = ('phone', 'full_name', 'kyc_status', 'is_staff', 'is_active')
+    list_filter = ('kyc_status', 'is_staff', 'is_active')
     search_fields = ('phone', 'full_name', 'national_id')
-    list_filter = ('kyc_status', 'is_staff')
-    ordering = ('-id',)
+    ordering = ('-date_joined',)
+
+    # 👇 بازنویسی کامل فیلدها (بدون username)
     fieldsets = (
         (None, {'fields': ('phone', 'password')}),
-        ('اطلاعات', {'fields': ('full_name', 'email', 'national_id', 'birth_date')}),
-        ('احراز هویت', {'fields': ('kyc_status', 'kyc_note')}),
-        ('مالی و اعلان', {
-            'fields': (
-                'wallet_balance',
-                'notify_sms', 'notify_email', 'notify_price_alert', 'notify_order',
-            )
-        }),
-        ('دسترسی', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups')}),
+        ('اطلاعات شخصی', {'fields': ('full_name', 'email', 'national_id', 'birth_date')}),
+        ('وضعیت احراز هویت (KYC)', {'fields': ('kyc_status', 'kyc_note', 'kyc_national_card', 'kyc_birth_certificate')}),
+        ('اطلاعات مالی', {'fields': ('wallet_balance',)}),
+        ('تنظیمات اعلان‌ها', {'fields': ('notify_sms', 'notify_email', 'notify_price_alert', 'notify_order')}),
+        ('دسترسی‌ها', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('تاریخ‌های مهم', {'fields': ('last_login', 'date_joined')}),
     )
+
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
@@ -28,15 +42,20 @@ class UserAdmin(BaseUserAdmin):
         }),
     )
 
-
 @admin.register(Address)
 class AddressAdmin(admin.ModelAdmin):
-    list_display = ('title', 'user', 'city', 'is_default', 'created_at')
-    list_filter = ('is_default', 'province')
-    search_fields = ('user__phone', 'city', 'receiver_name')
-    
+    list_display = ('title', 'user', 'province', 'city', 'is_default')
+    list_filter = ('province', 'is_default')
+    search_fields = ('user__phone', 'receiver_name')
+
 @admin.register(BankAccount)
 class BankAccountAdmin(admin.ModelAdmin):
-    list_display = ('title', 'user', 'card_number', 'is_verified', 'created_at')
-    list_editable = ('is_verified',)
+    list_display = ('title', 'user', 'card_number', 'is_verified')
+    list_filter = ('is_verified',)
     search_fields = ('user__phone', 'card_number', 'sheba')
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('title', 'user', 'is_read', 'created_at')
+    list_filter = ('is_read', 'created_at')
+    search_fields = ('title', 'message', 'user__phone')
