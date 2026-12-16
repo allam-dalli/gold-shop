@@ -10,7 +10,6 @@ urlpatterns = [
     path('api/auth/token/', CustomTokenObtainPairView.as_view()),
     path('api/auth/token/refresh/', TokenRefreshView.as_view()),
     path('api/accounts/', include('accounts.urls')),
-    path('api/accounts/', include('accounts.urls')),
     path('api/blog/', include('blog.urls')),
     path('api/products/', include('products.urls')), 
     path('api/orders/', include('orders.urls')),
