@@ -417,19 +417,26 @@ export default function Product() {
     }
   };
 
-  const submitPriceAlert = () => {
+  const submitPriceAlert = async () => {
     if (!product) return;
     if (!alertPrice || isNaN(alertPrice) || Number(alertPrice) <= 0) {
       showToast('قیمت معتبر وارد کنید');
       return;
     }
     try {
-      localStorage.setItem(`price_alert_${product.id}`, String(Number(alertPrice)));
+      await api.post('/accounts/price-alerts/', {
+        product_id: product.id,
+        target_price: Number(alertPrice),
+      });
       setShowPriceAlert(false);
       setAlertPrice('');
       showToast('هشدار قیمت ثبت شد');
-    } catch {
-      showToast('ثبت هشدار ناموفق بود');
+    } catch (err) {
+      if (err.response?.status === 401) {
+        showToast('برای ثبت هشدار لطفاً وارد شوید');
+      } else {
+        showToast(err.response?.data?.detail || 'ثبت هشدار ناموفق بود');
+      }
     }
   };
 

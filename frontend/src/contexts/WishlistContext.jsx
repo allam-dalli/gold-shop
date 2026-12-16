@@ -1,55 +1,71 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import api from '../services/api';
+import { useAuth } from './AuthContext';
 
 const WishlistContext = createContext();
 
 export function WishlistProvider({ children }) {
-  const [ids, setIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('wishlist') || '[]');
-    } catch {
-      return [];
+  const { user } = useAuth();
+  const [ids, setIds] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // دریافت علاقه‌مندی‌ها از API (اگر لاگین) یا localStorage (اگر مهمان)
+  useEffect(() => {
+    let cancelled = false;
+    if (user) {
+      setLoading(true);
+      api.get('/accounts/wishlist/')
+        .then(res => {
+          if (cancelled) return;
+          const productIds = res.data.map(w => w.product_id);
+          setIds(productIds);
+          try { localStorage.setItem('wishlist', JSON.stringify(productIds)); } catch {}
+        })
+        .catch(err => {
+          console.error('خطا در دریافت علاقه‌مندی‌ها:', err);
+          try { setIds(JSON.parse(localStorage.getItem('wishlist') || '[]')); }
+          catch { setIds([]); }
+        })
+        .finally(() => { if (!cancelled) setLoading(false); });
+    } else {
+      try { setIds(JSON.parse(localStorage.getItem('wishlist') || '[]')); }
+      catch { setIds([]); }
     }
-  });
+    return () => { cancelled = true; };
+  }, [user]);
 
-  // ✅ هر وقت ids عوض شد، localStorage را آپدیت و event را dispatch کن
-  // اما اگر localStorage از قبل همان مقدار است، کاری نکن (جلوگیری از حلقه)
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('wishlist') || '[]');
-      if (JSON.stringify(stored) === JSON.stringify(ids)) return;
-      localStorage.setItem('wishlist', JSON.stringify(ids));
-      window.dispatchEvent(new Event('wishlistUpdated'));
-    } catch {}
-  }, [ids]);
+  // افزودن/حذف
+  const toggleWishlist = useCallback(async (id) => {
+    const isIn = ids.includes(id);
 
-  const toggleWishlist = (id) => {
-    setIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
-
-  const isInWishlist = (id) => ids.includes(id);
-
-  // ✅ اگر ProductCard مستقیم localStorage را عوض کرد، اینجا sync شو
-  useEffect(() => {
-    const sync = () => {
+    if (user) {
+      // کاربر لاگین: API
       try {
-        const stored = JSON.parse(localStorage.getItem('wishlist') || '[]');
-        setIds((prev) =>
-          JSON.stringify(prev) === JSON.stringify(stored) ? prev : stored
-        );
-      } catch {}
-    };
-    window.addEventListener('wishlistUpdated', sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener('wishlistUpdated', sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
+        if (isIn) {
+          await api.delete(`/accounts/wishlist/${id}/`);
+        } else {
+          await api.post(`/accounts/wishlist/${id}/`);
+        }
+        setIds(prev => isIn ? prev.filter(x => x !== id) : [...prev, id]);
+      } catch (err) {
+        console.error('خطا در تغییر علاقه‌مندی:', err);
+        alert(err.response?.data?.detail || 'خطا در ثبت علاقه‌مندی');
+      }
+    } else {
+      // مهمان: localStorage
+      setIds(prev => {
+        const next = isIn ? prev.filter(x => x !== id) : [...prev, id];
+        try { localStorage.setItem('wishlist', JSON.stringify(next)); } catch {}
+        window.dispatchEvent(new Event('wishlistUpdated'));
+        return next;
+      });
+    }
+  }, [ids, user]);
+
+  const isInWishlist = useCallback((id) => ids.includes(id), [ids]);
 
   return (
-    <WishlistContext.Provider value={{ ids, toggleWishlist, isInWishlist }}>
+    <WishlistContext.Provider value={{ ids, toggleWishlist, isInWishlist, loading }}>
       {children}
     </WishlistContext.Provider>
   );

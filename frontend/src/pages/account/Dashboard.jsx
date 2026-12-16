@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Package, Heart, MessageCircle, Bell, 
-  ChevronLeft, UserCheck, Sparkles, TrendingUp,Landmark 
+  ChevronLeft, UserCheck, Sparkles, TrendingUp, Landmark 
 } from 'lucide-react';
 import { m } from 'framer-motion';
 import api from '../../services/api';
@@ -31,23 +31,43 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [priceAlertsCount, setPriceAlertsCount] = useState(0);
-  
+
   // 👇 استیت جدید برای باز و بسته کردن کشوی هشدار قیمت
   const [isPriceAlertsOpen, setIsPriceAlertsOpen] = useState(false);
 
-  useEffect(() => {
-    // ۱. شمارش هشدارهای قیمت از لوکال استوریج
-    const countAlerts = () => {
+  // تابع شمارش هشدارها (با useCallback تا در listenerها پایدار باشد)
+  const countAlerts = useCallback(() => {
+    if (user) {
+      api.get('/accounts/price-alerts/')
+        .then(res => setPriceAlertsCount(res.data.length))
+        .catch(() => setPriceAlertsCount(0));
+    } else {
       let count = 0;
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key && key.startsWith('price_alert_')) count++;
       }
       setPriceAlertsCount(count);
-    };
+    }
+  }, [user]);
+
+  // ۱. شمارش هشدارها + شنونده‌ها
+  useEffect(() => {
     countAlerts();
 
-    // ۲. دریافت داده‌های داشبورد از بک‌اند
+    window.addEventListener('storage', countAlerts);
+    window.addEventListener('focus', countAlerts);
+    window.addEventListener('priceAlertsUpdated', countAlerts);
+
+    return () => {
+      window.removeEventListener('storage', countAlerts);
+      window.removeEventListener('focus', countAlerts);
+      window.removeEventListener('priceAlertsUpdated', countAlerts);
+    };
+  }, [countAlerts]);
+
+  // ۲. دریافت داده‌های داشبورد از بک‌اند
+  useEffect(() => {
     let cancelled = false;
     const fetchDashboard = async () => {
       try {
@@ -61,17 +81,7 @@ export default function Dashboard() {
     };
     fetchDashboard();
 
-    // ۳. سینک شدن اگر کاربر هشدار جدیدی ثبت کرد
-    window.addEventListener('storage', countAlerts);
-    window.addEventListener('focus', countAlerts);
-    window.addEventListener('priceAlertsUpdated', countAlerts);
-
-    return () => { 
-      cancelled = true; 
-      window.removeEventListener('storage', countAlerts);
-      window.removeEventListener('focus', countAlerts);
-      window.removeEventListener('priceAlertsUpdated', countAlerts);
-    };
+    return () => { cancelled = true; };
   }, []);
 
   const userName = user?.full_name || user?.name || 'کاربر';
@@ -99,8 +109,8 @@ export default function Dashboard() {
     },
     {
       title: 'موجودی صندوق طلا',
-      value: (data?.stats?.gold_fund_grams || 0).toFixed(3), // 👈 نمایش تا ۳ رقم اعشار
-      icon: Landmark, // 👈 از lucide-react ایمپورت کن
+      value: (data?.stats?.gold_fund_grams || 0).toFixed(3),
+      icon: Landmark,
       textColor: 'text-amber-600',
       bgColor: 'bg-amber-50',
       link: '/account/gold-fund' 
@@ -111,7 +121,7 @@ export default function Dashboard() {
       icon: Bell, 
       textColor: 'text-purple-500',
       bgColor: 'bg-purple-50',
-      onClick: () => setIsPriceAlertsOpen(true), // 👈 تغییر از link به onClick
+      onClick: () => setIsPriceAlertsOpen(true),
     },
   ];
 
@@ -158,7 +168,7 @@ export default function Dashboard() {
                 <ChevronLeft size={16} className="text-gray-300 group-hover:text-[#C9A961] transition-colors" />
               </div>
               <p className="text-2xl md:text-3xl font-bold text-[#1E3A5F] mb-1" dir="ltr">
-                {stat.value.toLocaleString('fa-IR')}
+                {Number(stat.value).toLocaleString('fa-IR')}
               </p>
               <p className="text-xs md:text-sm text-gray-500 font-medium">{stat.title}</p>
             </>
@@ -197,7 +207,7 @@ export default function Dashboard() {
             </div>
 
             {data?.recent_orders?.length > 0 ? (
-              <div className="space-y-3 max-h-[320px] overflow-y-auto custom-scrollbar pr-2"> {/* 👈 اینجا کلاس اسکرول اضافه شد */}
+              <div className="space-y-3 max-h-[320px] overflow-y-auto custom-scrollbar pr-2">
                 {data.recent_orders.map((order) => (
                   <div key={order.id} className="flex items-center justify-between p-3 md:p-4 bg-gray-50 rounded-2xl border border-gray-100">
                     <div className="flex items-center gap-3">
@@ -271,7 +281,7 @@ export default function Dashboard() {
         </m.div>
       </div>
 
-      {/* 👇 کامپوننت کشوی هشدارهای قیمت */}
+      {/* کامپوننت کشوی هشدارهای قیمت */}
       <PriceAlertsDrawer 
         isOpen={isPriceAlertsOpen} 
         onClose={() => setIsPriceAlertsOpen(false)} 

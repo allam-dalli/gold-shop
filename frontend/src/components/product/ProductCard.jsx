@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Gem, Play, Pause, GitCompare, Loader2, Eye, AlertCircle } from 'lucide-react';
 import { m, useMotionValue, useTransform, useSpring } from 'framer-motion';
+import { useWishlist } from '../../contexts/WishlistContext';
 
 const PLACEHOLDER_GRADIENT = 'bg-gradient-to-br from-[#F5EDD8] to-[#E8D9B0]';
 
@@ -70,7 +71,8 @@ const cardVariants = {
 };
 
 function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingVideoId }) {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const isFavorite = isInWishlist(product.id);
   const [isComparing, setIsComparing] = useState(false);
   const [showHeartAnim, setShowHeartAnim] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -124,19 +126,13 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
   useEffect(() => {
     const sync = () => {
       try {
-        const favs = JSON.parse(localStorage.getItem('wishlist') || '[]');
         const comp = JSON.parse(localStorage.getItem('compare_list') || '[]');
-        setIsFavorite(favs.includes(product.id));
         setIsComparing(comp.includes(product.id));
       } catch {}
     };
     sync();
-    window.addEventListener('wishlistUpdated', sync);
     window.addEventListener('compareUpdated', sync);
-    return () => {
-      window.removeEventListener('wishlistUpdated', sync);
-      window.removeEventListener('compareUpdated', sync);
-    };
+    return () => window.removeEventListener('compareUpdated', sync);
   }, [product.id]);
 
   useEffect(() => {
@@ -214,19 +210,13 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
   const toggleFavorite = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    try {
-      const list = JSON.parse(localStorage.getItem('wishlist') || '[]');
-      const currently = list.includes(product.id);
-      const newList = currently ? list.filter((id) => id !== product.id) : [...list, product.id];
-      if (!currently) {
-        setShowHeartAnim(true);
-        setTimeout(() => setShowHeartAnim(false), 600);
-      }
-      localStorage.setItem('wishlist', JSON.stringify(newList));
-      window.dispatchEvent(new Event('wishlistUpdated'));
-    } catch {}
+    if (!isFavorite) {
+      setShowHeartAnim(true);
+      setTimeout(() => setShowHeartAnim(false), 600);
+    }
+    toggleWishlist(product.id);
   };
-
+  
   const toggleCompare = (e) => {
     e.preventDefault();
     e.stopPropagation();

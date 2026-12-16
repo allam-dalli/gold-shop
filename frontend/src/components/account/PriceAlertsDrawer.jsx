@@ -16,37 +16,12 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
 
   const loadAlerts = async () => {
     setLoading(true);
-    const ids = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('price_alert_')) {
-        const productId = Number(key.replace('price_alert_', ''));
-        const targetPrice = Number(localStorage.getItem(key));
-        if (productId && targetPrice) {
-          ids.push({ productId, targetPrice });
-        }
-      }
-    }
-
-    if (!ids.length) {
-      setAlerts([]);
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await api.get('/products/');
-      const all = res.data.results || res.data || [];
-      const enriched = ids
-        .map(({ productId, targetPrice }) => {
-          const product = all.find((p) => p.id === productId);
-          if (!product) return null;
-          return { ...product, targetPrice };
-        })
-        .filter(Boolean);
-      setAlerts(enriched);
+      const res = await api.get('/accounts/price-alerts/');
+      setAlerts(res.data);
     } catch (err) {
-      console.error('خطا در دریافت محصولات هشدار', err);
+      console.error('خطا در دریافت هشدارها:', err);
+      setAlerts([]);
     } finally {
       setLoading(false);
     }
@@ -56,16 +31,16 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
     if (isOpen) loadAlerts();
   }, [isOpen]);
 
-  const handleRemove = (productId) => {
-    localStorage.removeItem(`price_alert_${productId}`);
-    setAlerts((prev) => prev.filter((a) => a.id !== productId));
-    window.dispatchEvent(new Event('priceAlertsUpdated'));
+  const handleRemove = async (id) => {
+    try {
+      await api.delete(`/accounts/price-alerts/${id}/`);
+      setAlerts(prev => prev.filter(a => a.id !== id));
+    } catch (err) {
+      console.error('خطا در حذف:', err);
+    }
   };
 
-  // 👇 مهم: قبل از رندر، مطمئن شو document.body آماده است
-  if (typeof document === 'undefined' || !document.body) {
-    return null;
-  }
+  if (typeof document === 'undefined' || !document.body) return null;
 
   return createPortal(
     <AnimatePresence>
@@ -80,7 +55,7 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
             className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50"
           />
 
-          {/* کشو شیشه‌ای */}
+          {/* کشو */}
           <m.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -91,8 +66,7 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
               backgroundColor: 'rgba(255, 255, 255, 0.35)',
               backdropFilter: 'blur(30px) saturate(180%)',
               WebkitBackdropFilter: 'blur(30px) saturate(180%)',
-              boxShadow:
-                '-20px 0 60px rgba(30, 58, 95, 0.15), inset 1px 0 0 rgba(255, 255, 255, 0.6)',
+              boxShadow: '-20px 0 60px rgba(30, 58, 95, 0.15), inset 1px 0 0 rgba(255, 255, 255, 0.6)',
             }}
           >
             {/* هدر */}
@@ -121,12 +95,8 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
               ) : alerts.length === 0 ? (
                 <div className="text-center py-16">
                   <Bell size={48} className="mx-auto text-gray-300 mb-4" />
-                  <p className="text-sm text-gray-500 mb-2">
-                    هنوز هشدار قیمتی ثبت نکرده‌اید.
-                  </p>
-                  <p className="text-xs text-gray-400">
-                    در صفحه هر محصول روی «هشدار قیمت» بزنید.
-                  </p>
+                  <p className="text-sm text-gray-500 mb-2">هنوز هشدار قیمتی ثبت نکرده‌اید.</p>
+                  <p className="text-xs text-gray-400">در صفحه هر محصول روی «هشدار قیمت» بزنید.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -135,18 +105,10 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
                       key={item.id}
                       className="bg-white/70 backdrop-blur-md rounded-2xl border border-white/60 p-3 flex items-center gap-3 shadow-sm"
                     >
-                      <Link
-                        to={`/product/${item.slug}`}
-                        onClick={onClose}
-                        className="shrink-0"
-                      >
+                      <Link to={`/product/${item.product_slug}`} onClick={onClose} className="shrink-0">
                         <div className="w-16 h-16 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
-                          {item.main_image ? (
-                            <img
-                              src={item.main_image}
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                            />
+                          {item.product_image ? (
+                            <img src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />
                           ) : (
                             <Package size={24} className="text-gray-300" />
                           )}
@@ -154,18 +116,15 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
                       </Link>
 
                       <div className="flex-1 min-w-0">
-                        <Link
-                          to={`/product/${item.slug}`}
-                          onClick={onClose}
-                        >
+                        <Link to={`/product/${item.product_slug}`} onClick={onClose}>
                           <h3 className="text-sm font-bold text-[#1E3A5F] truncate hover:text-[#C9A961] transition-colors">
-                            {item.name}
+                            {item.product_name}
                           </h3>
                         </Link>
                         <div className="mt-1 text-xs">
                           <span className="text-gray-500">قیمت هدف: </span>
                           <span className="font-bold text-[#C9A961]" dir="ltr">
-                            {formatPrice(item.targetPrice)} تومان
+                            {formatPrice(item.target_price)} تومان
                           </span>
                         </div>
                       </div>
