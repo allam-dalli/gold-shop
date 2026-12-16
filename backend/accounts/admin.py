@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
-from .models import User, Address, BankAccount, Notification
+from .models import User, Address, BankAccount, Notification ,Wishlist, CompareItem, PriceAlert, Coupon, CouponUsage
 
 # 👇 ساخت فرم‌های اختصاصی برای جایگزینی phone به جای username
 class CustomUserCreationForm(UserCreationForm):
@@ -59,3 +59,32 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ('title', 'user', 'is_read', 'created_at')
     list_filter = ('is_read', 'created_at')
     search_fields = ('title', 'message', 'user__phone')
+    
+    
+
+
+@admin.register(Wishlist)
+class WishlistAdmin(admin.ModelAdmin):
+    list_display = ('user', 'product', 'created_at')
+    search_fields = ('user__phone', 'product__name')
+
+
+@admin.register(PriceAlert)
+class PriceAlertAdmin(admin.ModelAdmin):
+    list_display = ('user', 'product', 'target_price', 'is_active', 'created_at')
+    list_filter = ('is_active',)
+    search_fields = ('user__phone', 'product__name')
+
+
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = ('code', 'discount_type', 'discount_value', 'used_count', 'max_uses', 'is_active', 'expires_at')
+    list_filter = ('is_active', 'discount_type')
+    search_fields = ('code',)
+    readonly_fields = ('used_count',)
+
+
+@admin.register(CouponUsage)
+class CouponUsageAdmin(admin.ModelAdmin):
+    list_display = ('coupon', 'user', 'used_at')
+    readonly_fields = ('coupon', 'user', 'order', 'used_at')

@@ -40,4 +40,25 @@ urlpatterns = [
     
     # finnance
     path('financial-history/', views.financial_history),
+    
+    # علاقه‌مندی
+    path('wishlist/', views.wishlist_list),
+    path('wishlist/<int:product_id>/', views.wishlist_toggle),
+    
+    # مقایسه
+    path('compare/', views.compare_list),
+    path('compare/<int:product_id>/', views.compare_toggle),
+    
+    # هشدار قیمت
+    path('price-alerts/', views.price_alerts_list_create),
+    path('price-alerts/<int:pk>/', views.price_alert_delete),
+    
+    # اعلان‌ها
+    path('notifications/', views.notifications_list),
+    path('notifications/<int:pk>/read/', views.notification_mark_read),
+    path('notifications/read-all/', views.notifications_read_all),
+    
+    
+    # کد تخفیف
+    path('coupons/validate/', views.validate_coupon),
 ]

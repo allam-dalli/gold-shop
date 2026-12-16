@@ -163,3 +163,20 @@ class ReturnRequest(models.Model):
 
     def __str__(self):
         return f'مرجوعی {self.order.code}'  
+    
+class PriceLock(models.Model):
+    """قفل قیمت محصول برای کاربر — در Checkout استفاده می‌شود"""
+    user = models.ForeignKey(
+        'accounts.User', on_delete=models.CASCADE, related_name='price_locks'
+    )
+    product = models.ForeignKey(
+        'products.Product', on_delete=models.CASCADE
+    )
+    price = models.DecimalField('قیمت قفل‌شده', max_digits=15, decimal_places=0)
+    locked_until = models.DateTimeField('معتبر تا')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'قفل قیمت'
+        verbose_name_plural = 'قفل‌های قیمت'

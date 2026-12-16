@@ -1,14 +1,16 @@
 from rest_framework import serializers
-from .models import User, Address, BankAccount
-from products.models import ProductReview # 👈 ایمپورت از اپ products
+from .models import (
+    User, Address, BankAccount,
+    Wishlist, CompareItem, PriceAlert, Coupon,
+)
+from products.models import ProductReview
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=6)
-    referral_code = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     class Meta:
         model = User
-        fields = ['phone', 'full_name', 'password' , 'referral_code']
+        fields = ['phone', 'full_name', 'password']
 
     def validate_phone(self, value):
         if not value.isdigit() or len(value) != 11 or not value.startswith('09'):
@@ -16,17 +18,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        ref_code = validated_data.pop('referral_code', '').strip().upper()
-        user =  User.objects.create_user(**validated_data)
-        if ref_code:
-            referrer = User.objects.filter(referral_code=ref_code).first()
-            if referrer and referrer.id != user.id:
-                user.referred_by = referrer
-                user.save(update_fields=['referred_by'])
-        
-        return user
-    
-    
+        return User.objects.create_user(**validated_data)
+
+
 class AddressSerializer(serializers.ModelSerializer):
     class Meta:
         model = Address
@@ -35,6 +29,7 @@ class AddressSerializer(serializers.ModelSerializer):
             'address_line', 'receiver_name', 'receiver_phone', 'is_default',
         ]
         read_only_fields = ['user']
+
 
 class BankAccountSerializer(serializers.ModelSerializer):
     class Meta:
@@ -45,20 +40,29 @@ class BankAccountSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'is_verified', 'created_at']
 
+
 class UserSerializer(serializers.ModelSerializer):
     addresses = AddressSerializer(many=True, read_only=True)
     bank_accounts = BankAccountSerializer(many=True, read_only=True)
+    referrals_count = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id', 'phone', 'full_name', 'email', 'national_id', 'birth_date',
-            'kyc_status', 'kyc_note',
-            'wallet_balance',
+            'kyc_status', 'kyc_note', 'wallet_balance',
             'notify_sms', 'notify_email', 'notify_price_alert', 'notify_order',
-            'addresses','bank_accounts','referral_code', 'referred_by',
+            'addresses', 'bank_accounts',
+            'referral_code', 'referred_by', 'referrals_count',
         ]
-        read_only_fields = ['id', 'phone', 'kyc_status', 'kyc_note', 'wallet_balance','referral_code', 'referred_by', ]
+        read_only_fields = [
+            'id', 'phone', 'kyc_status', 'kyc_note', 'wallet_balance',
+            'referral_code', 'referred_by', 'referrals_count',
+        ]
+
+    def get_referrals_count(self, obj):
+        return obj.referrals.count()
+
 
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
@@ -67,11 +71,12 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'full_name', 'email', 'national_id', 'birth_date',
             'notify_sms', 'notify_email', 'notify_price_alert', 'notify_order',
         ]
-        
+
+
 class UserReviewSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
     product_image = serializers.SerializerMethodField()
-    
+
     class Meta:
         model = ProductReview
         fields = ['id', 'product_name', 'product_image', 'rating', 'text', 'is_approved', 'created_at']
@@ -80,3 +85,52 @@ class UserReviewSerializer(serializers.ModelSerializer):
     def get_product_image(self, obj):
         img = obj.product.images.filter(is_main=True).first() or obj.product.images.first()
         return img.image_url if img else None
+
+
+class WishlistItemSerializer(serializers.ModelSerializer):
+    product_id = serializers.IntegerField(source='product.id', read_only=True)
+    name = serializers.CharField(source='product.name', read_only=True)
+    slug = serializers.CharField(source='product.slug', read_only=True)
+    karat = serializers.IntegerField(source='product.karat', read_only=True)
+    min_weight = serializers.SerializerMethodField()
+    main_image = serializers.SerializerMethodField()
+    is_active = serializers.BooleanField(source='product.is_active', read_only=True)
+
+    class Meta:
+        model = Wishlist
+        fields = [
+            'id', 'product_id', 'name', 'slug', 'karat',
+            'min_weight', 'main_image', 'is_active', 'created_at',
+        ]
+
+    def get_min_weight(self, obj):
+        v = obj.product.variants.filter(is_active=True).order_by('weight').first()
+        return float(v.weight) if v else None
+
+    def get_main_image(self, obj):
+        img = obj.product.images.filter(is_main=True).first() or obj.product.images.first()
+        return img.image_url if img else None
+
+
+class PriceAlertSerializer(serializers.ModelSerializer):
+    product_id = serializers.IntegerField(source='product.id', read_only=True)
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    product_slug = serializers.CharField(source='product.slug', read_only=True)
+    product_image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PriceAlert
+        fields = [
+            'id', 'product_id', 'product_name', 'product_slug', 'product_image',
+            'target_price', 'is_active', 'notified_at', 'created_at',
+        ]
+        read_only_fields = ['id', 'is_active', 'notified_at', 'created_at']
+
+    def get_product_image(self, obj):
+        img = obj.product.images.filter(is_main=True).first() or obj.product.images.first()
+        return img.image_url if img else None
+
+
+class CouponValidateSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=50)
+    amount = serializers.DecimalField(max_digits=15, decimal_places=0)

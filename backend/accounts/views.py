@@ -15,12 +15,15 @@ import random
 import string
 
 from support.models import Ticket
-from .models import User, Address, BankAccount, Notification, WalletTransaction
-from products.models import ProductReview
+from .models import (
+    User, Address, BankAccount, Notification, WalletTransaction,
+    Wishlist, CompareItem, PriceAlert, Coupon, CouponUsage,
+)
+from products.models import ProductReview,Product
 from finance.models import GoldFund
 from .serializers import (
     RegisterSerializer, UserSerializer, UserUpdateSerializer,
-    AddressSerializer, BankAccountSerializer, UserReviewSerializer,
+    AddressSerializer, BankAccountSerializer, UserReviewSerializer,WishlistItemSerializer, PriceAlertSerializer, CouponValidateSerializer
 )
 
 
@@ -585,3 +588,165 @@ def financial_history(request):
 
     items.sort(key=lambda x: x[0], reverse=True)
     return Response([i[1] for i in items])
+
+
+
+# ==========================================
+# ⭐ علاقه‌مندی‌ها
+# ==========================================
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def wishlist_list(request):
+    qs = Wishlist.objects.filter(user=request.user).select_related('product')
+    return Response(WishlistItemSerializer(qs, many=True).data)
+
+
+@api_view(['POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def wishlist_toggle(request, product_id):
+    if request.method == 'POST':
+        product = Product.objects.filter(id=product_id, is_active=True).first()
+        if not product:
+            return Response({'detail': 'محصول پیدا نشد'}, status=404)
+        obj, created = Wishlist.objects.get_or_create(user=request.user, product=product)
+        return Response({'detail': 'به علاقه‌مندی اضافه شد', 'added': created}, status=201 if created else 200)
+    # DELETE
+    Wishlist.objects.filter(user=request.user, product_id=product_id).delete()
+    return Response({'detail': 'از علاقه‌مندی حذف شد'}, status=204)
+
+
+# ==========================================
+# ⚖️ مقایسه
+# ==========================================
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def compare_list(request):
+    qs = CompareItem.objects.filter(user=request.user).select_related('product')
+    return Response(WishlistItemSerializer(qs, many=True).data)
+
+
+@api_view(['POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def compare_toggle(request, product_id):
+    if request.method == 'POST':
+        product = Product.objects.filter(id=product_id, is_active=True).first()
+        if not product:
+            return Response({'detail': 'محصول پیدا نشد'}, status=404)
+        if CompareItem.objects.filter(user=request.user).count() >= 4:
+            return Response({'detail': 'حداکثر ۴ محصول قابل مقایسه است'}, status=400)
+        obj, created = CompareItem.objects.get_or_create(user=request.user, product=product)
+        return Response({'detail': 'به مقایسه اضافه شد', 'added': created}, status=201 if created else 200)
+    CompareItem.objects.filter(user=request.user, product_id=product_id).delete()
+    return Response({'detail': 'از مقایسه حذف شد'}, status=204)
+
+
+# ==========================================
+# 🔔 هشدار قیمت
+# ==========================================
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def price_alerts_list_create(request):
+    if request.method == 'GET':
+        qs = PriceAlert.objects.filter(user=request.user).select_related('product')
+        return Response(PriceAlertSerializer(qs, many=True).data)
+
+    product_id = request.data.get('product_id')
+    target_price = request.data.get('target_price')
+    if not product_id or not target_price or int(float(target_price)) <= 0:
+        return Response({'detail': 'محصول و قیمت هدف الزامی است'}, status=400)
+    product = Product.objects.filter(id=product_id, is_active=True).first()
+    if not product:
+        return Response({'detail': 'محصول پیدا نشد'}, status=404)
+
+    alert, created = PriceAlert.objects.update_or_create(
+        user=request.user, product=product,
+        defaults={'target_price': int(float(target_price)), 'is_active': True, 'notified_at': None},
+    )
+    return Response(PriceAlertSerializer(alert).data, status=201 if created else 200)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def price_alert_delete(request, pk):
+    PriceAlert.objects.filter(user=request.user, pk=pk).delete()
+    return Response(status=204)
+
+
+# ==========================================
+# 🔔 اعلان‌ها
+# ==========================================
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def notifications_list(request):
+    qs = Notification.objects.filter(user=request.user)
+    return Response([
+        {
+            'id': n.id, 'title': n.title, 'message': n.message,
+            'is_read': n.is_read,
+            'date': n.created_at.strftime('%Y/%m/%d - %H:%M'),
+        } for n in qs
+    ])
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def notification_mark_read(request, pk):
+    Notification.objects.filter(user=request.user, pk=pk).update(is_read=True)
+    return Response({'detail': 'خوانده شد'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def notifications_read_all(request):
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    return Response({'detail': 'همه خوانده شدند'})
+
+
+# ==========================================
+# 🎟️ اعتبارسنجی کد تخفیف
+# ==========================================
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def validate_coupon(request):
+    ser = CouponValidateSerializer(data=request.data)
+    if not ser.is_valid():
+        return Response(ser.errors, status=400)
+    code = ser.validated_data['code'].strip().upper()
+    amount = ser.validated_data['amount']
+
+    coupon = Coupon.objects.filter(code=code).first()
+    if not coupon or not coupon.is_active:
+        return Response({'detail': 'کد تخفیف نامعتبر است'}, status=404)
+
+    now = timezone.now()
+    if coupon.starts_at and now < coupon.starts_at:
+        return Response({'detail': 'این کد هنوز فعال نشده است'}, status=400)
+    if coupon.expires_at and now > coupon.expires_at:
+        return Response({'detail': 'این کد منقضی شده است'}, status=400)
+    if coupon.max_uses and coupon.used_count >= coupon.max_uses:
+        return Response({'detail': 'ظرفیت استفاده از این کد تمام شده است'}, status=400)
+    if amount < coupon.min_purchase:
+        return Response({'detail': f'حداقل خرید برای این کد {coupon.min_purchase} تومان است'}, status=400)
+
+    used_by_user = CouponUsage.objects.filter(coupon=coupon, user=request.user).count()
+    if used_by_user >= coupon.per_user_limit:
+        return Response({'detail': 'شما قبلاً از این کد استفاده کرده‌اید'}, status=400)
+
+    if coupon.discount_type == 'percent':
+        discount = amount * coupon.discount_value / 100
+        if coupon.max_discount:
+            discount = min(discount, coupon.max_discount)
+    else:
+        discount = min(coupon.discount_value, amount)
+
+    return Response({
+        'code': coupon.code,
+        'discount_type': coupon.discount_type,
+        'discount': float(discount),
+        'final_amount': float(amount - discount),
+    })

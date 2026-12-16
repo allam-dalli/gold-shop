@@ -158,4 +158,94 @@ class WalletTransaction(models.Model):
         verbose_name = 'تراکنش کیف پول'
         verbose_name_plural = 'تراکنش‌های کیف پول'
         ordering = ['-created_at']
+
+# ==========================================
+# ⭐ علاقه‌مندی‌ها و مقایسه
+# ==========================================
+class Wishlist(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wishlist')
+    product = models.ForeignKey('products.Product', on_delete=models.CASCADE, related_name='wishlisted_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'product')
+        ordering = ['-created_at']
+        verbose_name = 'علاقه‌مندی'
+        verbose_name_plural = 'علاقه‌مندی‌ها'
+
+
+class CompareItem(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='compare_items')
+    product = models.ForeignKey('products.Product', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'product')
+        ordering = ['-created_at']
+        verbose_name = 'مقایسه'
+        verbose_name_plural = 'مقایسه‌ها'
+        
+# ==========================================
+# 🔔 هشدار قیمت
+# ==========================================
+
+class PriceAlert(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='price_alerts')
+    product = models.ForeignKey('products.Product', on_delete=models.CASCADE, related_name='price_alerts')
+    target_price = models.DecimalField('قیمت هدف', max_digits=15, decimal_places=0)
+    is_active = models.BooleanField('فعال', default=True)
+    notified_at = models.DateTimeField('زمان اطلاع‌رسانی', null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'product')
+        ordering = ['-created_at']
+        verbose_name = 'هشدار قیمت'
+        verbose_name_plural = 'هشدارهای قیمت'
+        
+        
+
+# ==========================================
+# 🎟️ کدهای تخفیف
+# ==========================================
+class Coupon(models.Model):
+    DISCOUNT_TYPE = [
+        ('percent', 'درصدی'),
+        ('fixed', 'مبلغ ثابت'),
+    ]
+    code = models.CharField('کد', max_length=50, unique=True)
+    discount_type = models.CharField('نوع تخفیف', max_length=10, choices=DISCOUNT_TYPE, default='percent')
+    discount_value = models.DecimalField('مقدار تخفیف', max_digits=10, decimal_places=2)
+    max_discount = models.DecimalField(
+        'سقف تخفیف (برای درصدی)', max_digits=15, decimal_places=0,
+        null=True, blank=True,
+    )
+    min_purchase = models.DecimalField('حداقل خرید', max_digits=15, decimal_places=0, default=0)
+    max_uses = models.PositiveIntegerField('حداکثر استفاده (۰=نامحدود)', default=0)
+    used_count = models.PositiveIntegerField('تعداد استفاده‌شده', default=0)
+    per_user_limit = models.PositiveIntegerField('سقف استفاده هر کاربر', default=1)
+    starts_at = models.DateTimeField('تاریخ شروع', null=True, blank=True)
+    expires_at = models.DateTimeField('تاریخ انقضا', null=True, blank=True)
+    is_active = models.BooleanField('فعال', default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'کد تخفیف'
+        verbose_name_plural = 'کدهای تخفیف'
+
+    def __str__(self):
+        return self.code
+
+
+class CouponUsage(models.Model):
+    coupon = models.ForeignKey(Coupon, on_delete=models.CASCADE, related_name='usages')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    order = models.ForeignKey('orders.Order', on_delete=models.SET_NULL, null=True, blank=True)
+    used_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'استفاده از کد تخفیف'
+        verbose_name_plural = 'استفاده‌های کد تخفیف'
+        ordering = ['-used_at']
         

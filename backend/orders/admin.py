@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Order, OrderItem
+from .models import Order, OrderItem , PriceLock
 
 
 class OrderItemInline(admin.TabularInline):
@@ -65,3 +65,12 @@ class OrderAdmin(admin.ModelAdmin):
             order.vat = total_vat
             order.total = subtotal + (order.shipping_cost or 0) - (order.discount or 0)
             order.save()
+            
+            
+
+@admin.register(PriceLock)
+class PriceLockAdmin(admin.ModelAdmin):
+    list_display = ('user', 'product', 'price', 'locked_until', 'created_at')
+    list_filter = ('locked_until',)
+    search_fields = ('user__phone', 'product__name')
+    readonly_fields = ('user', 'product', 'price', 'locked_until', 'created_at')
