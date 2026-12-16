@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { m, AnimatePresence } from 'framer-motion';
 import { Bell, X, Trash2, Loader2, Package } from 'lucide-react';
-import api from '../../services/api';
+import usePriceAlerts from '../../hooks/usePriceAlerts';
 
 const formatPrice = (num) => {
   if (!num || isNaN(num)) return '۰';
@@ -11,32 +11,18 @@ const formatPrice = (num) => {
 };
 
 export default function PriceAlertsDrawer({ isOpen, onClose }) {
-  const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { alerts, loading, removeAlert, refetch } = usePriceAlerts();
 
-  const loadAlerts = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get('/accounts/price-alerts/');
-      setAlerts(res.data);
-    } catch (err) {
-      console.error('خطا در دریافت هشدارها:', err);
-      setAlerts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // هر بار کشو باز شد، یک بار تازه‌سازی کن
   useEffect(() => {
-    if (isOpen) loadAlerts();
-  }, [isOpen]);
+    if (isOpen) refetch();
+  }, [isOpen, refetch]);
 
-  const handleRemove = async (id) => {
+  const handleRemove = async (item) => {
     try {
-      await api.delete(`/accounts/price-alerts/${id}/`);
-      setAlerts(prev => prev.filter(a => a.id !== id));
+      await removeAlert(item);
     } catch (err) {
-      console.error('خطا در حذف:', err);
+      console.error('خطا در حذف هشدار:', err);
     }
   };
 
@@ -66,7 +52,8 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
               backgroundColor: 'rgba(255, 255, 255, 0.35)',
               backdropFilter: 'blur(30px) saturate(180%)',
               WebkitBackdropFilter: 'blur(30px) saturate(180%)',
-              boxShadow: '-20px 0 60px rgba(30, 58, 95, 0.15), inset 1px 0 0 rgba(255, 255, 255, 0.6)',
+              boxShadow:
+                '-20px 0 60px rgba(30, 58, 95, 0.15), inset 1px 0 0 rgba(255, 255, 255, 0.6)',
             }}
           >
             {/* هدر */}
@@ -95,49 +82,63 @@ export default function PriceAlertsDrawer({ isOpen, onClose }) {
               ) : alerts.length === 0 ? (
                 <div className="text-center py-16">
                   <Bell size={48} className="mx-auto text-gray-300 mb-4" />
-                  <p className="text-sm text-gray-500 mb-2">هنوز هشدار قیمتی ثبت نکرده‌اید.</p>
-                  <p className="text-xs text-gray-400">در صفحه هر محصول روی «هشدار قیمت» بزنید.</p>
+                  <p className="text-sm text-gray-500 mb-2">
+                    هنوز هشدار قیمتی ثبت نکرده‌اید.
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    در صفحه هر محصول روی «هشدار قیمت» بزنید.
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {alerts.map((item) => (
-                    <div
-                      key={item.id}
-                      className="bg-white/70 backdrop-blur-md rounded-2xl border border-white/60 p-3 flex items-center gap-3 shadow-sm"
-                    >
-                      <Link to={`/product/${item.product_slug}`} onClick={onClose} className="shrink-0">
-                        <div className="w-16 h-16 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
-                          {item.product_image ? (
-                            <img src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />
-                          ) : (
-                            <Package size={24} className="text-gray-300" />
-                          )}
-                        </div>
-                      </Link>
+                  {alerts.map((item) => {
+                    const productUrl = item.product_slug
+                      ? `/product/${item.product_slug}`
+                      : '/shop';
 
-                      <div className="flex-1 min-w-0">
-                        <Link to={`/product/${item.product_slug}`} onClick={onClose}>
-                          <h3 className="text-sm font-bold text-[#1E3A5F] truncate hover:text-[#C9A961] transition-colors">
-                            {item.product_name}
-                          </h3>
-                        </Link>
-                        <div className="mt-1 text-xs">
-                          <span className="text-gray-500">قیمت هدف: </span>
-                          <span className="font-bold text-[#C9A961]" dir="ltr">
-                            {formatPrice(item.target_price)} تومان
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => handleRemove(item.id)}
-                        className="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition-colors shrink-0"
-                        aria-label="حذف هشدار"
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-white/70 backdrop-blur-md rounded-2xl border border-white/60 p-3 flex items-center gap-3 shadow-sm"
                       >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  ))}
+                        <Link to={productUrl} onClick={onClose} className="shrink-0">
+                          <div className="w-16 h-16 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
+                            {item.product_image ? (
+                              <img
+                                src={item.product_image}
+                                alt={item.product_name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <Package size={24} className="text-gray-300" />
+                            )}
+                          </div>
+                        </Link>
+
+                        <div className="flex-1 min-w-0">
+                          <Link to={productUrl} onClick={onClose}>
+                            <h3 className="text-sm font-bold text-[#1E3A5F] truncate hover:text-[#C9A961] transition-colors">
+                              {item.product_name}
+                            </h3>
+                          </Link>
+                          <div className="mt-1 text-xs">
+                            <span className="text-gray-500">قیمت هدف: </span>
+                            <span className="font-bold text-[#C9A961]" dir="ltr">
+                              {formatPrice(item.target_price)} تومان
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => handleRemove(item)}
+                          className="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition-colors shrink-0"
+                          aria-label="حذف هشدار"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

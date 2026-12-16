@@ -14,6 +14,8 @@ import { useWishlist } from '../contexts/WishlistContext';
 import CountUp from '../components/ui/CountUp';
 import ProductCard from '../components/product/ProductCard';
 import CompareDrawer from '../components/product/CompareDrawer';
+import usePriceAlerts from '../hooks/usePriceAlerts';
+
 
 const VAT_PERCENT = 9;
 const PRICE_LOCK_MINUTES = 15;
@@ -150,6 +152,12 @@ export default function Product() {
   const { goldRate, loading: rateLoading } = useGoldPrice();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const {
+      
+    addAlert,
+    removeAlert,
+    findAlertForProduct,
+  } = usePriceAlerts();
 
   const [product, setProduct] = useState(null);
   const [similar, setSimilar] = useState([]);
@@ -318,6 +326,8 @@ export default function Product() {
 
   const inWishlist = product ? isInWishlist(product.id) : false;
   const inCompare = product ? compareIds.includes(product.id) : false;
+  const existingPriceAlert = product ? findAlertForProduct(product.id) : null;
+
 
   const handleAddToCart = () => {
     if (!product || !price || selectedStock <= 0) return;
@@ -423,20 +433,30 @@ export default function Product() {
       showToast('قیمت معتبر وارد کنید');
       return;
     }
+
     try {
-      await api.post('/accounts/price-alerts/', {
-        product_id: product.id,
-        target_price: Number(alertPrice),
-      });
+      // اگر از قبل هشدار برای این محصول هست، اول حذف و بعد ثبت جدید (به‌روزرسانی)
+      if (existingPriceAlert) {
+        await removeAlert(existingPriceAlert);
+      }
+      await addAlert(product, Number(alertPrice));
       setShowPriceAlert(false);
       setAlertPrice('');
       showToast('هشدار قیمت ثبت شد');
     } catch (err) {
-      if (err.response?.status === 401) {
-        showToast('برای ثبت هشدار لطفاً وارد شوید');
-      } else {
-        showToast(err.response?.data?.detail || 'ثبت هشدار ناموفق بود');
-      }
+      showToast(err.response?.data?.detail || 'ثبت هشدار ناموفق بود');
+    }
+  };
+
+  const handleRemovePriceAlert = async () => {
+    if (!existingPriceAlert) return;
+    try {
+      await removeAlert(existingPriceAlert);
+      setShowPriceAlert(false);
+      setAlertPrice('');
+      showToast('هشدار قیمت حذف شد');
+    } catch (err) {
+      showToast(err.response?.data?.detail || 'حذف هشدار ناموفق بود');
     }
   };
 
@@ -953,9 +973,15 @@ export default function Product() {
               />
               <ActionBtn
                 icon={Bell}
-                label="هشدار قیمت"
-                active={showPriceAlert}
-                onClick={() => setShowPriceAlert((s) => !s)}
+                label={existingPriceAlert ? 'هشدار فعال' : 'هشدار قیمت'}
+                active={!!existingPriceAlert || showPriceAlert}
+                onClick={() => {
+                  const next = !showPriceAlert;
+                  setShowPriceAlert(next);
+                  if (next && existingPriceAlert) {
+                    setAlertPrice(String(existingPriceAlert.target_price ?? ''));
+                  }
+                }}
               />
               <ActionBtn
                 icon={GitCompare}
@@ -976,6 +1002,22 @@ export default function Product() {
                   className="overflow-hidden"
                 >
                   <div className="p-4 bg-white border border-gray-200 rounded-2xl space-y-3">
+                    {existingPriceAlert && (
+                      <div className="flex items-center justify-between gap-2 text-xs bg-[#C9A961]/10 text-[#1E3A5F] rounded-xl px-3 py-2">
+                        <span>
+                          هشدار فعلی:{' '}
+                          <b dir="ltr">{formatPrice(existingPriceAlert.target_price)}</b> تومان
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleRemovePriceAlert}
+                          className="text-red-500 hover:text-red-600 font-bold shrink-0"
+                        >
+                          حذف هشدار
+                        </button>
+                      </div>
+                    )}
+
                     <p className="text-sm text-gray-600">
                       اگر قیمت به این مبلغ یا کمتر رسید، اطلاع داده می‌شود:
                     </p>
@@ -984,12 +1026,14 @@ export default function Product() {
                       value={alertPrice}
                       onChange={(e) => setAlertPrice(e.target.value)}
                       placeholder="قیمت هدف (تومان)"
-                        className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm text-gray-900 bg-gray-50 outline-none focus:border-[#C9A961] focus:bg-white transition-colors"dir="ltr"/>
+                      className="w-full h-11 px-4 rounded-xl border border-gray-200 text-sm text-gray-900 bg-gray-50 outline-none focus:border-[#C9A961] focus:bg-white transition-colors"
+                      dir="ltr"
+                    />
                     <button
                       onClick={submitPriceAlert}
                       className="w-full h-11 rounded-xl bg-[#1E3A5F] text-white text-sm font-bold hover:bg-[#152A45] transition-colors"
                     >
-                      ثبت هشدار
+                      {existingPriceAlert ? 'به‌روزرسانی هشدار' : 'ثبت هشدار'}
                     </button>
                   </div>
                 </m.div>
