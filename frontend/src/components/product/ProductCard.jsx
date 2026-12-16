@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Gem, Play, Pause, GitCompare, Loader2, Eye, AlertCircle } from 'lucide-react';
 import { m, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import { useWishlist } from '../../contexts/WishlistContext';
+import useCompare from '../../hooks/useCompare';
 
 const PLACEHOLDER_GRADIENT = 'bg-gradient-to-br from-[#F5EDD8] to-[#E8D9B0]';
 
@@ -72,8 +73,11 @@ const cardVariants = {
 
 function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingVideoId }) {
   const { toggleWishlist, isInWishlist } = useWishlist();
+  const { isInCompare, toggleCompare } = useCompare();
+
   const isFavorite = isInWishlist(product.id);
-  const [isComparing, setIsComparing] = useState(false);
+  const isComparing = isInCompare(product.id);
+
   const [showHeartAnim, setShowHeartAnim] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [isVideoLoading, setIsVideoLoading] = useState(false);
@@ -124,18 +128,6 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
   const priceInfo = getMinPrice(product, goldRate);
 
   useEffect(() => {
-    const sync = () => {
-      try {
-        const comp = JSON.parse(localStorage.getItem('compare_list') || '[]');
-        setIsComparing(comp.includes(product.id));
-      } catch {}
-    };
-    sync();
-    window.addEventListener('compareUpdated', sync);
-    return () => window.removeEventListener('compareUpdated', sync);
-  }, [product.id]);
-
-  useEffect(() => {
     if (!videoRef.current || !product.video_url || !cardRef.current) return;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -178,7 +170,6 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
     mouseY.set(0);
   };
 
-  // 🖱️ دسکتاپ: با ورود موس ویدیو پلی شود، با خروج متوقف
   const handleMouseEnter = () => {
     if (!hasVideo || !canControlVideo) return;
     if (window.matchMedia('(hover: none)').matches) return;
@@ -191,10 +182,9 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
     setPlayingVideoId(null);
   };
 
-  // 📱 موبایل: با لمس ناحیه ویدیو، پلی/پاز شود (بدون رفتن به صفحه محصول)
   const handleVideoAreaClick = (e) => {
     if (!hasVideo || !canControlVideo) return;
-    if (!window.matchMedia('(hover: none)').matches) return; // فقط دستگاه لمسی
+    if (!window.matchMedia('(hover: none)').matches) return;
     e.preventDefault();
     e.stopPropagation();
     setPlayingVideoId(isVideoPlaying ? null : product.id);
@@ -216,27 +206,14 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
     }
     toggleWishlist(product.id);
   };
-  
-  const toggleCompare = (e) => {
+
+  const handleToggleCompare = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    try {
-      const list = JSON.parse(localStorage.getItem('compare_list') || '[]');
-      const currently = list.includes(product.id);
-      if (currently) {
-        localStorage.setItem(
-          'compare_list',
-          JSON.stringify(list.filter((id) => id !== product.id))
-        );
-      } else {
-        if (list.length >= 4) {
-          alert('حداکثر ۴ محصول را می‌توانید مقایسه کنید.');
-          return;
-        }
-        localStorage.setItem('compare_list', JSON.stringify([...list, product.id]));
-      }
-      window.dispatchEvent(new Event('compareUpdated'));
-    } catch {}
+    const ok = await toggleCompare(product);
+    if (!ok) {
+      alert('حداکثر ۴ محصول را می‌توانید مقایسه کنید.');
+    }
   };
 
   return (
@@ -312,7 +289,6 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
               </div>
             )}
 
-            {/* دکمه پلی/پاز (فقط موبایل) */}
             {hasVideo && canControlVideo && (
               <m.button
                 onClick={toggleVideo}
@@ -383,7 +359,7 @@ function ProductCard({ product, goldRate, index = 0, playingVideoId, setPlayingV
             </m.button>
 
             <m.button
-              onClick={toggleCompare}
+              onClick={handleToggleCompare}
               onTouchStart={(e) => e.stopPropagation()}
               onTouchEnd={(e) => e.stopPropagation()}
               whileTap={{ scale: 0.9 }}

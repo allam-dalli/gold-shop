@@ -9,19 +9,17 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import useGoldPrice from '../hooks/useGoldPrice';
+import usePriceAlerts from '../hooks/usePriceAlerts';
+import useCompare from '../hooks/useCompare';
 import { useCart } from '../contexts/CartContext';
 import { useWishlist } from '../contexts/WishlistContext';
 import CountUp from '../components/ui/CountUp';
 import ProductCard from '../components/product/ProductCard';
 import CompareDrawer from '../components/product/CompareDrawer';
-import usePriceAlerts from '../hooks/usePriceAlerts';
-
 
 const VAT_PERCENT = 9;
 const PRICE_LOCK_MINUTES = 15;
 
-// بعداً از پنل ادمین می‌آید — فعلاً ثابت
-// isActive را از پنل می‌توانی خاموش/روشن کنی
 const PAYMENT_METHODS = [
   {
     id: 'online',
@@ -48,7 +46,7 @@ const PAYMENT_METHODS = [
     isActive: true,
   },
   {
-    id: 'snapppay',
+    id: 'snappay',
     label: 'اقساط اسنپ‌پی',
     feePercent: 15,
     installments: 4,
@@ -65,7 +63,6 @@ const PAYMENT_METHODS = [
   },
 ];
 
-// نرخ تقریبی تتر به تومان — بعداً از API / پنل
 const USDT_TOMAN_RATE = 1_150_000;
 
 const PLACEHOLDER =
@@ -152,12 +149,17 @@ export default function Product() {
   const { goldRate, loading: rateLoading } = useGoldPrice();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
+
+  // هوک هشدار قیمت — فقط hook، بدون دسترسی به product
+  const { addAlert, removeAlert, findAlertForProduct } = usePriceAlerts();
+
+  // هوک مقایسه
   const {
-      
-    addAlert,
-    removeAlert,
-    findAlertForProduct,
-  } = usePriceAlerts();
+    compareList: compareIds,
+    products: compareProducts,
+    toggleCompare,
+    clearCompare,
+  } = useCompare();
 
   const [product, setProduct] = useState(null);
   const [similar, setSimilar] = useState([]);
@@ -175,10 +177,8 @@ export default function Product() {
 
   const [showPriceAlert, setShowPriceAlert] = useState(false);
   const [alertPrice, setAlertPrice] = useState('');
-  const [compareIds, setCompareIds] = useState([]);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [playingVideoId, setPlayingVideoId] = useState(null);
-  const [compareProducts, setCompareProducts] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [reviewName, setReviewName] = useState('');
   const [reviewText, setReviewText] = useState('');
@@ -246,42 +246,6 @@ export default function Product() {
     return () => clearInterval(interval);
   }, [selectedWeight, goldRate]);
 
-  useEffect(() => {
-    const sync = () => {
-      try {
-        const ids = JSON.parse(localStorage.getItem('compare_list') || '[]');
-        setCompareIds(ids);
-      } catch {
-        setCompareIds([]);
-      }
-    };
-    sync();
-    window.addEventListener('compareUpdated', sync);
-    return () => window.removeEventListener('compareUpdated', sync);
-  }, []);
-
-  useEffect(() => {
-    if (!compareIds.length) {
-      setCompareProducts([]);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await api.get('/products/');
-        const all = res.data.results || res.data || [];
-        if (!cancelled) {
-          setCompareProducts(all.filter((p) => compareIds.includes(p.id)));
-        }
-      } catch {
-        if (!cancelled) setCompareProducts([]);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [compareIds]);
-
   const effectiveWeight = selectedWeight ?? pickWeight(product) ?? 0;
   const totalStock = getStock(product);
   const selectedStock = getStockForWeight(product, effectiveWeight);
@@ -328,7 +292,6 @@ export default function Product() {
   const inCompare = product ? compareIds.includes(product.id) : false;
   const existingPriceAlert = product ? findAlertForProduct(product.id) : null;
 
-
   const handleAddToCart = () => {
     if (!product || !price || selectedStock <= 0) return;
     addToCart({
@@ -373,36 +336,19 @@ export default function Product() {
     } catch {}
   };
 
-  const handleCompare = () => {
+  const handleCompare = async () => {
     if (!product) return;
-    try {
-      const list = JSON.parse(localStorage.getItem('compare_list') || '[]');
-      const exists = list.includes(product.id);
-
-      if (exists) {
-        const next = list.filter((id) => id !== product.id);
-        localStorage.setItem('compare_list', JSON.stringify(next));
-        window.dispatchEvent(new Event('compareUpdated'));
-        showToast('از لیست مقایسه حذف شد');
-        return;
-      }
-
-      if (list.length >= 4) {
-        showToast('حداکثر ۴ محصول قابل مقایسه است');
-        return;
-      }
-
-      localStorage.setItem('compare_list', JSON.stringify([...list, product.id]));
-      window.dispatchEvent(new Event('compareUpdated'));
-      showToast('به لیست مقایسه اضافه شد');
-    } catch {
-      showToast('عملیات مقایسه ناموفق بود');
+    const wasIn = compareIds.includes(product.id);
+    const ok = await toggleCompare(product);
+    if (!ok) {
+      showToast('حداکثر ۴ محصول قابل مقایسه است');
+      return;
     }
+    showToast(wasIn ? 'از لیست مقایسه حذف شد' : 'به لیست مقایسه اضافه شد');
   };
 
-  const handleClearCompare = () => {
-    localStorage.setItem('compare_list', '[]');
-    window.dispatchEvent(new Event('compareUpdated'));
+  const handleClearCompare = async () => {
+    await clearCompare();
     setIsCompareOpen(false);
   };
 
@@ -433,9 +379,7 @@ export default function Product() {
       showToast('قیمت معتبر وارد کنید');
       return;
     }
-
     try {
-      // اگر از قبل هشدار برای این محصول هست، اول حذف و بعد ثبت جدید (به‌روزرسانی)
       if (existingPriceAlert) {
         await removeAlert(existingPriceAlert);
       }
@@ -741,7 +685,6 @@ export default function Product() {
                       <span className="text-gray-400 text-sm">تومان</span>
                     </div>
 
-                    {/* مبلغ هر قسط */}
                     {installmentCount > 0 && (
                       <p className="mt-2 text-xs text-[#C9A961]">
                         پرداخت در {installmentCount.toLocaleString('fa-IR')} قسط مساوی — هر قسط:{' '}
@@ -752,7 +695,6 @@ export default function Product() {
                       </p>
                     )}
 
-                    {/* معادل تتر */}
                     {paymentMethod === 'usdt' && usdtAmount > 0 && (
                       <p className="mt-2 text-xs text-[#C9A961]">
                         معادل تقریبی:{' '}
