@@ -2,35 +2,32 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
-const LOCAL_KEY = 'compare';        // کلید اصلی (هم‌نام با هوک قبلی)
-const LEGACY_KEY = 'compare_list';  // کلید قدیمی که ProductCard/Product استفاده می‌کردند
+const LOCAL_KEY = 'compare';        // کلید اصلی برای مهمان
+const LEGACY_KEY = 'compare_list';  // کلید قدیمی برای مهاجرت
 const MAX_COMPARE = 4;
 
 const fireUpdate = () => {
   window.dispatchEvent(new Event('compareUpdated'));
 };
 
+// خواندن IDها از localStorage برای مهمان (با مهاجرت از کلید قدیمی)
 const readLocalIds = () => {
   try {
-    // ۱. کلید اصلی
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr) && arr.length) {
-        return arr.map(Number).filter((n) => !isNaN(n));
-      }
-    }
-    // ۲. مهاجرت از کلید قدیمی (یک‌بار)
-    const legacy = localStorage.getItem(LEGACY_KEY);
-    if (legacy) {
-      const arr = JSON.parse(legacy);
-      if (Array.isArray(arr) && arr.length) {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(arr));
+    let raw = localStorage.getItem(LOCAL_KEY);
+    if (!raw) {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        raw = legacy;
+        localStorage.setItem(LOCAL_KEY, legacy);
         localStorage.removeItem(LEGACY_KEY);
-        return arr.map(Number).filter((n) => !isNaN(n));
       }
     }
-    return [];
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .map((x) => Number(x))
+      .filter((n) => !isNaN(n) && n > 0);
   } catch {
     return [];
   }
@@ -41,19 +38,34 @@ const writeLocalIds = (ids) => {
   fireUpdate();
 };
 
+// استخراج product_id از شکل‌های مختلف پاسخ API
 const extractId = (item) => {
   if (typeof item === 'number') return item;
   if (typeof item === 'string') return Number(item);
-  return Number(item?.product_id ?? item?.product?.id ?? item?.product);
+  if (item && typeof item === 'object') {
+    return Number(
+      item.product_id ?? item.product?.id ?? item.product ?? item.id
+    );
+  }
+  return NaN;
 };
 
-const extractProduct = (item) => {
-  // اگر محصول کامل جاسازی شده
-  if (item?.product && typeof item.product === 'object') {
+// استخراج آبجکت محصول جاسازی‌شده (اگر API آن را برگردانده باشد)
+const extractEmbeddedProduct = (item) => {
+  if (
+    item &&
+    typeof item === 'object' &&
+    item.product &&
+    typeof item.product === 'object'
+  ) {
     return { ...item.product, id: item.product.id ?? item.product_id };
   }
-  // اگر فیلدهای تخت برگردانده شده
-  if (item?.product_id && (item.product_slug || item.product_name)) {
+  if (
+    item &&
+    typeof item === 'object' &&
+    item.product_id &&
+    (item.product_slug || item.product_name)
+  ) {
     return {
       id: item.product_id,
       slug: item.product_slug,
@@ -66,8 +78,8 @@ const extractProduct = (item) => {
 
 export default function useCompare() {
   const { user } = useAuth();
-  const [items, setItems] = useState([]);       // آیتم‌های خام (از API یا آرایه‌ی ID برای مهمان)
-  const [products, setProducts] = useState([]); // محصولات کامل برای CompareDrawer
+  const [items, setItems] = useState([]);       // داده‌ی خام (از API یا آرایه‌ی ID برای مهمان)
+  const [products, setProducts] = useState([]); // آبجکت کامل محصول برای CompareDrawer
   const [loading, setLoading] = useState(true);
 
   // استخراج IDهای یکتا
@@ -86,9 +98,12 @@ export default function useCompare() {
     try {
       if (user) {
         const res = await api.get('/accounts/compare/');
-        const data = Array.isArray(res.data) ? res.data : res.data?.results || [];
+        const data = Array.isArray(res.data)
+          ? res.data
+          : res.data?.results || [];
         setItems(data);
       } else {
+        // مهمان: فقط localStorage — به‌صورت آرایه‌ی ID
         setItems(readLocalIds());
       }
     } catch {
@@ -112,16 +127,16 @@ export default function useCompare() {
     };
   }, [fetchItems]);
 
-  // ۲. آماده‌سازی محصولات کامل
+  // ۲. ساخت آرایه‌ی محصولات کامل برای CompareDrawer
   useEffect(() => {
     if (!compareList.length) {
       setProducts([]);
       return;
     }
 
-    // اول تلاش با محصولات جاسازی‌شده
-    const embedded = items.map(extractProduct).filter(Boolean);
-    const embeddedIds = embedded.map((p) => p.id);
+    // اول محصولات جاسازی‌شده در پاسخ API
+    const embedded = items.map(extractEmbeddedProduct).filter(Boolean);
+    const embeddedIds = embedded.map((p) => Number(p.id));
     const missing = compareList.filter((id) => !embeddedIds.includes(id));
 
     if (!missing.length) {
@@ -129,7 +144,7 @@ export default function useCompare() {
       return;
     }
 
-    // fallback: گرفتن همه‌ی محصولات و فیلتر (برای مهمان که فقط ID داریم، یا API که product کامل نمی‌دهد)
+    // fallback: گرفتن از /products/ و فیلتر
     let cancelled = false;
     (async () => {
       try {
@@ -155,20 +170,20 @@ export default function useCompare() {
     [compareList]
   );
 
-  // ۳. افزودن
+  // ۳. افزودن — POST /accounts/compare/${productId}/ (بدون body)
   const add = useCallback(
     async (productOrId) => {
       const productId =
-        typeof productOrId === 'object' ? productOrId.id : Number(productOrId);
+        typeof productOrId === 'object'
+          ? Number(productOrId.id)
+          : Number(productOrId);
       if (!productId || isNaN(productId)) return false;
       if (compareList.includes(productId)) return true;
       if (compareList.length >= MAX_COMPARE) return false;
 
       if (user) {
         try {
-          // 🔧 اگر بک‌اندت product_id را در URL می‌خواهد:
-          //    await api.post(`/accounts/compare/${productId}/`);
-          await api.post('/accounts/compare/', { product_id: productId });
+          await api.post(`/accounts/compare/${productId}/`);
           fireUpdate();
           return true;
         } catch {
@@ -176,84 +191,82 @@ export default function useCompare() {
         }
       }
 
-      // مهمان: فقط localStorage
+      // مهمان: localStorage
       writeLocalIds([...compareList, productId]);
       return true;
     },
     [user, compareList]
   );
 
-  // ۴. حذف
+  // ۴. حذف — DELETE /accounts/compare/${productId}/
   const remove = useCallback(
     async (productOrId) => {
       const productId =
-        typeof productOrId === 'object' ? productOrId.id : Number(productOrId);
-      if (!productId || isNaN(productId)) return;
+        typeof productOrId === 'object'
+          ? Number(productOrId.id)
+          : Number(productOrId);
+      if (!productId || isNaN(productId)) return false;
 
       if (user) {
-        // 🔧 اگر بک‌اندت فقط با product_id در URL حذف می‌کند:
-        //    await api.delete(`/accounts/compare/${productId}/`);
-        const item = items.find((it) => extractId(it) === productId);
-        const pk = item?.id ?? item?.pk;
         try {
-          if (pk != null) await api.delete(`/accounts/compare/${pk}/`);
-          else await api.delete(`/accounts/compare/${productId}/`);
+          await api.delete(`/accounts/compare/${productId}/`);
           fireUpdate();
-        } catch {}
-      } else {
-        writeLocalIds(compareList.filter((id) => id !== productId));
+          return true;
+        } catch {
+          return false;
+        }
       }
+
+      writeLocalIds(compareList.filter((id) => id !== productId));
+      return true;
     },
-    [user, items, compareList]
+    [user, compareList]
   );
 
-  // ۵. toggle — سازگار با امضای قبلی (true اگر موفق)
+  // ۵. toggle
   const toggleCompare = useCallback(
     async (productOrId) => {
       const productId =
-        typeof productOrId === 'object' ? productOrId.id : Number(productOrId);
+        typeof productOrId === 'object'
+          ? Number(productOrId.id)
+          : Number(productOrId);
       if (compareList.includes(productId)) {
-        await remove(productOrId);
-        return true;
+        return await remove(productOrId);
       }
       return await add(productOrId);
     },
     [compareList, add, remove]
   );
 
-  // ۶. پاک کردن همه
+  // ۶. پاک کردن همه — حلقه‌ی DELETE روی هر product_id (بدون endpoint /clear/)
   const clearCompare = useCallback(async () => {
     if (user) {
-      try {
-        await api.delete('/accounts/compare/clear/');
-        fireUpdate();
-      } catch {
-        // fallback: حذف تکی
-        for (const it of items) {
-          const pk = it?.id ?? it?.pk;
-          const pid = extractId(it);
+      const ids = [...compareList];
+      await Promise.all(
+        ids.map(async (id) => {
           try {
-            if (pk != null) await api.delete(`/accounts/compare/${pk}/`);
-            else if (pid) await api.delete(`/accounts/compare/${pid}/`);
-          } catch {}
-        }
-        fireUpdate();
-      }
+            await api.delete(`/accounts/compare/${id}/`);
+          } catch {
+            // ignore individual errors
+          }
+        })
+      );
+      fireUpdate();
     } else {
       writeLocalIds([]);
     }
-  }, [user, items]);
+  }, [user, compareList]);
 
   return {
-    compareList,   // آرایه‌ی IDها (سازگار با امضای قبلی)
+    compareList,
     ids: compareList,
-    products,      // محصولات کامل برای CompareDrawer
+    products,
     loading,
     isInCompare,
     add,
     remove,
-    toggleCompare, // سازگار با امضای قبلی
-    clearCompare,  // سازگار با امضای قبلی
+    toggleCompare,
+    clearCompare,
     refetch: fetchItems,
   };
 }
