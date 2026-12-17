@@ -67,9 +67,10 @@ export function WishlistProvider({ children }) {
     window.addEventListener('storage', sync);
     window.addEventListener('focus', sync);
     return () => {
-      window.removeEventListener('wishlistUpdated', sync);
       window.removeEventListener('storage', sync);
       window.removeEventListener('focus', sync);
+      window.removeEventListener('wishlistUpdated', sync);
+
     };
   }, [fetchIds]);
 
