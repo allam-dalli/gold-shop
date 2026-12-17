@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://172.20.10.7:8000/api', // 👈 IP جدید
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',// 👈 IP جدید
   headers: {
     'Content-Type': 'application/json',
   },
