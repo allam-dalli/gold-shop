@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# صفحات خصوصی که نباید ایندکس بشن
+Disallow: /account/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /register
+
+# Sitemap (آدرس دامنه‌ات رو بعد از deploy جایگزین کن)
+Sitemap: https://yourdomain.com/sitemap.xml

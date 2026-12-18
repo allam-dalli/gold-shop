@@ -1,43 +1,58 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import TempHeader from './components/layout/TempHeader';
-import Licenses from './pages/Licenses';
-import About from './pages/About';
-import Policies from './pages/Policies';
-import Auth from './pages/Auth';
-import Track from './pages/Track';
-import Blog from './pages/Blog';
-import BlogDetail from './pages/BlogDetail';
-import NotFound from './pages/NotFound';
-import Prices from './pages/Prices';
-import Calculator from './pages/Calculator';
 import FloatingCalculator from './components/ui/FloatingCalculator';
-import Shop from './pages/Shop';
-import Product from './pages/Product';
-import AccountLayout from './components/layout/AccountLayout';
-import Profile from './pages/account/Profile';
-import Wishlist from './pages/account/Wishlist';
-import Dashboard from './pages/account/Dashboard';
-import Orders from './pages/account/orders';
-import OrderDetail from './pages/account/OrderDetail';
-import Support from './pages/account/Support';
-import TicketDetail from './pages/account/TicketDetail';
-import Addresses from './pages/account/Addresses';
-import Reviews from './pages/account/Reviews';
-import Referral from './pages/account/Referral';
-import GoldFund from './pages/account/GoldFund';
-import GiftCard from './pages/account/GiftCard';
-import GiftCardView from './pages/GiftCardView';
 import { useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { WishlistProvider } from './contexts/WishlistContext';
-import { LazyMotion, domAnimation } from 'framer-motion';
+
+// --- Lazy pages ---
+const Licenses = lazy(() => import('./pages/Licenses'));
+const About = lazy(() => import('./pages/About'));
+const Policies = lazy(() => import('./pages/Policies'));
+const Auth = lazy(() => import('./pages/Auth'));
+const Track = lazy(() => import('./pages/Track'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogDetail = lazy(() => import('./pages/BlogDetail'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Prices = lazy(() => import('./pages/Prices'));
+const Calculator = lazy(() => import('./pages/Calculator'));
+const Shop = lazy(() => import('./pages/Shop'));
+const Product = lazy(() => import('./pages/Product'));
+const AccountLayout = lazy(() => import('./components/layout/AccountLayout'));
+const Profile = lazy(() => import('./pages/account/Profile'));
+const Wishlist = lazy(() => import('./pages/account/Wishlist'));
+const Dashboard = lazy(() => import('./pages/account/Dashboard'));
+const Orders = lazy(() => import('./pages/account/orders'));
+const OrderDetail = lazy(() => import('./pages/account/OrderDetail'));
+const Support = lazy(() => import('./pages/account/Support'));
+const TicketDetail = lazy(() => import('./pages/account/TicketDetail'));
+const Addresses = lazy(() => import('./pages/account/Addresses'));
+const Reviews = lazy(() => import('./pages/account/Reviews'));
+const Referral = lazy(() => import('./pages/account/Referral'));
+const GoldFund = lazy(() => import('./pages/account/GoldFund'));
+const GiftCard = lazy(() => import('./pages/account/GiftCard'));
+const GiftCardView = lazy(() => import('./pages/GiftCardView'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="w-8 h-8 border-4 border-[#C9A961] border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 
 function Layout() {
   return (
     <LazyMotion features={domAnimation}>
       <div className="min-h-[100dvh] flex flex-col bg-[#FAFAF8]">
         <TempHeader />
-        <main className="flex-1"><Outlet /></main>
+        <main className="flex-1">
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </main>
         <FloatingCalculator />
       </div>
     </LazyMotion>
@@ -49,45 +64,46 @@ export default function App() {
   return (
     <CartProvider>
       <WishlistProvider>
-        <Routes>
-          <Route path="/login" element={user ? <Navigate to="/" /> : <Auth />} />
-          <Route path="/register" element={user ? <Navigate to="/" /> : <Auth />} />
-          <Route path="/gift/:code" element={<GiftCardView />} />
-          <Route element={<Layout />}>
-            <Route path="/" element={<div className="min-h-screen flex items-center justify-center text-2xl text-gray-500">صفحه اصلی (به زودی)</div>} />
-            <Route path="/licenses" element={<Licenses />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/policies" element={<Policies />} />
-            <Route path="/track" element={<Track />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:slug" element={<BlogDetail />} />
-            <Route path="/prices" element={<Prices />} />
-            <Route path="/calculator" element={<Calculator />} />
-            <Route path="/shop" element={<Shop />} />
-            <Route path="/product/:slug" element={<Product />} />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/login" element={user ? <Navigate to="/" /> : <Auth />} />
+            <Route path="/register" element={user ? <Navigate to="/" /> : <Auth />} />
+            <Route path="/gift/:code" element={<GiftCardView />} />
+            <Route element={<Layout />}>
+              <Route path="/" element={<div className="min-h-screen flex items-center justify-center text-2xl text-gray-500">صفحه اصلی (به زودی)</div>} />
+              <Route path="/licenses" element={<Licenses />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/policies" element={<Policies />} />
+              <Route path="/track" element={<Track />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogDetail />} />
+              <Route path="/prices" element={<Prices />} />
+              <Route path="/calculator" element={<Calculator />} />
+              <Route path="/shop" element={<Shop />} />
+              <Route path="/product/:slug" element={<Product />} />
 
-            {/* پنل کاربری */}
-            <Route
-              path="/account"
-              element={user ? <AccountLayout /> : <Navigate to="/login" />}
-            >
-              <Route index element={<Dashboard />} />
-              <Route path="wishlist" element={<Wishlist />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="orders" element={<Orders />} />
-              <Route path="orders/:id" element={<OrderDetail />} /> 
-              <Route path="support" element={<Support />} />
-              <Route path="support/:id" element={<TicketDetail />} />
-              <Route path="addresses" element={<Addresses />} />
-              <Route path="reviews" element={<Reviews />} />
-              <Route path="referral" element={<Referral />} />
-              <Route path="gold-fund" element={<GoldFund />} />
-              <Route path="gift-cards" element={<GiftCard />} />
+              <Route
+                path="/account"
+                element={user ? <AccountLayout /> : <Navigate to="/login" />}
+              >
+                <Route index element={<Dashboard />} />
+                <Route path="wishlist" element={<Wishlist />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="orders/:id" element={<OrderDetail />} />
+                <Route path="support" element={<Support />} />
+                <Route path="support/:id" element={<TicketDetail />} />
+                <Route path="addresses" element={<Addresses />} />
+                <Route path="reviews" element={<Reviews />} />
+                <Route path="referral" element={<Referral />} />
+                <Route path="gold-fund" element={<GoldFund />} />
+                <Route path="gift-cards" element={<GiftCard />} />
+              </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </WishlistProvider>
     </CartProvider>
   );

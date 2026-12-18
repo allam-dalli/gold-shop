@@ -1,17 +1,59 @@
-import React from 'react';
-import { MapPin, Phone, Clock, Send, Navigation } from 'lucide-react';
+import React, { useState } from 'react';
+import { MapPin, Phone, Clock, Send, Navigation, Loader2 } from 'lucide-react';
 import FadeIn from '../components/ui/FadeIn';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 
 export default function About() {
+  // ─── State فرم تماس ───
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    subject: 'سوال درباره محصولات',
+    message: '',
+  });
+  const [formStatus, setFormStatus] = useState('idle'); // idle | loading | success | error
+  const [formError, setFormError] = useState('');
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+
+    if (!formData.name.trim() || !formData.phone.trim() || !formData.message.trim()) {
+      setFormError('لطفاً نام، شماره موبایل و متن پیام را پر کنید');
+      return;
+    }
+
+    setFormStatus('loading');
+    try {
+      // TODO: اتصال به بک‌اند واقعی — بعداً این خط را فعال کن:
+      // await api.post('/contact/', formData);
+      await new Promise((r) => setTimeout(r, 800)); // شبیه‌سازی تأخیر شبکه
+      setFormStatus('success');
+      setFormData({
+        name: '',
+        phone: '',
+        subject: 'سوال درباره محصولات',
+        message: '',
+      });
+      setTimeout(() => setFormStatus('idle'), 5000);
+    } catch (err) {
+      setFormStatus('error');
+      setFormError('ارسال پیام ناموفق بود. لطفاً بعداً دوباره تلاش کنید.');
+    }
+  };
+
   return (
     <div className="bg-[#FAFAF8] min-h-screen py-16 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
-        
-        {/* بخش معرفی (درباره ما) */}
+
+        {/* بخش معرفی */}
         <div className="grid md:grid-cols-2 gap-12 items-center mb-24">
           <FadeIn delay={100} className="space-y-6">
-            <h1 className="text-4xl font-bold text-[#1E3A5F] leading-tight">
+            <h1 className="text-4xl md:text-5xl font-bold text-[#1E3A5F] leading-tight">
               داستان ما؛ <br />
               از تجارت بزرگ تا اصالت در هر گرم طلا
             </h1>
@@ -21,24 +63,25 @@ export default function About() {
             <p className="text-gray-600 leading-relaxed text-justify">
               ما در گالری طلا، با بهره‌گیری از تجربه چندین ساله در تجارت، اصل را بر شفافیت کامل گذاشته‌ایم. تمام محصولات دارای فاکتور رسمی، ضمانت اصالت و قیمت‌گذاری شفاف (تفکیک اجرت و سود) هستند. ما در کنار فروش آنلاین، آماده ارائه مشاوره حضوری در فروشگاه فیزیکی خود هستیم.
             </p>
-            
+
             <div className="flex items-center gap-10 pt-6">
               <div>
-                <p className="text-4xl font-bold text-[#C9A961]">
+                {/* رنگ طلایی تیره‌تر برای کنتراست WCAG AA */}
+                <p className="text-4xl font-bold text-[#A8873E]">
                   <AnimatedCounter end={25} suffix="+" />
                 </p>
                 <p className="text-sm text-gray-500 mt-2 font-medium">سال تجربه در کسب‌وکار</p>
               </div>
               <div className="w-px h-14 bg-gray-300"></div>
               <div>
-                <p className="text-4xl font-bold text-[#C9A961]">
+                <p className="text-4xl font-bold text-[#A8873E]">
                   <AnimatedCounter end={5000} suffix="+" />
                 </p>
                 <p className="text-sm text-gray-500 mt-2 font-medium">مشتری وفادار</p>
               </div>
             </div>
           </FadeIn>
-          
+
           {/* تصویر فروشگاه (Placeholder) */}
           <FadeIn delay={300} className="relative h-[400px] rounded-2xl overflow-hidden shadow-xl border border-gray-200">
             <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400">
@@ -59,12 +102,12 @@ export default function About() {
           </FadeIn>
 
           <div className="grid md:grid-cols-5 gap-8">
-            
+
             {/* ستون اطلاعات تماس و نقشه */}
             <div className="md:col-span-2 space-y-6">
               <FadeIn delay={100} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
                 <h3 className="font-bold text-xl text-[#1E3A5F] mb-6">اطلاعات تماس</h3>
-                
+
                 <div className="flex items-start gap-4 mb-6">
                   <div className="w-10 h-10 bg-[#F5EDD8] rounded-full flex items-center justify-center shrink-0">
                     <MapPin className="text-[#C9A961]" size={20} />
@@ -98,19 +141,16 @@ export default function About() {
                 </div>
               </FadeIn>
 
-              {/* 👇 باکس نقشه (این بخش جدید است) */}
+              {/* باکس نقشه */}
               <FadeIn delay={200} className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative group h-64">
-                {/* تصویر نقشه (فعلا یک عکس استاتیک) */}
                 <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-                   {/* بعدا اینجا تصویر نقشه واقعی رو میذاریم */}
-                   <span className="text-gray-400 text-sm">[تصویر نقشه اینجا قرار می‌گیرد]</span>
+                  <span className="text-gray-400 text-sm">[تصویر نقشه اینجا قرار می‌گیرد]</span>
                 </div>
-                
-                {/* لایه رویی برای دکمه مسیریابی */}
+
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                  <a 
-                    href="https://neshan.org/maps" // 👈 بعدا لینک دقیق موقعیت مغازه رو اینجا میذاریم
-                    target="_blank" 
+                  <a
+                    href="https://neshan.org/maps"
+                    target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-2 bg-[#1E3A5F] text-white px-6 py-3 rounded-full font-medium hover:bg-[#152A45] transition-transform transform scale-95 group-hover:scale-100 shadow-xl"
                   >
@@ -124,20 +164,61 @@ export default function About() {
             {/* ستون فرم تماس */}
             <FadeIn delay={300} className="md:col-span-3 bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
               <h3 className="font-bold text-xl text-[#1E3A5F] mb-6">ارسال پیام</h3>
-              <form className="space-y-4">
+
+              <form className="space-y-4" onSubmit={handleSubmit} noValidate>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">نام و نام خانوادگی</label>
-                    <input type="text" className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]" placeholder="مثلاً علی رضایی" />
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
+                      نام و نام خانوادگی
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      value={formData.name}
+                      onChange={handleChange}
+                      className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
+                      placeholder="مثلاً علی رضایی"
+                      disabled={formStatus === 'loading'}
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">شماره موبایل</label>
-                    <input type="tel" className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]" placeholder="۰۹۱۲۳۴۵۶۷۸۹" />
+                    <label
+                      htmlFor="contact-phone"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
+                      شماره موبایل
+                    </label>
+                    <input
+                      id="contact-phone"
+                      name="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
+                      placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                      disabled={formStatus === 'loading'}
+                    />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">موضوع</label>
-                  <select className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 bg-white focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]">
+                  <label
+                    htmlFor="contact-subject"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    موضوع
+                  </label>
+                  <select
+                    id="contact-subject"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 bg-white focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
+                    disabled={formStatus === 'loading'}
+                  >
                     <option className="text-gray-900">سوال درباره محصولات</option>
                     <option className="text-gray-900">پیگیری سفارش</option>
                     <option className="text-gray-900">مشاوره خرید</option>
@@ -145,16 +226,56 @@ export default function About() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">متن پیام</label>
-                  <textarea rows="5" className="w-full p-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]" placeholder="پیام خود را اینجا بنویسید..."></textarea>
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    متن پیام
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="5"
+                    value={formData.message}
+                    onChange={handleChange}
+                    className="w-full p-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
+                    placeholder="پیام خود را اینجا بنویسید..."
+                    disabled={formStatus === 'loading'}
+                  ></textarea>
                 </div>
-                <button type="button" className="flex items-center justify-center gap-2 w-full h-12 bg-[#1E3A5F] text-white rounded-lg font-medium hover:bg-[#152A45] transition-colors">
-                  <Send size={18} />
-                  ارسال پیام
+
+                {formError && (
+                  <p className="text-sm text-red-600" role="alert">
+                    {formError}
+                  </p>
+                )}
+
+                {formStatus === 'success' && (
+                  <p className="text-sm text-green-600" role="status">
+                    ✓ پیام شما با موفقیت ارسال شد
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={formStatus === 'loading'}
+                  className="flex items-center justify-center gap-2 w-full h-12 bg-[#1E3A5F] text-white rounded-lg font-medium hover:bg-[#152A45] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {formStatus === 'loading' ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      در حال ارسال...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={18} />
+                      ارسال پیام
+                    </>
+                  )}
                 </button>
               </form>
             </FadeIn>
-            
+
           </div>
         </div>
 
