@@ -2,12 +2,12 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import TempHeader from './components/layout/TempHeader';
-import FloatingCalculator from './components/ui/FloatingCalculator';
 import { useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { WishlistProvider } from './contexts/WishlistContext';
 
 // --- Lazy pages ---
+const FloatingCalculator = lazy(() => import('./components/ui/FloatingCalculator'));
 const Licenses = lazy(() => import('./pages/Licenses'));
 const About = lazy(() => import('./pages/About'));
 const Policies = lazy(() => import('./pages/Policies'));
@@ -53,7 +53,9 @@ function Layout() {
             <Outlet />
           </Suspense>
         </main>
-        <FloatingCalculator />
+        <Suspense fallback={null}>
+          <FloatingCalculator />
+        </Suspense>
       </div>
     </LazyMotion>
   );
