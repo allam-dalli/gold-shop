@@ -5,6 +5,7 @@ import TempHeader from './components/layout/TempHeader';
 import { useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { WishlistProvider } from './contexts/WishlistContext';
+import { useLocation } from 'react-router-dom';
 
 // --- Lazy pages ---
 const FloatingCalculator = lazy(() => import('./components/ui/FloatingCalculator'));
@@ -44,6 +45,13 @@ function PageLoader() {
 }
 
 function Layout() {
+  const { pathname } = useLocation();
+  const showCalc =
+    pathname.startsWith('/shop') ||
+    pathname.startsWith('/product') ||
+    pathname.startsWith('/calculator') ||
+    pathname.startsWith('/prices');
+
   return (
     <LazyMotion features={domAnimation}>
       <div className="min-h-[100dvh] flex flex-col bg-[#FAFAF8]">
@@ -53,9 +61,11 @@ function Layout() {
             <Outlet />
           </Suspense>
         </main>
-        <Suspense fallback={null}>
-          <FloatingCalculator />
-        </Suspense>
+        {showCalc && (
+          <Suspense fallback={null}>
+            <FloatingCalculator />
+          </Suspense>
+        )}
       </div>
     </LazyMotion>
   );
