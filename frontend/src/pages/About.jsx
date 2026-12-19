@@ -4,7 +4,6 @@ import FadeIn from '../components/ui/FadeIn';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 
 export default function About() {
-  // ─── State فرم تماس ───
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -31,7 +30,7 @@ export default function About() {
     try {
       // TODO: اتصال به بک‌اند واقعی — بعداً این خط را فعال کن:
       // await api.post('/contact/', formData);
-      await new Promise((r) => setTimeout(r, 800)); // شبیه‌سازی تأخیر شبکه
+      await new Promise((r) => setTimeout(r, 800));
       setFormStatus('success');
       setFormData({
         name: '',
@@ -47,44 +46,51 @@ export default function About() {
   };
 
   return (
-    <div className="bg-[#FAFAF8] min-h-screen py-16 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-6">
+    <div className="bg-[#FAFAF8] min-h-screen py-12 md:py-16 overflow-x-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
         {/* بخش معرفی */}
-        <div className="grid md:grid-cols-2 gap-12 items-center mb-24">
-          <FadeIn delay={100} className="space-y-6">
-            <h1 className="text-4xl md:text-5xl font-bold text-[#1E3A5F] leading-tight">
+        <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-16 md:mb-24">
+          <div className="space-y-6 min-w-0">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1E3A5F] leading-tight">
               داستان ما؛ <br />
               از تجارت بزرگ تا اصالت در هر گرم طلا
             </h1>
-            <p className="text-gray-600 leading-relaxed text-lg text-justify">
+
+            <p className="text-gray-600 leading-relaxed text-base md:text-lg text-justify">
               گروه تجاری ما فعالیت خود را از سال ۱۳۸۰ در عرصه‌های مختلف اقتصادی از جمله واردات و صادرات و ساخت‌وساز آغاز کرده است. پس از سال‌ها تجربه و کسب اعتماد هموطنان، در سال ۱۴۰۵ تصمیم گرفتیم با ورود به صنعت طلا و جواهر، گامی نوین در ارائه خدمات به مشتریان عزیز برداریم.
             </p>
             <p className="text-gray-600 leading-relaxed text-justify">
               ما در گالری طلا، با بهره‌گیری از تجربه چندین ساله در تجارت، اصل را بر شفافیت کامل گذاشته‌ایم. تمام محصولات دارای فاکتور رسمی، ضمانت اصالت و قیمت‌گذاری شفاف (تفکیک اجرت و سود) هستند. ما در کنار فروش آنلاین، آماده ارائه مشاوره حضوری در فروشگاه فیزیکی خود هستیم.
             </p>
 
-            <div className="flex items-center gap-10 pt-6">
+            <div className="flex items-center gap-8 md:gap-10 pt-4 md:pt-6">
               <div>
-                {/* رنگ طلایی تیره‌تر برای کنتراست WCAG AA */}
-                <p className="text-4xl font-bold text-[#A8873E]">
+                <p className="text-3xl md:text-4xl font-bold text-[#A8873E]">
                   <AnimatedCounter end={25} suffix="+" />
                 </p>
-                <p className="text-sm text-gray-500 mt-2 font-medium">سال تجربه در کسب‌وکار</p>
+                <p className="text-xs sm:text-sm text-gray-500 mt-2 font-medium">
+                  سال تجربه در کسب‌وکار
+                </p>
               </div>
               <div className="w-px h-14 bg-gray-300"></div>
               <div>
-                <p className="text-4xl font-bold text-[#A8873E]">
+                <p className="text-3xl md:text-4xl font-bold text-[#A8873E]">
                   <AnimatedCounter end={5000} suffix="+" />
                 </p>
-                <p className="text-sm text-gray-500 mt-2 font-medium">مشتری وفادار</p>
+                <p className="text-xs sm:text-sm text-gray-500 mt-2 font-medium">
+                  مشتری وفادار
+                </p>
               </div>
             </div>
-          </FadeIn>
+          </div>
 
           {/* تصویر فروشگاه (Placeholder) */}
-          <FadeIn delay={300} className="relative h-[400px] rounded-2xl overflow-hidden shadow-xl border border-gray-200">
-            <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400">
+          <FadeIn
+            delay={300}
+            className="relative h-[280px] sm:h-[340px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl border border-gray-200"
+          >
+            <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400 px-4 text-center">
               <span className="text-lg">[تصویر فروشگاه فیزیکی]</span>
               <span className="text-sm mt-2">(بعدا عکس واقعی قرار می‌گیرد)</span>
             </div>
@@ -93,28 +99,34 @@ export default function About() {
         </div>
 
         {/* بخش تماس با ما */}
-        <div id="contact" className="pt-16 border-t border-gray-200">
+        <div id="contact" className="pt-12 md:pt-16 border-t border-gray-200 scroll-mt-24">
           <FadeIn>
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-[#1E3A5F] mb-4">ارتباط با ما</h2>
-              <p className="text-gray-600">برای مشاوره، پیگیری سفارش یا هرگونه سوال، از راه‌های زیر با ما در تماس باشید.</p>
+            <div className="text-center mb-10 md:mb-12">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mb-4">
+                ارتباط با ما
+              </h2>
+              <p className="text-gray-600 text-sm sm:text-base max-w-xl mx-auto">
+                برای مشاوره، پیگیری سفارش یا هرگونه سوال، از راه‌های زیر با ما در تماس باشید.
+              </p>
             </div>
           </FadeIn>
 
-          <div className="grid md:grid-cols-5 gap-8">
+          <div className="grid md:grid-cols-5 gap-6 md:gap-8">
 
             {/* ستون اطلاعات تماس و نقشه */}
-            <div className="md:col-span-2 space-y-6">
-              <FadeIn delay={100} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+            <div className="md:col-span-2 space-y-6 min-w-0">
+              <FadeIn delay={100} className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                 <h3 className="font-bold text-xl text-[#1E3A5F] mb-6">اطلاعات تماس</h3>
 
                 <div className="flex items-start gap-4 mb-6">
                   <div className="w-10 h-10 bg-[#F5EDD8] rounded-full flex items-center justify-center shrink-0">
                     <MapPin className="text-[#C9A961]" size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-medium text-gray-800">آدرس فروشگاه</p>
-                    <p className="text-sm text-gray-500 mt-1 leading-relaxed">استان البرز، کرج، [آدرس دقیق بعدا قرار می‌گیرد]</p>
+                    <p className="text-sm text-gray-500 mt-1 leading-relaxed">
+                      استان البرز، کرج، [آدرس دقیق بعدا قرار می‌گیرد]
+                    </p>
                   </div>
                 </div>
 
@@ -122,10 +134,14 @@ export default function About() {
                   <div className="w-10 h-10 bg-[#F5EDD8] rounded-full flex items-center justify-center shrink-0">
                     <Phone className="text-[#C9A961]" size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-medium text-gray-800">شماره تماس</p>
-                    <p className="text-sm text-gray-500 mt-1 font-mono" dir="ltr">۰۲۶ - XXXXXXXX</p>
-                    <p className="text-sm text-gray-500 mt-1 font-mono" dir="ltr">۰۹۱۲ - XXXXXXX</p>
+                    <p className="text-sm text-gray-500 mt-1 font-mono" dir="ltr">
+                      ۰۲۶ - XXXXXXXX
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1 font-mono" dir="ltr">
+                      ۰۹۱۲ - XXXXXXX
+                    </p>
                   </div>
                 </div>
 
@@ -133,7 +149,7 @@ export default function About() {
                   <div className="w-10 h-10 bg-[#F5EDD8] rounded-full flex items-center justify-center shrink-0">
                     <Clock className="text-[#C9A961]" size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-medium text-gray-800">ساعات کاری</p>
                     <p className="text-sm text-gray-500 mt-1">شنبه تا پنجشنبه: ۹ صبح الی ۲۰</p>
                     <p className="text-sm text-gray-500">جمعه‌ها: تعطیل</p>
@@ -142,7 +158,10 @@ export default function About() {
               </FadeIn>
 
               {/* باکس نقشه */}
-              <FadeIn delay={200} className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative group h-64">
+              <FadeIn
+                delay={200}
+                className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative group h-56 md:h-64"
+              >
                 <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
                   <span className="text-gray-400 text-sm">[تصویر نقشه اینجا قرار می‌گیرد]</span>
                 </div>
@@ -162,11 +181,14 @@ export default function About() {
             </div>
 
             {/* ستون فرم تماس */}
-            <FadeIn delay={300} className="md:col-span-3 bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+            <FadeIn
+              delay={300}
+              className="md:col-span-3 bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm min-w-0"
+            >
               <h3 className="font-bold text-xl text-[#1E3A5F] mb-6">ارسال پیام</h3>
 
               <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="contact-name"
@@ -204,6 +226,7 @@ export default function About() {
                     />
                   </div>
                 </div>
+
                 <div>
                   <label
                     htmlFor="contact-subject"
@@ -225,6 +248,7 @@ export default function About() {
                     <option className="text-gray-900">سایر موارد</option>
                   </select>
                 </div>
+
                 <div>
                   <label
                     htmlFor="contact-message"
