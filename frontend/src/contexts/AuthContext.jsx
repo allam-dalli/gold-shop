@@ -1,7 +1,8 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import api from '../services/api';
 
 const AuthContext = createContext(null);
+
+const getApi = async () => (await import('../services/api')).default;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -12,6 +13,7 @@ export function AuthProvider({ children }) {
       const token = localStorage.getItem('access_token');
       if (token) {
         try {
+          const api = await getApi();
           const res = await api.get('/accounts/me/');
           setUser(res.data);
         } catch {
@@ -24,6 +26,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (phone, password) => {
+    const api = await getApi();
     const res = await api.post('/auth/token/', { phone, password });
     localStorage.setItem('access_token', res.data.access);
     localStorage.setItem('refresh_token', res.data.refresh);
@@ -31,6 +34,7 @@ export function AuthProvider({ children }) {
   };
 
   const loginWithOtp = async (phone, otp) => {
+    const api = await getApi();
     const res = await api.post('/accounts/verify-otp/', { phone, otp });
     localStorage.setItem('access_token', res.data.access);
     localStorage.setItem('refresh_token', res.data.refresh);
@@ -39,6 +43,7 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (phone, full_name, password) => {
+    const api = await getApi();
     await api.post('/accounts/register/', { phone, full_name, password });
     await login(phone, password);
   };
