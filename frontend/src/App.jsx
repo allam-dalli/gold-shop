@@ -2,12 +2,11 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import TempHeader from './components/layout/TempHeader';
 import { useAuth } from './contexts/AuthContext';
-import { CartProvider } from './contexts/CartContext';
-import { WishlistProvider } from './contexts/WishlistContext';
 import { useLocation } from 'react-router-dom';
 
 // Load the animation runtime only on routes that actually use motion components.
 const MotionBoundary = lazy(() => import('./components/ui/MotionBoundary'));
+const CommerceProviders = lazy(() => import('./components/CommerceProviders'));
 
 // --- Lazy pages ---
 const FloatingCalculator = lazy(() => import('./components/ui/FloatingCalculator'));
@@ -80,9 +79,7 @@ function Layout() {
 export default function App() {
   const { user } = useAuth();
   return (
-    <CartProvider>
-      <WishlistProvider>
-        <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={user ? <Navigate to="/" /> : <Auth />} />
             <Route path="/register" element={user ? <Navigate to="/" /> : <Auth />} />
@@ -97,12 +94,12 @@ export default function App() {
               <Route path="/blog/:slug" element={<BlogDetail />} />
               <Route path="/prices" element={<MotionRoute><Prices /></MotionRoute>} />
               <Route path="/calculator" element={<MotionRoute><Calculator /></MotionRoute>} />
-              <Route path="/shop" element={<MotionRoute><Shop /></MotionRoute>} />
-              <Route path="/product/:slug" element={<MotionRoute><Product /></MotionRoute>} />
+              <Route path="/shop" element={<CommerceProviders><MotionRoute><Shop /></MotionRoute></CommerceProviders>} />
+              <Route path="/product/:slug" element={<CommerceProviders><MotionRoute><Product /></MotionRoute></CommerceProviders>} />
 
               <Route
                 path="/account"
-                element={user ? <MotionRoute><AccountLayout /></MotionRoute> : <Navigate to="/login" />}
+                element={user ? <CommerceProviders><MotionRoute><AccountLayout /></MotionRoute></CommerceProviders> : <Navigate to="/login" />}
               >
                 <Route index element={<Dashboard />} />
                 <Route path="wishlist" element={<Wishlist />} />
@@ -122,7 +119,5 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
-      </WishlistProvider>
-    </CartProvider>
   );
 }
