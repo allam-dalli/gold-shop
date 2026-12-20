@@ -99,7 +99,7 @@ export default function About() {
         </div>
 
         {/* بخش تماس با ما */}
-        <div id="contact" className="pt-12 md:pt-16 border-t border-gray-200 scroll-mt-24">
+        <div id="contact" className="pt-12 md:pt-16 border-t border-gray-200 scroll-mt-24" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1200px" }}>
           <FadeIn>
             <div className="text-center mb-10 md:mb-12">
               <h2 className="text-2xl sm:text-3xl font-bold text-[#1E3A5F] mb-4">
