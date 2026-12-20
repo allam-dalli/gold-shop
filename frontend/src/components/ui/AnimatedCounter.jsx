@@ -78,7 +78,7 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
   return (
     <span
       ref={elementRef}
-      dir="rtl"
+      dir="ltr"
       style={{
         position: 'relative',
         display: 'inline-grid',
@@ -90,6 +90,8 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
         aria-hidden="true"
         style={{
           gridArea: '1 / 1',
+          direction: 'ltr',
+          unicodeBidi: 'isolate',
           visibility: 'hidden',
           pointerEvents: 'none',
           whiteSpace: 'nowrap',
@@ -102,6 +104,8 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
         ref={spanRef}
         style={{
           gridArea: '1 / 1',
+          direction: 'ltr',
+          unicodeBidi: 'isolate',
           display: 'inline-block',
           whiteSpace: 'nowrap',
           verticalAlign: 'baseline',
