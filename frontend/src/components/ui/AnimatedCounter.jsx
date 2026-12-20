@@ -43,12 +43,16 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
       const t = duration > 0 ? progress / duration : 1;
       const eased = 1 - Math.pow(1 - t, 4);
       const current = Math.floor(eased * target);
+      const nextText = formatFa(current) + suffix;
 
-      spanRef.current.textContent = formatFa(current) + suffix;
+      // فقط وقتی متن واقعاً تغییر کرده باشد، DOM را به‌روزرسانی کن
+      if (spanRef.current.textContent !== nextText) {
+        spanRef.current.textContent = nextText;
+      }
 
       if (t < 1) {
         rafId = requestAnimationFrame(animate);
-      } else {
+      } else if (spanRef.current.textContent !== finalText) {
         spanRef.current.textContent = finalText;
       }
     };
