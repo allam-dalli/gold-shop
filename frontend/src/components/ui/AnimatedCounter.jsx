@@ -4,44 +4,32 @@ const formatFa = (n) => Math.floor(n).toLocaleString('fa-IR');
 
 export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
   const [hasStarted, setHasStarted] = useState(false);
-  const [minWidth, setMinWidth] = useState(null);
   const elementRef = useRef(null);
   const spanRef = useRef(null);
-  const measureRef = useRef(null);
-  const displayRef = useRef(0);
 
   const target = Math.round(Number(end) || 0);
   const finalText = formatFa(target) + suffix;
 
-  // ۱. اندازه‌گیری عرض واقعی متن نهایی (بدون tabular-nums، با همون فونت طبیعی)
+  // شروع شمارش وقتی کامپوننت وارد محدوده دید کاربر شد
   useEffect(() => {
-    const measure = () => {
-      if (measureRef.current) {
-        const w = measureRef.current.getBoundingClientRect().width;
-        if (w > 0) setMinWidth(w);
-      }
-    };
-    measure();
-    if (typeof document !== 'undefined' && document.fonts) {
-      document.fonts.ready.then(measure);
-    }
-  }, [target, suffix]);
+    const element = elementRef.current;
+    if (!element) return;
 
-  // ۲. شروع انیمیشن وقتی وارد دید کاربر شد
-  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !hasStarted) {
+        if (entries[0].isIntersecting) {
           setHasStarted(true);
+          observer.disconnect();
         }
       },
       { threshold: 0.1 }
     );
-    if (elementRef.current) observer.observe(elementRef.current);
-    return () => observer.disconnect();
-  }, [hasStarted]);
 
-  // ۳. انیمیشن ۶۰fps با DOM مستقیم (بدون React re-render)
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  // انیمیشن با requestAnimationFrame و بدون re-render در هر فریم
   useEffect(() => {
     if (!hasStarted || !spanRef.current) return;
 
@@ -50,28 +38,27 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
 
     const animate = (timestamp) => {
       if (startTime === null) startTime = timestamp;
+
       const progress = Math.min(timestamp - startTime, duration);
-      const t = progress / duration;
+      const t = duration > 0 ? progress / duration : 1;
       const eased = 1 - Math.pow(1 - t, 4);
       const current = Math.floor(eased * target);
 
-      displayRef.current = current;
       spanRef.current.textContent = formatFa(current) + suffix;
 
       if (t < 1) {
         rafId = requestAnimationFrame(animate);
       } else {
-        displayRef.current = target;
-        spanRef.current.textContent = formatFa(target) + suffix;
+        spanRef.current.textContent = finalText;
       }
     };
 
     rafId = requestAnimationFrame(animate);
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [hasStarted, target, duration, suffix]);
+  }, [hasStarted, target, duration, suffix, finalText]);
 
   return (
     <span
@@ -79,36 +66,34 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
       dir="rtl"
       style={{
         position: 'relative',
-        display: 'inline-block',
+        display: 'inline-grid',
         whiteSpace: 'nowrap',
       }}
     >
-      {/* span مخفی برای اندازه‌گیری عرض نهایی */}
+      {/* متن نامرئی فقط فضای عدد نهایی را رزرو می‌کند؛ بدون اندازه‌گیری JS */}
       <span
-        ref={measureRef}
         aria-hidden="true"
         style={{
-          position: 'absolute',
+          gridArea: '1 / 1',
           visibility: 'hidden',
           pointerEvents: 'none',
           whiteSpace: 'nowrap',
-          top: 0,
-          right: 0,
         }}
       >
         {finalText}
       </span>
 
-      {/* span اصلی که انیمیشن می‌شه */}
+      {/* عدد متحرک دقیقاً روی فضای رزروشده نمایش داده می‌شود */}
       <span
         ref={spanRef}
         style={{
+          gridArea: '1 / 1',
           display: 'inline-block',
-          minWidth: minWidth ? `${minWidth}px` : undefined,
+          whiteSpace: 'nowrap',
           verticalAlign: 'baseline',
         }}
       >
-        {formatFa(displayRef.current) + suffix}
+        {formatFa(0) + suffix}
       </span>
     </span>
   );
