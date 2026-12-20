@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
 const WISHLIST_KEY = 'wishlist';
@@ -72,6 +71,8 @@ export default function SyncLocalToServer() {
     ranRef.current = true;
 
     (async () => {
+      const api = (await import('../services/api')).default;
+
       // ---------- WISHLIST ----------
       if (wishlistIds.length) {
         let serverIds = [];
