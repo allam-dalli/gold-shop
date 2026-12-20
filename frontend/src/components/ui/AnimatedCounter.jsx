@@ -7,17 +7,17 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
   const spanRef = useRef(null);
 
   const target = Math.round(Number(end) || 0);
-  const finalText = formatFa(target) + suffix;
+  const finalDigits = formatFa(target);
+  const finalText = finalDigits + suffix;
 
   useEffect(() => {
     const element = elementRef.current;
     const output = spanRef.current;
     if (!element || !output) return;
 
-    // احترام به تنظیم کاهش حرکت سیستم‌عامل
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || duration <= 0) {
-      output.textContent = finalText;
+      output.textContent = finalDigits;
       return;
     }
 
@@ -34,15 +34,14 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
 
       const elapsed = Math.min(timestamp - startTime, duration);
       const progress = elapsed / duration;
-
-      // حداکثر حدود 30 به‌روزرسانی در ثانیه؛ انیمیشن روان با محاسبه و Layout کمتر
       const shouldUpdate = timestamp - lastUpdateTime >= 33 || progress >= 1;
+
       if (shouldUpdate) {
         const eased = 1 - Math.pow(1 - progress, 4);
         const value = progress >= 1 ? target : Math.floor(eased * target);
 
         if (value !== lastValue) {
-          output.textContent = formatFa(value) + suffix;
+          output.textContent = formatFa(value);
           lastValue = value;
         }
 
@@ -51,8 +50,8 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
 
       if (progress < 1) {
         rafId = requestAnimationFrame(animate);
-      } else if (output.textContent !== finalText) {
-        output.textContent = finalText;
+      } else if (output.textContent !== finalDigits) {
+        output.textContent = finalDigits;
       }
     };
 
@@ -73,25 +72,22 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
       observer?.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [duration, finalText, suffix, target]);
+  }, [duration, finalDigits, target]);
 
   return (
     <span
       ref={elementRef}
-      dir="ltr"
+      dir="rtl"
       style={{
         position: 'relative',
         display: 'inline-grid',
         whiteSpace: 'nowrap',
-        fontVariantNumeric: 'tabular-nums',
       }}
     >
       <span
         aria-hidden="true"
         style={{
           gridArea: '1 / 1',
-          direction: 'ltr',
-          unicodeBidi: 'isolate',
           visibility: 'hidden',
           pointerEvents: 'none',
           whiteSpace: 'nowrap',
@@ -101,17 +97,25 @@ export default function AnimatedCounter({ end, duration = 2000, suffix = '' }) {
       </span>
 
       <span
-        ref={spanRef}
         style={{
           gridArea: '1 / 1',
-          direction: 'ltr',
-          unicodeBidi: 'isolate',
-          display: 'inline-block',
+          display: 'inline-flex',
+          direction: 'rtl',
+          alignItems: 'baseline',
           whiteSpace: 'nowrap',
-          verticalAlign: 'baseline',
         }}
       >
-        {formatFa(0) + suffix}
+        <span
+          ref={spanRef}
+          style={{
+            display: 'inline-block',
+            whiteSpace: 'nowrap',
+            letterSpacing: '-0.02em',
+          }}
+        >
+          {formatFa(0)}
+        </span>
+        {suffix && <span>{suffix}</span>}
       </span>
     </span>
   );
