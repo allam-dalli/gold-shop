@@ -1,0 +1,150 @@
+
+==================== http://localhost:4173/prices (DETAIL) ====================
+
+## SCORES
+- Performance: 35
+- Accessibility: 95
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 3.0 s
+- LCP: 11.4 s
+- TBT: 2,970 ms
+- CLS: 0.002
+- SI: 6.7 s
+- TTI: 11.4 s
+- TTFB: Root document took 10 ms
+
+## FAILED AUDITS (with details)
+
+### [0] Largest Contentful Paint
+- value: 11.4 s
+- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
+
+### [0] Minimize main-thread work
+- value: 23.8 s
+- what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
+  - ... +1 more
+
+### [0] Reduce JavaScript execution time
+- value: 6.4 s
+- what: Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)...
+  - /assets/index-B8rMRI9g.js
+  - /prices
+  - Unattributable
+
+### [0] Missing source maps for large first-party JavaScript
+- what: Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. .
+
+### [0] Background and foreground colors do not have a sufficient contrast ratio.
+- what: Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.14/color-contrast).
+  - sel: div.bg-white > div.relative > p.text-lg > span
+  - sel: div.bg-white > div.relative > p.text-lg > span
+  - sel: div.bg-white > div.relative > p.text-lg > span
+  - sel: div.bg-white > div.relative > p.text-lg > span
+  - sel: div.bg-white > div.relative > p.text-lg > span
+  - sel: div.bg-white > div.relative > p.text-lg > span
+  - ... +7 more
+
+### [0] Reduce unused JavaScript
+- value: Est savings of 157 KiB
+- what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
+  - /assets/index-B8rMRI9g.js | 157KB | total 270KB
+
+### [0] Document does not have a meta description
+- what: Meta descriptions may be included in search results to concisely summarize page content. .
+
+### [0] robots.txt is not valid
+- value: 14 errors found
+- what: If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. .
+  - ... +8 more
+
+### [0] llms.txt does not follow recommendations
+- what: If your llms.txt file does not follow recommendations, large language models may not be able to understand how you want your website to be crawled or used for training. The [llms.txt](https://llmstxt.org/) file should be a Markdown file containing at...
+
+### [0] ARD manifest is invalid
+- what: A valid Agentic Resource Discovery (ARD) manifest, served at `/.well-known/ard.json` or linked with `rel="ard"`, lets AI agents and registries discover and verify your resources. .
+
+### [0] Forced reflow
+- what: A forced reflow occurs when JavaScript queries geometric properties (such as `offsetWidth`) after styles have been invalidated by a change to the DOM state. This can result in poor performance. Learn more about [forced reflows](https://developer.chro...
+
+### [0] Network dependency tree
+- what: [Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improv...
+  - [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints he...
+  - Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hint...
+
+### [0] Render-blocking requests
+- value: Est savings of 150 ms
+- what: Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.
+  - /assets/index-DYkZyMDD.css | total 12KB | 171ms
+
+### [2] Max Potential First Input Delay
+- value: 660 ms
+- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
+
+### [3] Total Blocking Time
+- value: 2,970 ms
+- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
+
+### [19] Time to Interactive
+- value: 11.4 s
+- what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
+
+### [37] Speed Index
+- value: 6.7 s
+- what: Speed Index shows how quickly the contents of a page are visibly populated. .
+
+### [50] First Contentful Paint
+- value: 3.0 s
+- what: First Contentful Paint marks the time at which the first text or image is painted. .
+
+### [50] Reduce unused CSS
+- value: Est savings of 10 KiB
+- what: Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
+  - /assets/index-DYkZyMDD.css | 10KB | total 12KB
+
+## MAIN THREAD BREAKDOWN
+- Other: 9189ms
+- Script Evaluation: 6406ms
+- Style & Layout: 5452ms
+- Rendering: 2547ms
+- Garbage Collection: 104ms
+- Parse HTML & CSS: 32ms
+- Script Parsing & Compilation: 25ms
+
+## JS BOOTUP TIME (top 8)
+- /assets/index-B8rMRI9g.js: total 15742ms (script 6345ms, parse+compile 24ms)
+- /prices: total 6339ms (script 39ms, parse+compile 1ms)
+- Unattributable: total 1644ms (script 15ms, parse+compile 0ms)
+
+## LONG TASKS (20)
+- /assets/index-B8rMRI9g.js: 659ms at t=4155ms
+- /assets/index-B8rMRI9g.js: 540ms at t=4814ms
+- /assets/index-B8rMRI9g.js: 389ms at t=3766ms
+- /assets/index-B8rMRI9g.js: 376ms at t=5354ms
+- Unattributable: 302ms at t=1033ms
+- /assets/index-B8rMRI9g.js: 258ms at t=8966ms
+- Unattributable: 197ms at t=678ms
+- /assets/index-B8rMRI9g.js: 197ms at t=8675ms
+- /assets/index-B8rMRI9g.js: 172ms at t=3431ms
+- /assets/index-B8rMRI9g.js: 159ms at t=5730ms
+
+## PAGE WEIGHT
+- Total: Total size was 403 KiB
+- other: 401KB
+
+## TOP 15 LARGEST REQUESTS
+- /assets/index-B8rMRI9g.js — 274KB (Script)
+- /assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
+- /assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-500-normal-6zZzgpg4.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2 — 16KB (Font)
+- /assets/index-DYkZyMDD.css — 12KB (Stylesheet)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /prices — 1KB (Document)
+- /vite.svg — 1KB (Other)

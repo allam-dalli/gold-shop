@@ -1,0 +1,121 @@
+
+==================== http://localhost:4173/policies (DETAIL) ====================
+
+## SCORES
+- Performance: 62
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 3.8 s
+- TBT: 1,620 ms
+- CLS: 0.018
+- SI: 2.9 s
+- TTI: 4.5 s
+- TTFB: Root document took 10 ms
+
+## FAILED AUDITS (with details)
+
+### [0] Minimize main-thread work
+- value: 4.3 s
+- what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
+  - ... +1 more
+
+### [0] Missing source maps for large first-party JavaScript
+- what: Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. .
+
+### [0] Reduce unused JavaScript
+- value: Est savings of 191 KiB
+- what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
+  - /assets/index-B8rMRI9g.js | 191KB | total 270KB
+
+### [0] Document does not have a meta description
+- what: Meta descriptions may be included in search results to concisely summarize page content. .
+
+### [0] robots.txt is not valid
+- value: 14 errors found
+- what: If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. .
+  - ... +8 more
+
+### [0] llms.txt does not follow recommendations
+- what: If your llms.txt file does not follow recommendations, large language models may not be able to understand how you want your website to be crawled or used for training. The [llms.txt](https://llmstxt.org/) file should be a Markdown file containing at...
+
+### [0] ARD manifest is invalid
+- what: A valid Agentic Resource Discovery (ARD) manifest, served at `/.well-known/ard.json` or linked with `rel="ard"`, lets AI agents and registries discover and verify your resources. .
+
+### [0] Network dependency tree
+- what: [Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improv...
+  - [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints he...
+  - Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hint...
+
+### [0] Render-blocking requests
+- value: Est savings of 110 ms
+- what: Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.
+  - /assets/index-DYkZyMDD.css | total 12KB | 167ms
+
+### [5] Max Potential First Input Delay
+- value: 560 ms
+- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
+
+### [12] Total Blocking Time
+- value: 1,620 ms
+- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
+
+### [50] Reduce unused CSS
+- value: Est savings of 11 KiB
+- what: Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
+  - /assets/index-DYkZyMDD.css | 11KB | total 12KB
+
+### [56] Largest Contentful Paint
+- value: 3.8 s
+- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
+
+### [82] Time to Interactive
+- value: 4.5 s
+- what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
+
+## MAIN THREAD BREAKDOWN
+- Other: 1553ms
+- Style & Layout: 1517ms
+- Script Evaluation: 1069ms
+- Rendering: 67ms
+- Parse HTML & CSS: 33ms
+- Script Parsing & Compilation: 14ms
+- Garbage Collection: 10ms
+
+## JS BOOTUP TIME (top 8)
+- /policies: total 1753ms (script 7ms, parse+compile 1ms)
+- /assets/index-B8rMRI9g.js: total 1326ms (script 1050ms, parse+compile 13ms)
+- Unattributable: total 1158ms (script 8ms, parse+compile 0ms)
+
+## LONG TASKS (13)
+- /policies: 561ms at t=1368ms
+- /assets/index-B8rMRI9g.js: 335ms at t=3886ms
+- Unattributable: 311ms at t=1008ms
+- /assets/index-B8rMRI9g.js: 220ms at t=3666ms
+- Unattributable: 185ms at t=675ms
+- /assets/index-B8rMRI9g.js: 152ms at t=3368ms
+- /assets/index-B8rMRI9g.js: 146ms at t=3520ms
+- Unattributable: 109ms at t=860ms
+- /assets/index-B8rMRI9g.js: 101ms at t=4414ms
+- /assets/index-B8rMRI9g.js: 83ms at t=4260ms
+
+## PAGE WEIGHT
+- Total: Total size was 402 KiB
+- other: 401KB
+
+## TOP 15 LARGEST REQUESTS
+- /assets/index-B8rMRI9g.js — 274KB (Script)
+- /assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
+- /assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-500-normal-6zZzgpg4.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2 — 16KB (Font)
+- /assets/index-DYkZyMDD.css — 12KB (Stylesheet)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /policies — 1KB (Document)
+- /vite.svg — 1KB (Other)

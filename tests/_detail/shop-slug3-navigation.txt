@@ -1,0 +1,158 @@
+
+==================== http://localhost:4173/product/rdnbnd-msr (DETAIL) ====================
+
+## SCORES
+- Performance: 51
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 5.2 s
+- TBT: 2,250 ms
+- CLS: 0
+- SI: 3.8 s
+- TTI: 5.2 s
+- TTFB: Root document took 10 ms
+
+## FAILED AUDITS (with details)
+
+### [0] Minimize main-thread work
+- value: 6.7 s
+- what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
+
+### [0] Reduce JavaScript execution time
+- value: 2.0 s
+- what: Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)...
+  - /assets/index-B8rMRI9g.js
+  - /product/rdnbnd-msr
+  - Unattributable
+  - /assets/index-DYkZyMDD.css
+
+### [0] Missing source maps for large first-party JavaScript
+- what: Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. .
+
+### [0] Buttons do not have an accessible name
+- what: When a button doesn't have an accessible name, screen readers announce it as "button", making it unusable for users who rely on screen readers. [Learn how to make buttons more accessible](https://dequeuniversity.com/rules/axe/4.14/button-name).
+  - sel: div.space-y-6 > div.flex > div.flex > button.w-10
+  - sel: div.space-y-6 > div.flex > div.flex > button.w-10
+
+### [0] Background and foreground colors do not have a sufficient contrast ratio.
+- what: Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.14/color-contrast).
+  - sel: div.space-y-4 > div.relative > div.absolute > span
+  - sel: div.space-y-6 > div > div.flex > span.text-xs
+  - sel: div.p-4 > div.grid > div.bg-gray-50 > p.text-[11px
+  - sel: div.p-4 > div.grid > div.bg-gray-50 > p.text-[11px
+  - sel: div.bg-[#FAFAF8] > div.fixed > div.flex > button.h
+
+### [0] Reduce unused JavaScript
+- value: Est savings of 182 KiB
+- what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
+  - /assets/index-B8rMRI9g.js | 182KB | total 270KB
+
+### [0] Document does not have a meta description
+- what: Meta descriptions may be included in search results to concisely summarize page content. .
+
+### [0] robots.txt is not valid
+- value: 14 errors found
+- what: If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. .
+  - ... +8 more
+
+### [0] Accessibility tree is not well-formed
+- what: A well-formed [accessibility tree](https://developer.chrome.com/docs/lighthouse/agentic-browsing/accessibility-for-agents) helps AI agents to navigate and interact with the page.
+
+### [0] llms.txt does not follow recommendations
+- what: If your llms.txt file does not follow recommendations, large language models may not be able to understand how you want your website to be crawled or used for training. The [llms.txt](https://llmstxt.org/) file should be a Markdown file containing at...
+
+### [0] ARD manifest is invalid
+- what: A valid Agentic Resource Discovery (ARD) manifest, served at `/.well-known/ard.json` or linked with `rel="ard"`, lets AI agents and registries discover and verify your resources. .
+
+### [0] Forced reflow
+- what: A forced reflow occurs when JavaScript queries geometric properties (such as `offsetWidth`) after styles have been invalidated by a change to the DOM state. This can result in poor performance. Learn more about [forced reflows](https://developer.chro...
+
+### [0] LCP request discovery
+- what: [Optimize LCP](https://developer.chrome.com/docs/performance/insights/lcp-discovery) by making the LCP image discoverable from the HTML immediately, and avoiding lazy-loading
+
+### [0] Network dependency tree
+- what: [Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improv...
+  - [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints he...
+  - Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hint...
+
+### [0] Render-blocking requests
+- value: Est savings of 140 ms
+- what: Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.
+  - /assets/index-DYkZyMDD.css | total 12KB | 166ms
+
+### [3] Max Potential First Input Delay
+- value: 640 ms
+- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
+
+### [6] Total Blocking Time
+- value: 2,250 ms
+- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
+
+### [22] Largest Contentful Paint
+- value: 5.2 s
+- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
+
+### [50] Reduce unused CSS
+- value: Est savings of 10 KiB
+- what: Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
+  - /assets/index-DYkZyMDD.css | 10KB | total 12KB
+
+### [74] Time to Interactive
+- value: 5.2 s
+- what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
+
+### [84] Speed Index
+- value: 3.8 s
+- what: Speed Index shows how quickly the contents of a page are visibly populated. .
+
+## MAIN THREAD BREAKDOWN
+- Style & Layout: 2138ms
+- Other: 2039ms
+- Script Evaluation: 1990ms
+- Rendering: 386ms
+- Parse HTML & CSS: 131ms
+- Script Parsing & Compilation: 16ms
+
+## JS BOOTUP TIME (top 8)
+- /assets/index-B8rMRI9g.js: total 3136ms (script 1948ms, parse+compile 16ms)
+- /product/rdnbnd-msr: total 2372ms (script 6ms, parse+compile 1ms)
+- Unattributable: total 1047ms (script 23ms, parse+compile 0ms)
+- /assets/index-DYkZyMDD.css: total 129ms (script 0ms, parse+compile 0ms)
+
+## LONG TASKS (16)
+- /product/rdnbnd-msr: 637ms at t=1535ms
+- /assets/index-B8rMRI9g.js: 379ms at t=3824ms
+- /assets/index-B8rMRI9g.js: 252ms at t=4330ms
+- Unattributable: 244ms at t=998ms
+- /assets/index-B8rMRI9g.js: 228ms at t=3596ms
+- /product/rdnbnd-msr: 204ms at t=1306ms
+- /assets/index-B8rMRI9g.js: 202ms at t=4582ms
+- Unattributable: 174ms at t=676ms
+- /assets/index-B8rMRI9g.js: 161ms at t=4784ms
+- /assets/index-B8rMRI9g.js: 138ms at t=3351ms
+
+## PAGE WEIGHT
+- Total: Total size was 435 KiB
+- other: 431KB
+
+## TOP 15 LARGEST REQUESTS
+- /assets/index-B8rMRI9g.js — 274KB (Script)
+- /images?q=tbn:ANd9GcRRk75I9t--b_0bpIt03ejtnCD9zp3sdof7w6VNl7kwiA&s=10 — 30KB (Image)
+- /assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
+- /assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-500-normal-6zZzgpg4.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2 — 16KB (Font)
+- /assets/index-DYkZyMDD.css — 12KB (Stylesheet)
+- /api/products/rdnbnd-msr/ — 1KB (XHR)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /product/rdnbnd-msr — 1KB (Document)
+- /vite.svg — 1KB (Other)
+- /api/products/rdnbnd-msr/reviews/ — 0KB (XHR)

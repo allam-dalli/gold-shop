@@ -1,0 +1,963 @@
+
+==================== http://localhost:4173/ ====================
+
+## SCORES
+- Performance: 77
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 1,130 ms
+- CLS: 0
+- SI: 1.8 s
+- TTFB: Root document took 20 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 2.8 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+- [23] Total Blocking Time — 1,130 ms
+- [29] Max Potential First Input Delay — 330 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+- [50] Reduce unused JavaScript — Est savings of 198 KiB
+- [87] Time to Interactive — 4.1 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 402 KiB
+
+==================== http://localhost:4173/about ====================
+
+## SCORES
+- Performance: 59
+- Accessibility: 89
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.1 s
+- TBT: 1,860 ms
+- CLS: 0.028
+- SI: 3.1 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 1050ms / 193KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 7.5 s
+- [0] Reduce JavaScript execution time — 2.1 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Select elements do not have associated label elements.
+- [0] Reduce unused JavaScript — Est savings of 193 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [1] Max Potential First Input Delay — 730 ms
+- [9] Total Blocking Time — 1,860 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 402 KiB
+
+==================== http://localhost:4173/account/gift-cards ====================
+
+## SCORES
+- Performance: 68
+- Accessibility: 86
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 2,990 ms
+- CLS: 0.017
+- SI: 4.6 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 2,060 ms
+- [0] Minimize main-thread work — 7.3 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [3] Total Blocking Time — 2,990 ms
+- [50] Reduce unused JavaScript — Est savings of 191 KiB
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 369 KiB
+
+==================== http://localhost:4173/account/gold-fund ====================
+
+## SCORES
+- Performance: 58
+- Accessibility: 81
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.1 s
+- TBT: 1,830 ms
+- CLS: 0
+- SI: 3.6 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 190KB
+- Reduce unused CSS — 150ms / 10KB
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 850 ms
+- [0] Minimize main-thread work — 4.5 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Select elements do not have associated label elements.
+- [0] Reduce unused CSS — Est savings of 10 KiB
+- [0] Reduce unused JavaScript — Est savings of 190 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 370 KiB
+
+==================== http://localhost:4173/account/orders/3 ====================
+
+## SCORES
+- Performance: 58
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.0 s
+- TBT: 2,050 ms
+- CLS: 0.001
+- SI: 3.6 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 190KB
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 1,170 ms
+- [0] Minimize main-thread work — 5.4 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Reduce unused JavaScript — Est savings of 190 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+- [7] Total Blocking Time — 2,050 ms
+- [48] Largest Contentful Paint — 4.0 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 398 KiB
+
+==================== http://localhost:4173/account/orders ====================
+
+## SCORES
+- Performance: 68
+- Accessibility: 86
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 2,810 ms
+- CLS: 0
+- SI: 4.4 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 890 ms
+- [0] Minimize main-thread work — 8.3 s
+- [0] Reduce JavaScript execution time — 1.6 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+- [3] Total Blocking Time — 2,810 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 404 KiB
+
+==================== http://localhost:4173/account/profile ====================
+
+## SCORES
+- Performance: 70
+- Accessibility: 94
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 2,360 ms
+- CLS: 0.004
+- SI: 3.5 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 1,410 ms
+- [0] Minimize main-thread work — 5.7 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 120 ms
+- [5] Total Blocking Time — 2,360 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+- [50] Reduce unused JavaScript — Est savings of 191 KiB
+- [80] Time to Interactive — 4.7 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 369 KiB
+
+==================== http://localhost:4173/account/referral ====================
+
+## SCORES
+- Performance: 72
+- Accessibility: 84
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 1,930 ms
+- CLS: 0.002
+- SI: 3.0 s
+- TTFB: Root document took 20 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 1,450 ms
+- [0] Minimize main-thread work — 4.9 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Form elements do not have associated labels
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [8] Total Blocking Time — 1,930 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 366 KiB
+
+==================== http://localhost:4173/account/support ====================
+
+## SCORES
+- Performance: 73
+- Accessibility: 85
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 1,580 ms
+- CLS: 0
+- SI: 2.7 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 1,080 ms
+- [0] Minimize main-thread work — 4.4 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+- [12] Total Blocking Time — 1,580 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 367 KiB
+
+==================== http://localhost:4173/account/wishlist ====================
+
+## SCORES
+- Performance: 48
+- Accessibility: 86
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 5.2 s
+- TBT: 3,040 ms
+- CLS: 0
+- SI: 4.8 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 185KB
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 1,360 ms
+- [0] Minimize main-thread work — 8.9 s
+- [0] Reduce JavaScript execution time — 2.4 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Reduce unused JavaScript — Est savings of 185 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] LCP breakdown
+- [0] LCP request discovery
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 546 KiB
+
+==================== http://localhost:4173/account ====================
+
+## SCORES
+- Performance: 35
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 4.6 s
+- LCP: 4.6 s
+- TBT: 4,910 ms
+- CLS: 0.005
+- SI: 13.6 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 191KB
+
+## FAILED AUDITS (<0.9)
+- [0] Total Blocking Time — 4,910 ms
+- [0] Max Potential First Input Delay — 2,010 ms
+- [0] Minimize main-thread work — 10.8 s
+- [0] Reduce JavaScript execution time — 3.0 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Reduce unused JavaScript — Est savings of 191 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] LCP breakdown
+- [0] Network dependency tree
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 407 KiB
+
+==================== http://localhost:4173/blog ====================
+
+## SCORES
+- Performance: 38
+- Accessibility: 89
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 6
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.4 s
+- TBT: 1,570 ms
+- CLS: 0.407
+- SI: 3.5 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 191KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 4.5 s
+- [0] Avoid large layout shifts — 2 layout shifts found
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Touch targets do not have sufficient size or spacing.
+- [0] Reduce unused JavaScript — Est savings of 191 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Layout shift culprits
+- [0] LCP breakdown
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 403 KiB
+
+==================== http://localhost:4173/calculator ====================
+
+## SCORES
+- Performance: 55
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.4 s
+- TBT: 2,360 ms
+- CLS: 0.014
+- SI: 3.6 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 186KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 6.8 s
+- [0] Reduce JavaScript execution time — 2.2 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Form elements do not have associated labels
+- [0] Reduce unused JavaScript — Est savings of 186 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [5] Total Blocking Time — 2,360 ms
+- [5] Max Potential First Input Delay — 560 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 403 KiB
+
+==================== http://localhost:4173/licenses ====================
+
+## SCORES
+- Performance: 76
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 1,180 ms
+- CLS: 0.018
+- SI: 2.1 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 3.5 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [8] Max Potential First Input Delay — 500 ms
+- [21] Total Blocking Time — 1,180 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+- [50] Reduce unused JavaScript — Est savings of 194 KiB
+- [87] Time to Interactive — 4.0 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 402 KiB
+
+==================== http://localhost:4173/login ====================
+
+## SCORES
+- Performance: 73
+- Accessibility: 97
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 3.6 s
+- TBT: 700 ms
+- CLS: 0.001
+- SI: 2.1 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 1050ms / 212KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 2.7 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Document does not have a main landmark.
+- [0] Reduce unused JavaScript — Est savings of 212 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 30 ms
+- [12] Max Potential First Input Delay — 450 ms
+- [42] Total Blocking Time — 700 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+- [60] Largest Contentful Paint — 3.6 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 401 KiB
+
+==================== http://localhost:4173/policies ====================
+
+## SCORES
+- Performance: 62
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 3.8 s
+- TBT: 1,620 ms
+- CLS: 0.018
+- SI: 2.9 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 191KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 4.3 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Reduce unused JavaScript — Est savings of 191 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 110 ms
+- [5] Max Potential First Input Delay — 560 ms
+- [12] Total Blocking Time — 1,620 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+- [56] Largest Contentful Paint — 3.8 s
+- [82] Time to Interactive — 4.5 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 402 KiB
+
+==================== http://localhost:4173/prices ====================
+
+## SCORES
+- Performance: 35
+- Accessibility: 95
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 3.0 s
+- LCP: 11.4 s
+- TBT: 2,970 ms
+- CLS: 0.002
+- SI: 6.7 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 750ms / 157KB
+
+## FAILED AUDITS (<0.9)
+- [0] Largest Contentful Paint — 11.4 s
+- [0] Minimize main-thread work — 23.8 s
+- [0] Reduce JavaScript execution time — 6.4 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Reduce unused JavaScript — Est savings of 157 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [2] Max Potential First Input Delay — 660 ms
+- [3] Total Blocking Time — 2,970 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 403 KiB
+
+==================== http://localhost:4173/shop ====================
+
+## SCORES
+- Performance: 45
+- Accessibility: 86
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 5.9 s
+- TBT: 3,390 ms
+- CLS: 0
+- SI: 5.4 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 183KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 14.0 s
+- [0] Reduce JavaScript execution time — 4.1 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Reduce unused JavaScript — Est savings of 183 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] LCP breakdown
+- [0] LCP request discovery
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 436 KiB
+
+==================== http://localhost:4173/product/nshtr-mrdnh-tl ====================
+
+## SCORES
+- Performance: 49
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 5.2 s
+- TBT: 2,810 ms
+- CLS: 0
+- SI: 4.3 s
+- TTFB: Root document took 20 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 182KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 7.8 s
+- [0] Reduce JavaScript execution time — 2.2 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Reduce unused JavaScript — Est savings of 182 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] LCP breakdown
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 110 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 405 KiB
+
+==================== http://localhost:4173/product/rdnbnd-msr ====================
+
+## SCORES
+- Performance: 51
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 5.2 s
+- TBT: 2,250 ms
+- CLS: 0
+- SI: 3.8 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 182KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 6.7 s
+- [0] Reduce JavaScript execution time — 2.0 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Reduce unused JavaScript — Est savings of 182 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] LCP request discovery
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 435 KiB
+
+==================== http://localhost:4173/blog/ndh-srmhthr-dr-tl ====================
+
+## SCORES
+- Performance: 27
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 6.6 s
+- LCP: 6.6 s
+- TBT: 7,060 ms
+- CLS: 0.013
+- SI: 20.6 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 191KB
+
+## FAILED AUDITS (<0.9)
+- [0] Speed Index — 20.6 s
+- [0] Total Blocking Time — 7,060 ms
+- [0] Max Potential First Input Delay — 4,410 ms
+- [0] Minimize main-thread work — 15.7 s
+- [0] Reduce JavaScript execution time — 2.6 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Reduce unused JavaScript — Est savings of 191 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] LCP breakdown
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [2] First Contentful Paint — 6.6 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 404 KiB
+
+==================== http://localhost:4173/track ====================
+
+## SCORES
+- Performance: 61
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.1 s
+- TBT: 1,460 ms
+- CLS: 0
+- SI: 2.3 s
+- TTFB: Root document took 20 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 1050ms / 193KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 3.7 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Reduce unused JavaScript — Est savings of 193 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 140 ms
+- [11] Max Potential First Input Delay — 460 ms
+- [14] Total Blocking Time — 1,460 ms
+- [46] Largest Contentful Paint — 4.1 s
+- [50] Reduce unused CSS — Est savings of 10 KiB
+- [86] Time to Interactive — 4.2 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 402 KiB

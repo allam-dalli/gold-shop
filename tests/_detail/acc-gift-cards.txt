@@ -1,0 +1,134 @@
+
+==================== http://localhost:4173/account/gift-cards (DETAIL) ====================
+
+## SCORES
+- Performance: 68
+- Accessibility: 86
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 2,990 ms
+- CLS: 0.017
+- SI: 4.6 s
+- TTI: 4.6 s
+- TTFB: Root document took 10 ms
+
+## FAILED AUDITS (with details)
+
+### [0] Max Potential First Input Delay
+- value: 2,060 ms
+- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
+
+### [0] Minimize main-thread work
+- value: 7.3 s
+- what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
+
+### [0] Missing source maps for large first-party JavaScript
+- what: Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. .
+
+### [0] Buttons do not have an accessible name
+- what: When a button doesn't have an accessible name, screen readers announce it as "button", making it unusable for users who rely on screen readers. [Learn how to make buttons more accessible](https://dequeuniversity.com/rules/axe/4.14/button-name).
+  - sel: div.max-w-7xl > div.flex > div.flex > button.flex
+
+### [0] Background and foreground colors do not have a sufficient contrast ratio.
+- what: Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.14/color-contrast).
+  - sel: form.space-y-5 > div.bg-white > div > p.text-[10px
+  - sel: div.space-y-6 > form.space-y-5 > div.bg-white > p.
+  - sel: main.min-w-0 > div.space-y-6 > form.space-y-5 > bu
+
+### [0] Heading elements are not in a sequentially-descending order
+- what: Properly ordered headings that do not skip levels convey the semantic structure of the page, making it easier to navigate and understand when using assistive technologies. .
+  - sel: div.space-y-6 > form.space-y-5 > div.bg-white > h3
+
+### [0] Document does not have a meta description
+- what: Meta descriptions may be included in search results to concisely summarize page content. .
+
+### [0] robots.txt is not valid
+- value: 14 errors found
+- what: If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. .
+  - ... +8 more
+
+### [0] Accessibility tree is not well-formed
+- what: A well-formed [accessibility tree](https://developer.chrome.com/docs/lighthouse/agentic-browsing/accessibility-for-agents) helps AI agents to navigate and interact with the page.
+
+### [0] llms.txt does not follow recommendations
+- what: If your llms.txt file does not follow recommendations, large language models may not be able to understand how you want your website to be crawled or used for training. The [llms.txt](https://llmstxt.org/) file should be a Markdown file containing at...
+
+### [0] ARD manifest is invalid
+- what: A valid Agentic Resource Discovery (ARD) manifest, served at `/.well-known/ard.json` or linked with `rel="ard"`, lets AI agents and registries discover and verify your resources. .
+
+### [0] Network dependency tree
+- what: [Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improv...
+  - [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints he...
+  - Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hint...
+
+### [0] Render-blocking requests
+- value: Est savings of 150 ms
+- what: Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.
+  - /assets/index-DYkZyMDD.css | total 12KB | 188ms
+
+### [3] Total Blocking Time
+- value: 2,990 ms
+- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
+
+### [50] Reduce unused JavaScript
+- value: Est savings of 191 KiB
+- what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
+  - /assets/index-B8rMRI9g.js | 191KB | total 270KB
+
+### [70] Speed Index
+- value: 4.6 s
+- what: Speed Index shows how quickly the contents of a page are visibly populated. .
+
+### [81] Time to Interactive
+- value: 4.6 s
+- what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
+
+## MAIN THREAD BREAKDOWN
+- Style & Layout: 4636ms
+- Other: 1617ms
+- Script Evaluation: 862ms
+- Rendering: 113ms
+- Script Parsing & Compilation: 19ms
+- Parse HTML & CSS: 15ms
+
+## JS BOOTUP TIME (top 8)
+- /account/gift-cards: total 4911ms (script 9ms, parse+compile 1ms)
+- Unattributable: total 1291ms (script 22ms, parse+compile 0ms)
+- /assets/index-B8rMRI9g.js: total 1031ms (script 820ms, parse+compile 18ms)
+
+## LONG TASKS (16)
+- /account/gift-cards: 2061ms at t=1335ms
+- Unattributable: 299ms at t=986ms
+- Unattributable: 212ms at t=745ms
+- /assets/index-B8rMRI9g.js: 191ms at t=3920ms
+- /assets/index-B8rMRI9g.js: 188ms at t=3732ms
+- /assets/index-B8rMRI9g.js: 145ms at t=3396ms
+- Unattributable: 139ms at t=4141ms
+- /assets/index-B8rMRI9g.js: 109ms at t=4280ms
+- Unattributable: 107ms at t=638ms
+- /assets/index-B8rMRI9g.js: 96ms at t=3636ms
+
+## PAGE WEIGHT
+- Total: Total size was 369 KiB
+- other: 366KB
+
+## TOP 15 LARGEST REQUESTS
+- /assets/index-B8rMRI9g.js — 274KB (Script)
+- /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
+- /assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2 — 16KB (Font)
+- /assets/index-DYkZyMDD.css — 12KB (Stylesheet)
+- /api/accounts/me/ — 1KB (XHR)
+- /api/accounts/me/ — 1KB (XHR)
+- /api/accounts/wishlist/ — 1KB (XHR)
+- /api/finance/gift-cards/purchased/ — 1KB (XHR)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /account/gift-cards — 1KB (Document)
+- /vite.svg — 1KB (Other)
+- /api/finance/gift-cards/received/ — 0KB (XHR)

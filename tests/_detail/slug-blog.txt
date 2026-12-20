@@ -1,0 +1,142 @@
+
+==================== http://localhost:4173/blog/ndh-srmhthr-dr-tl (DETAIL) ====================
+
+## SCORES
+- Performance: 27
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 6.6 s
+- LCP: 6.6 s
+- TBT: 7,060 ms
+- CLS: 0.013
+- SI: 20.6 s
+- TTI: 14.1 s
+- TTFB: Root document took 0 ms
+
+## FAILED AUDITS (with details)
+
+### [0] Speed Index
+- value: 20.6 s
+- what: Speed Index shows how quickly the contents of a page are visibly populated. .
+
+### [0] Total Blocking Time
+- value: 7,060 ms
+- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
+
+### [0] Max Potential First Input Delay
+- value: 4,410 ms
+- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
+
+### [0] Minimize main-thread work
+- value: 15.7 s
+- what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
+  - ... +1 more
+
+### [0] Reduce JavaScript execution time
+- value: 2.6 s
+- what: Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)...
+  - /assets/index-B8rMRI9g.js
+  - /blog/ndh-srmhthr-dr-tl
+  - Unattributable
+
+### [0] Missing source maps for large first-party JavaScript
+- what: Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. .
+
+### [0] Reduce unused JavaScript
+- value: Est savings of 191 KiB
+- what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
+  - /assets/index-B8rMRI9g.js | 191KB | total 270KB
+
+### [0] Document does not have a meta description
+- what: Meta descriptions may be included in search results to concisely summarize page content. .
+
+### [0] robots.txt is not valid
+- value: 14 errors found
+- what: If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. .
+  - ... +8 more
+
+### [0] llms.txt does not follow recommendations
+- what: If your llms.txt file does not follow recommendations, large language models may not be able to understand how you want your website to be crawled or used for training. The [llms.txt](https://llmstxt.org/) file should be a Markdown file containing at...
+
+### [0] ARD manifest is invalid
+- what: A valid Agentic Resource Discovery (ARD) manifest, served at `/.well-known/ard.json` or linked with `rel="ard"`, lets AI agents and registries discover and verify your resources. .
+
+### [0] LCP breakdown
+- what: Each [subpart has specific improvement strategies](https://developer.chrome.com/docs/performance/insights/lcp-breakdown). Ideally, most of the LCP time should be spent on loading the resources, not within delays.
+
+### [0] Network dependency tree
+- what: [Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improv...
+  - [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints he...
+  - Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hint...
+
+### [0] Render-blocking requests
+- value: Est savings of 150 ms
+- what: Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.
+  - /assets/index-DYkZyMDD.css | total 12KB | 348ms
+
+### [2] First Contentful Paint
+- value: 6.6 s
+- what: First Contentful Paint marks the time at which the first text or image is painted. .
+
+### [8] Largest Contentful Paint
+- value: 6.6 s
+- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
+
+### [9] Time to Interactive
+- value: 14.1 s
+- what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
+
+### [50] Reduce unused CSS
+- value: Est savings of 10 KiB
+- what: Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
+  - /assets/index-DYkZyMDD.css | 10KB | total 12KB
+
+## MAIN THREAD BREAKDOWN
+- Other: 10783ms
+- Script Evaluation: 2595ms
+- Style & Layout: 2199ms
+- Rendering: 69ms
+- Script Parsing & Compilation: 26ms
+- Garbage Collection: 19ms
+- Parse HTML & CSS: 17ms
+
+## JS BOOTUP TIME (top 8)
+- /assets/index-B8rMRI9g.js: total 12486ms (script 2564ms, parse+compile 18ms)
+- /blog/ndh-srmhthr-dr-tl: total 2373ms (script 11ms, parse+compile 8ms)
+- Unattributable: total 821ms (script 10ms, parse+compile 0ms)
+
+## LONG TASKS (13)
+- /assets/index-B8rMRI9g.js: 4409ms at t=8333ms
+- /assets/index-B8rMRI9g.js: 2903ms at t=3793ms
+- /assets/index-B8rMRI9g.js: 962ms at t=13198ms
+- /assets/index-B8rMRI9g.js: 611ms at t=7722ms
+- /assets/index-B8rMRI9g.js: 572ms at t=7150ms
+- /assets/index-B8rMRI9g.js: 375ms at t=6775ms
+- Unattributable: 265ms at t=894ms
+- /assets/index-B8rMRI9g.js: 236ms at t=12742ms
+- /assets/index-B8rMRI9g.js: 220ms at t=12978ms
+- Unattributable: 95ms at t=799ms
+
+## PAGE WEIGHT
+- Total: Total size was 404 KiB
+- other: 401KB
+
+## TOP 15 LARGEST REQUESTS
+- /assets/index-B8rMRI9g.js — 274KB (Script)
+- /assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
+- /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
+- /assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-500-normal-6zZzgpg4.woff2 — 16KB (Font)
+- /assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2 — 16KB (Font)
+- /assets/index-DYkZyMDD.css — 12KB (Stylesheet)
+- /api/blog/proxy-prices/ — 1KB (XHR)
+- /api/blog/articles/ndh-srmhthr-dr-tl/ — 1KB (XHR)
+- /api/blog/articles/ — 1KB (XHR)
+- /blog/ndh-srmhthr-dr-tl — 1KB (Document)
+- /vite.svg — 1KB (Other)
+- / — 0KB (?)

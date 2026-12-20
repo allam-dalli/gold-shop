@@ -1,0 +1,45 @@
+
+==================== http://localhost:4173/account/gold-fund ====================
+
+## SCORES
+- Performance: 58
+- Accessibility: 81
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 4.1 s
+- TBT: 1,830 ms
+- CLS: 0
+- SI: 3.6 s
+- TTFB: Root document took 10 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 190KB
+- Reduce unused CSS — 150ms / 10KB
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 850 ms
+- [0] Minimize main-thread work — 4.5 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Select elements do not have associated label elements.
+- [0] Reduce unused CSS — Est savings of 10 KiB
+- [0] Reduce unused JavaScript — Est savings of 190 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 370 KiB

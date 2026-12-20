@@ -1,0 +1,44 @@
+
+==================== http://localhost:4173/blog/ndh-srmhthr-dr-tl ====================
+
+## SCORES
+- Performance: 27
+- Accessibility: 100
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 6.6 s
+- LCP: 6.6 s
+- TBT: 7,060 ms
+- CLS: 0.013
+- SI: 20.6 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 191KB
+
+## FAILED AUDITS (<0.9)
+- [0] Speed Index — 20.6 s
+- [0] Total Blocking Time — 7,060 ms
+- [0] Max Potential First Input Delay — 4,410 ms
+- [0] Minimize main-thread work — 15.7 s
+- [0] Reduce JavaScript execution time — 2.6 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Reduce unused JavaScript — Est savings of 191 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] LCP breakdown
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [2] First Contentful Paint — 6.6 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 404 KiB

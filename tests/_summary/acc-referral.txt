@@ -1,0 +1,44 @@
+
+==================== http://localhost:4173/account/referral ====================
+
+## SCORES
+- Performance: 72
+- Accessibility: 84
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 0.8 s
+- TBT: 1,930 ms
+- CLS: 0.002
+- SI: 3.0 s
+- TTFB: Root document took 20 ms
+
+## OPPORTUNITIES (>50ms)
+_none_
+
+## FAILED AUDITS (<0.9)
+- [0] Max Potential First Input Delay — 1,450 ms
+- [0] Minimize main-thread work — 4.9 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Heading elements are not in a sequentially-descending order
+- [0] Form elements do not have associated labels
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 150 ms
+- [8] Total Blocking Time — 1,930 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 366 KiB

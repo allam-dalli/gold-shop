@@ -1,0 +1,44 @@
+
+==================== http://localhost:4173/login ====================
+
+## SCORES
+- Performance: 73
+- Accessibility: 97
+- Best Practices: 100
+- SEO: 82
+- Agentic Browsing: 50
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 3.6 s
+- TBT: 700 ms
+- CLS: 0.001
+- SI: 2.1 s
+- TTFB: Root document took 0 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 1050ms / 212KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 2.7 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Document does not have a main landmark.
+- [0] Reduce unused JavaScript — Est savings of 212 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 30 ms
+- [12] Max Potential First Input Delay — 450 ms
+- [42] Total Blocking Time — 700 ms
+- [50] Reduce unused CSS — Est savings of 11 KiB
+- [60] Largest Contentful Paint — 3.6 s
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 401 KiB

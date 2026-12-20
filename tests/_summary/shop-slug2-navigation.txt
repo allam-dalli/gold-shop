@@ -1,0 +1,44 @@
+
+==================== http://localhost:4173/product/nshtr-mrdnh-tl ====================
+
+## SCORES
+- Performance: 49
+- Accessibility: 88
+- Best Practices: 100
+- SEO: 83
+- Agentic Browsing: 25
+
+## METRICS
+- FCP: 0.8 s
+- LCP: 5.2 s
+- TBT: 2,810 ms
+- CLS: 0
+- SI: 4.3 s
+- TTFB: Root document took 20 ms
+
+## OPPORTUNITIES (>50ms)
+- Reduce unused JavaScript — 900ms / 182KB
+
+## FAILED AUDITS (<0.9)
+- [0] Minimize main-thread work — 7.8 s
+- [0] Reduce JavaScript execution time — 2.2 s
+- [0] Missing source maps for large first-party JavaScript
+- [0] Buttons do not have an accessible name
+- [0] Background and foreground colors do not have a sufficient contrast ratio.
+- [0] Reduce unused JavaScript — Est savings of 182 KiB
+- [0] Document does not have a meta description
+- [0] robots.txt is not valid — 14 errors found
+- [0] Accessibility tree is not well-formed
+- [0] llms.txt does not follow recommendations
+- [0] ARD manifest is invalid
+- [0] Forced reflow
+- [0] LCP breakdown
+- [0] Network dependency tree
+- [0] Render-blocking requests — Est savings of 110 ms
+
+## COUNTERS
+- console errors: 0
+- failed requests: 0
+
+## WEIGHT
+- total: Total size was 405 KiB
