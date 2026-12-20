@@ -86,16 +86,13 @@ export default function About() {
           </div>
 
           {/* تصویر فروشگاه (Placeholder) */}
-          <FadeIn
-            delay={300}
-            className="relative h-[280px] sm:h-[340px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl border border-gray-200"
-          >
+          <div className="relative h-[280px] sm:h-[340px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl border border-gray-200">
             <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400 px-4 text-center">
               <span className="text-lg">[تصویر فروشگاه فیزیکی]</span>
               <span className="text-sm mt-2">(بعدا عکس واقعی قرار می‌گیرد)</span>
             </div>
             <div className="absolute inset-0 border-4 border-[#C9A961]/20 rounded-2xl m-4 pointer-events-none"></div>
-          </FadeIn>
+          </div>
         </div>
 
         {/* بخش تماس با ما */}
