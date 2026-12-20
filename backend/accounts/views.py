@@ -13,6 +13,9 @@ from datetime import timedelta
 import re
 import random
 import string
+import secrets
+
+from .sms import send_sms, SMSDeliveryError
 
 from support.models import Ticket
 from .models import (
@@ -266,13 +269,26 @@ def check_phone(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def send_otp(request):
-    phone = request.data.get('phone')
+    phone = str(request.data.get('phone') or '').strip()
     if not phone:
         return Response({'error': 'شماره الزامی است'}, status=400)
-    otp = '123456'
+    if not User.objects.filter(phone=phone).exists():
+        return Response({'detail': 'حسابی با این شماره پیدا نشد'}, status=404)
+
+    cooldown_key = f'otp_cooldown_{phone}'
+    if not cache.add(cooldown_key, '1', timeout=60):
+        return Response({'detail': 'لطفاً قبل از درخواست مجدد کمی صبر کنید'}, status=429)
+
+    otp = f"{secrets.randbelow(1_000_000):06d}"
+    try:
+        send_sms(phone, f'کد ورود شما: {otp}')
+    except SMSDeliveryError:
+        cache.delete(cooldown_key)
+        return Response({'detail': 'سرویس پیامک هنوز پیکربندی نشده است'}, status=503)
+
     cache.set(f'otp_{phone}', otp, timeout=120)
-    print(f'\n📱 کد ورود برای {phone}: {otp}\n')
-    return Response({'message': 'کد ارسال شد'})
+    cache.set(f'otp_attempts_{phone}', 0, timeout=120)
+    return Response({'message': 'کد ورود ارسال شد'})
 
 
 @api_view(['POST'])
