@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { LazyMotion, domAnimation } from 'framer-motion';
 import TempHeader from './components/layout/TempHeader';
 import { useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { WishlistProvider } from './contexts/WishlistContext';
 import { useLocation } from 'react-router-dom';
+
+// Load the animation runtime only on routes that actually use motion components.
+const MotionBoundary = lazy(() => import('./components/ui/MotionBoundary'));
 
 // --- Lazy pages ---
 const FloatingCalculator = lazy(() => import('./components/ui/FloatingCalculator'));
@@ -44,6 +46,10 @@ function PageLoader() {
   );
 }
 
+function MotionRoute({ children }) {
+  return <MotionBoundary>{children}</MotionBoundary>;
+}
+
 function Layout() {
   const { pathname } = useLocation();
   const showCalc =
@@ -53,21 +59,21 @@ function Layout() {
     pathname.startsWith('/prices');
 
   return (
-    <LazyMotion features={domAnimation}>
-      <div className="min-h-[100dvh] flex flex-col bg-[#FAFAF8]">
-        <TempHeader />
-        <main className="flex-1">
-          <Suspense fallback={<PageLoader />}>
-            <Outlet />
-          </Suspense>
-        </main>
-        {showCalc && (
-          <Suspense fallback={null}>
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAFAF8]">
+      <TempHeader />
+      <main className="flex-1">
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
+      </main>
+      {showCalc && (
+        <Suspense fallback={null}>
+          <MotionBoundary>
             <FloatingCalculator />
-          </Suspense>
-        )}
-      </div>
-    </LazyMotion>
+          </MotionBoundary>
+        </Suspense>
+      )}
+    </div>
   );
 }
 
@@ -89,14 +95,14 @@ export default function App() {
               <Route path="/track" element={<Track />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogDetail />} />
-              <Route path="/prices" element={<Prices />} />
-              <Route path="/calculator" element={<Calculator />} />
-              <Route path="/shop" element={<Shop />} />
-              <Route path="/product/:slug" element={<Product />} />
+              <Route path="/prices" element={<MotionRoute><Prices /></MotionRoute>} />
+              <Route path="/calculator" element={<MotionRoute><Calculator /></MotionRoute>} />
+              <Route path="/shop" element={<MotionRoute><Shop /></MotionRoute>} />
+              <Route path="/product/:slug" element={<MotionRoute><Product /></MotionRoute>} />
 
               <Route
                 path="/account"
-                element={user ? <AccountLayout /> : <Navigate to="/login" />}
+                element={user ? <MotionRoute><AccountLayout /></MotionRoute> : <Navigate to="/login" />}
               >
                 <Route index element={<Dashboard />} />
                 <Route path="wishlist" element={<Wishlist />} />
