@@ -282,51 +282,7 @@ def claim_gift_card(request, code):
     card.save()
     return Response({'detail': 'کارت به هدایای دریافتی شما اضافه شد'})
 
-# ==========================================
-# 🔑 تغییر رمز با OTP
-# ==========================================
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def send_password_otp(request):
-    """ارسال کد تایید برای تغییر رمز"""
-    user = request.user
-    otp = '123456'  # در محیط واقعی باید تصادفی باشه و با SMS ارسال بشه
-    cache.set(f'pwd_otp_{user.phone}', otp, timeout=300)  # 5 دقیقه
-    print(f'\n🔑 کد تغییر رمز برای {user.phone}: {otp}\n')
-    return Response({'message': 'کد تایید به شماره موبایل شما ارسال شد'})
-
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def change_password_with_otp(request):
-    """تغییر رمز با کد تایید"""
-    user = request.user
-    new_password = request.data.get('new_password')
-    confirm_password = request.data.get('confirm_password')
-    otp = request.data.get('otp')
-
-    if not new_password or not confirm_password:
-        return Response({'detail': 'رمز جدید و تکرار آن الزامی است'}, status=400)
-    if new_password != confirm_password:
-        return Response({'detail': 'رمزهای جدید یکسان نیستند'}, status=400)
-    if len(new_password) < 8:
-        return Response({'detail': 'رمز باید حداقل ۸ کاراکتر باشد'}, status=400)
-    if not re.search(r'[A-Za-z]', new_password) or not re.search(r'\d', new_password):
-        return Response({'detail': 'رمز باید شامل حروف و عدد باشد'}, status=400)
-    if not otp:
-        return Response({'detail': 'کد تایید را وارد کنید'}, status=400)
-
-    cached_otp = cache.get(f'pwd_otp_{user.phone}')
-    if not cached_otp or cached_otp != otp:
-        return Response({'detail': 'کد تایید نامعتبر یا منقضی شده است'}, status=400)
-
-    user.set_password(new_password)
-    user.save()
-    cache.delete(f'pwd_otp_{user.phone}')
-    return Response({'detail': 'رمز عبور با موفقیت تغییر کرد'})
-
-
+# Password OTP endpoints are centralized in accounts.views.
 
 # ==============================
 #  api برای کنترل برداشت 
