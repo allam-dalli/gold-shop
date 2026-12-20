@@ -294,16 +294,32 @@ def send_otp(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def verify_otp(request):
-    phone = request.data.get('phone')
-    otp = request.data.get('otp')
-    cached_otp = cache.get(f'otp_{phone}')
-    if cached_otp and cached_otp == otp:
-        user = User.objects.filter(phone=phone).first()
-        if user:
-            cache.delete(f'otp_{phone}')
-            refresh = RefreshToken.for_user(user)
-            return Response({'refresh': str(refresh), 'access': str(refresh.access_token)})
-    return Response({'error': 'کد نامعتبر است'}, status=400)
+    phone = str(request.data.get('phone') or '').strip()
+    otp = str(request.data.get('otp') or '').strip()
+    if not phone or not otp:
+        return Response({'error': 'شماره و کد الزامی است'}, status=400)
+
+    otp_key = f'otp_{phone}'
+    attempts_key = f'otp_attempts_{phone}'
+    cached_otp = cache.get(otp_key)
+    if not cached_otp:
+        return Response({'error': 'کد نامعتبر یا منقضی شده است'}, status=400)
+
+    if cache.get(attempts_key, 0) >= 5:
+        cache.delete_many([otp_key, attempts_key])
+        return Response({'error': 'تعداد تلاش بیش از حد مجاز است؛ کد جدید درخواست کنید'}, status=429)
+
+    if not secrets.compare_digest(str(cached_otp), otp):
+        cache.incr(attempts_key)
+        return Response({'error': 'کد نامعتبر است'}, status=400)
+
+    user = User.objects.filter(phone=phone).first()
+    if not user:
+        return Response({'error': 'کد نامعتبر است'}, status=400)
+
+    cache.delete_many([otp_key, attempts_key])
+    refresh = RefreshToken.for_user(user)
+    return Response({'refresh': str(refresh), 'access': str(refresh.access_token)})
 
 
 @api_view(['POST'])
