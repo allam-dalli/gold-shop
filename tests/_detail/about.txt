@@ -2,19 +2,19 @@
 ==================== http://localhost:4173/about (DETAIL) ====================
 
 ## SCORES
-- Performance: 84
+- Performance: 80
 - Accessibility: 100
 - Best Practices: 100
 - SEO: 100
 
 ## METRICS
-- FCP: 2.6 s
+- FCP: 3.0 s
 - LCP: 3.3 s
-- TBT: 210 ms
+- TBT: 60 ms
 - CLS: 0
-- SI: 3.2 s
-- TTI: 3.5 s
-- TTFB: Root document took 0 ms
+- SI: 8.2 s
+- TTI: 3.2 s
+- TTFB: Root document took 10 ms
 
 ## LCP PHASES
 - undefined: 0ms
@@ -22,66 +22,64 @@
 ## FAILED AUDITS (with details)
 
 ### [0] Minimize main-thread work
-- value: 4.0 s
+- value: 4.6 s
 - what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
 
 ### [0] Largest Contentful Paint element
-- value: 3,320 ms
+- value: 3,280 ms
 - what: This is the largest contentful element painted within the viewport.
 
 ### [0] Eliminate render-blocking resources
-- value: Potential savings of 50 ms
+- value: Potential savings of 240 ms
 - what: Resources are blocking the first paint of your page. Consider delivering critical JS/CSS inline and deferring all non-critical JS/styles. [Learn how to eliminate render-blocking resources](https://developer.chrome.com/docs/lighthouse/performance/rend...
-  - /assets/index-DtaViG7v.css | total 12KB | 161ms
+  - /assets/index-COBud7xU.css | total 12KB | 154ms
 
 ### [0] Reduce unused JavaScript
 - value: Potential savings of 49 KiB
 - what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
-  - /assets/index-CRKYQwi3.js | 49KB | total 97KB
+  - /assets/index-BKXixnZj.js | 49KB | total 97KB
 
-### [54] Max Potential First Input Delay
-- value: 240 ms
-- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
+### [20] Speed Index
+- value: 8.2 s
+- what: Speed Index shows how quickly the contents of a page are visibly populated. .
 
-### [63] First Contentful Paint
-- value: 2.6 s
+### [50] First Contentful Paint
+- value: 3.0 s
 - what: First Contentful Paint marks the time at which the first text or image is painted. .
 
-### [69] Largest Contentful Paint
+### [70] Largest Contentful Paint
 - value: 3.3 s
 - what: Largest Contentful Paint marks the time at which the largest text or image is painted.
 
-### [76] First Meaningful Paint
-- value: 2.9 s
+### [75] First Meaningful Paint
+- value: 3.0 s
 - what: First Meaningful Paint measures when the primary content of a page is visible. .
 
-### [88] Total Blocking Time
-- value: 210 ms
-- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
-
 ## MAIN THREAD BREAKDOWN
-- Other: 1515ms
-- Script Evaluation: 1143ms
-- Style & Layout: 1132ms
-- Rendering: 198ms
-- Parse HTML & CSS: 28ms
-- Script Parsing & Compilation: 9ms
+- Other: 2094ms
+- Style & Layout: 1394ms
+- Script Evaluation: 831ms
+- Rendering: 220ms
+- Parse HTML & CSS: 34ms
+- Script Parsing & Compilation: 8ms
 
 ## JS BOOTUP TIME (top 8)
-- /assets/index-CRKYQwi3.js: total 1518ms (script 892ms, parse+compile 4ms)
-- /assets/About-DcoMO2Av.js: total 1000ms (script 229ms, parse+compile 1ms)
-- /about: total 931ms (script 6ms, parse+compile 1ms)
-- Unattributable: total 494ms (script 9ms, parse+compile 0ms)
+- /about: total 1661ms (script 9ms, parse+compile 0ms)
+- Unattributable: total 1035ms (script 7ms, parse+compile 0ms)
+- /assets/About-Cq3-3vEA.js: total 979ms (script 268ms, parse+compile 0ms)
+- /assets/index-BKXixnZj.js: total 800ms (script 541ms, parse+compile 4ms)
 
-## LONG TASKS (8)
-- /assets/index-CRKYQwi3.js: 297ms at t=1739ms
-- /assets/index-CRKYQwi3.js: 270ms at t=1382ms
-- /assets/index-CRKYQwi3.js: 245ms at t=2036ms
-- /assets/index-CRKYQwi3.js: 177ms at t=2375ms
-- Unattributable: 115ms at t=611ms
-- /assets/index-CRKYQwi3.js: 87ms at t=1652ms
-- Unattributable: 65ms at t=747ms
-- /assets/About-DcoMO2Av.js: 60ms at t=2829ms
+## LONG TASKS (11)
+- Unattributable: 368ms at t=604ms
+- /about: 346ms at t=1065ms
+- Unattributable: 262ms at t=1411ms
+- /about: 218ms at t=1673ms
+- /assets/index-BKXixnZj.js: 135ms at t=2066ms
+- /assets/index-BKXixnZj.js: 124ms at t=2746ms
+- /assets/index-BKXixnZj.js: 114ms at t=1891ms
+- /assets/About-Cq3-3vEA.js: 102ms at t=2870ms
+- Unattributable: 75ms at t=990ms
+- /assets/index-BKXixnZj.js: 61ms at t=2005ms
 
 ## CRITICAL REQUEST CHAIN
 - root: /about (1KB)
@@ -91,14 +89,14 @@
 - other: 196KB
 
 ## TOP 15 LARGEST REQUESTS
-- /assets/index-CRKYQwi3.js — 98KB (Script)
+- /assets/index-BKXixnZj.js — 98KB (Script)
 - /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
 - /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
 - /assets/api-1tU1HmqE.js — 19KB (Script)
-- /assets/index-DtaViG7v.css — 12KB (Stylesheet)
+- /assets/index-COBud7xU.css — 12KB (Stylesheet)
 - /assets/is-svg-component-DreUVdE3.js — 12KB (Script)
 - /assets/createLucideIcon-D1Rbj1GU.js — 5KB (Script)
-- /assets/About-DcoMO2Av.js — 4KB (Script)
+- /assets/About-Cq3-3vEA.js — 4KB (Script)
 - /assets/resolve-start-time-Xyisv15B.js — 4KB (Script)
 - /about — 1KB (Document)
 - /vite.svg — 1KB (Other)

@@ -2,35 +2,35 @@
 ==================== http://localhost:4173/about ====================
 
 ## SCORES
-- Performance: 84
+- Performance: 80
 - Accessibility: 100
 - Best Practices: 100
 - SEO: 100
 
 ## METRICS
-- FCP: 2.6 s
+- FCP: 3.0 s
 - LCP: 3.3 s
-- TBT: 210 ms
+- TBT: 60 ms
 - CLS: 0
-- SI: 3.2 s
-- TTFB: Root document took 0 ms
+- SI: 8.2 s
+- TTFB: Root document took 10 ms
 
 ## LCP PHASES
 - undefined: 0ms
 
 ## OPPORTUNITIES (>50ms)
-- Reduce unused JavaScript — 150ms / 49KB
+- Reduce unused JavaScript — 300ms / 49KB
+- Eliminate render-blocking resources — 244ms / 0KB
 
 ## FAILED AUDITS (<0.9)
-- [0] Minimize main-thread work — 4.0 s
-- [0] Largest Contentful Paint element — 3,320 ms
-- [0] Eliminate render-blocking resources — Potential savings of 50 ms
+- [0] Minimize main-thread work — 4.6 s
+- [0] Largest Contentful Paint element — 3,280 ms
+- [0] Eliminate render-blocking resources — Potential savings of 240 ms
 - [0] Reduce unused JavaScript — Potential savings of 49 KiB
-- [54] Max Potential First Input Delay — 240 ms
-- [63] First Contentful Paint — 2.6 s
-- [69] Largest Contentful Paint — 3.3 s
-- [76] First Meaningful Paint — 2.9 s
-- [88] Total Blocking Time — 210 ms
+- [20] Speed Index — 8.2 s
+- [50] First Contentful Paint — 3.0 s
+- [70] Largest Contentful Paint — 3.3 s
+- [75] First Meaningful Paint — 3.0 s
 
 ## COUNTERS
 - console errors: 0
