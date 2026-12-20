@@ -13,6 +13,9 @@ from datetime import timedelta
 import re
 import random
 import string
+import secrets
+
+from .sms import send_sms, SMSDeliveryError
 
 from support.models import Ticket
 from .models import (
@@ -266,28 +269,57 @@ def check_phone(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def send_otp(request):
-    phone = request.data.get('phone')
+    phone = str(request.data.get('phone') or '').strip()
     if not phone:
         return Response({'error': 'شماره الزامی است'}, status=400)
-    otp = '123456'
+    if not User.objects.filter(phone=phone).exists():
+        return Response({'detail': 'حسابی با این شماره پیدا نشد'}, status=404)
+
+    cooldown_key = f'otp_cooldown_{phone}'
+    if not cache.add(cooldown_key, '1', timeout=60):
+        return Response({'detail': 'لطفاً قبل از درخواست مجدد کمی صبر کنید'}, status=429)
+
+    otp = f"{secrets.randbelow(1_000_000):06d}"
+    try:
+        send_sms(phone, f'کد ورود شما: {otp}')
+    except SMSDeliveryError:
+        cache.delete(cooldown_key)
+        return Response({'detail': 'سرویس پیامک هنوز پیکربندی نشده است'}, status=503)
+
     cache.set(f'otp_{phone}', otp, timeout=120)
-    print(f'\n📱 کد ورود برای {phone}: {otp}\n')
-    return Response({'message': 'کد ارسال شد'})
+    cache.set(f'otp_attempts_{phone}', 0, timeout=120)
+    return Response({'message': 'کد ورود ارسال شد'})
 
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def verify_otp(request):
-    phone = request.data.get('phone')
-    otp = request.data.get('otp')
-    cached_otp = cache.get(f'otp_{phone}')
-    if cached_otp and cached_otp == otp:
-        user = User.objects.filter(phone=phone).first()
-        if user:
-            cache.delete(f'otp_{phone}')
-            refresh = RefreshToken.for_user(user)
-            return Response({'refresh': str(refresh), 'access': str(refresh.access_token)})
-    return Response({'error': 'کد نامعتبر است'}, status=400)
+    phone = str(request.data.get('phone') or '').strip()
+    otp = str(request.data.get('otp') or '').strip()
+    if not phone or not otp:
+        return Response({'error': 'شماره و کد الزامی است'}, status=400)
+
+    otp_key = f'otp_{phone}'
+    attempts_key = f'otp_attempts_{phone}'
+    cached_otp = cache.get(otp_key)
+    if not cached_otp:
+        return Response({'error': 'کد نامعتبر یا منقضی شده است'}, status=400)
+
+    if cache.get(attempts_key, 0) >= 5:
+        cache.delete_many([otp_key, attempts_key])
+        return Response({'error': 'تعداد تلاش بیش از حد مجاز است؛ کد جدید درخواست کنید'}, status=429)
+
+    if not secrets.compare_digest(str(cached_otp), otp):
+        cache.incr(attempts_key)
+        return Response({'error': 'کد نامعتبر است'}, status=400)
+
+    user = User.objects.filter(phone=phone).first()
+    if not user:
+        return Response({'error': 'کد نامعتبر است'}, status=400)
+
+    cache.delete_many([otp_key, attempts_key])
+    refresh = RefreshToken.for_user(user)
+    return Response({'refresh': str(refresh), 'access': str(refresh.access_token)})
 
 
 @api_view(['POST'])
@@ -323,11 +355,21 @@ def send_password_otp(request):
     current_password = request.data.get('current_password', '')
     if not current_password or not user.check_password(current_password):
         return Response({'detail': 'رمز فعلی اشتباه است'}, status=400)
-    
-    otp = '123456'
-    cache.set(f'pwd_otp_{user.phone}', otp, timeout=300)
-    print(f'\n🔑 کد تغییر رمز برای {user.phone}: {otp}\n')
-    return Response({'message': 'کد تایید به شماره موبایل شما ارسال شد'})
+
+    cooldown_key = f'pwd_otp_cooldown_{user.pk}'
+    if not cache.add(cooldown_key, '1', timeout=60):
+        return Response({'detail': 'لطفاً قبل از درخواست مجدد کمی صبر کنید'}, status=429)
+
+    otp = f"{secrets.randbelow(1_000_000):06d}"
+    try:
+        send_sms(user.phone, f'کد تغییر رمز شما: {otp}')
+    except SMSDeliveryError:
+        cache.delete(cooldown_key)
+        return Response({'detail': 'سرویس پیامک هنوز پیکربندی نشده است'}, status=503)
+
+    cache.set(f'pwd_otp_{user.pk}', otp, timeout=300)
+    cache.set(f'pwd_otp_attempts_{user.pk}', 0, timeout=300)
+    return Response({'message': 'کد تایید ارسال شد'})
 
 
 @api_view(['POST'])
@@ -352,13 +394,20 @@ def change_password_with_otp(request):
     if not otp:
         return Response({'detail': 'کد تایید را وارد کنید'}, status=400)
 
-    cached_otp = cache.get(f'pwd_otp_{user.phone}')
-    if not cached_otp or cached_otp != otp:
+    cached_otp = cache.get(f'pwd_otp_{user.pk}')
+    attempts_key = f'pwd_otp_attempts_{user.pk}'
+    if not cached_otp:
+        return Response({'detail': 'کد تایید نامعتبر یا منقضی شده است'}, status=400)
+    if cache.get(attempts_key, 0) >= 5:
+        cache.delete_many([f'pwd_otp_{user.pk}', attempts_key])
+        return Response({'detail': 'تعداد تلاش بیش از حد مجاز است؛ کد جدید درخواست کنید'}, status=429)
+    if not secrets.compare_digest(str(cached_otp), str(otp)):
+        cache.incr(attempts_key)
         return Response({'detail': 'کد تایید نامعتبر یا منقضی شده است'}, status=400)
 
     user.set_password(new_password)
     user.save()
-    cache.delete(f'pwd_otp_{user.phone}')
+    cache.delete_many([f'pwd_otp_{user.pk}', f'pwd_otp_attempts_{user.pk}'])
     return Response({'detail': 'رمز عبور با موفقیت تغییر کرد'})
 
 # ==========================================
