@@ -59,7 +59,7 @@ class ContactMessageInputSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('نام الزامی است.')
 
         separators = " -'’\\u200c"
-        parts = re.split(r"[ \\u200c\\-\\u0027\\u2019]", value)
+        parts = re.split(r"[ \u200c\-’']+", value)
         if not parts or any(not part or not all(char.isalpha() for char in part) for part in parts):
             raise serializers.ValidationError(
                 'نام فقط می‌تواند شامل حروف فارسی یا انگلیسی و فاصله، خط تیره یا آپاستروف باشد.'
