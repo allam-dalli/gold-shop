@@ -38,13 +38,16 @@ def page_detail(request, slug):
     page = Page.objects.filter(slug=slug, is_active=True).first()
     if not page:
         return Response({'detail': 'صفحه پیدا نشد'}, status=404)
-    return Response(PageSerializer(page).data)  
+    return Response(PageSerializer(page).data)
+
 
 class ContactSubmissionThrottle(AnonRateThrottle):
     rate = '5/hour'
 
 
 class ContactMessageInputSerializer(serializers.ModelSerializer):
+    message = serializers.CharField(max_length=5000, trim_whitespace=True)
+
     class Meta:
         model = ContactMessage
         fields = ('name', 'phone', 'subject', 'message')
