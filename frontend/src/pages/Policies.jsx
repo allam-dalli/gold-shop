@@ -17,16 +17,14 @@ export default function Policies() {
     <div className="bg-[#FAFAF8] min-h-screen py-16 overflow-hidden">
       <div className="max-w-4xl mx-auto px-6 text-gray-900">
         
-        <FadeIn>
-          <div className="text-center mb-12">
+        <div className="text-center mb-12">
             <h1 className="text-3xl md:text-4xl font-bold text-[#1E3A5F] mb-4">
               قوانین و مقررات
             </h1>
             <p className="text-gray-600 max-w-2xl mx-auto leading-relaxed">
               لطفاً قبل از ثبت سفارش، بخش‌های مختلف قوانین را با دقت مطالعه فرمایید. ثبت سفارش به منزله پذیرش کامل این قوانین است.
             </p>
-          </div>
-        </FadeIn>
+        </div>
 
         {/* 🎬 نوار تب‌ها با انیمیشن */}
         <FadeIn delay={150}>
