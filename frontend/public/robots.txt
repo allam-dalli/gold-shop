@@ -9,4 +9,3 @@ Disallow: /login
 Disallow: /register
 
 # Sitemap (آدرس دامنه‌ات رو بعد از deploy جایگزین کن)
-Sitemap: https://yourdomain.com/sitemap.xml
