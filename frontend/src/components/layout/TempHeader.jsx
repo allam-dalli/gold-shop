@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { LogOut, User, ShoppingBag } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 
 export default function TempHeader() {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -29,7 +29,9 @@ export default function TempHeader() {
         </nav>
 
         <div className="flex items-center gap-4">
-          {user ? (
+          {loading ? (
+            <div className="h-9 w-28" aria-hidden="true" />
+          ) : user ? (
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex items-center gap-2 text-sm">
                 <User size={18} className="text-[#C9A961]" />
