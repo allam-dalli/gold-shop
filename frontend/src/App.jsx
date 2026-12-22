@@ -28,7 +28,7 @@ const Wishlist = lazy(() => import('./pages/account/Wishlist'));
 const Dashboard = lazy(() => import('./pages/account/Dashboard'));
 const Orders = lazy(() => import('./pages/account/orders'));
 const OrderDetail = lazy(() => import('./pages/account/OrderDetail'));
-const Support = lazy(() => import('./pages/account/Support'));
+const Support = lazy(() => import('./pages/account/support'));
 const TicketDetail = lazy(() => import('./pages/account/TicketDetail'));
 const Addresses = lazy(() => import('./pages/account/Addresses'));
 const Reviews = lazy(() => import('./pages/account/Reviews'));
