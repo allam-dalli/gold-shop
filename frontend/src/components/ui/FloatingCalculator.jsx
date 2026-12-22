@@ -5,7 +5,7 @@ import {
   Receipt, RefreshCw
 } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
-import api from '../../services/api';
+import { getGoldPrices } from '../../services/goldPrices';
 import CountUp from './CountUp';
 
 const formatPrice = (num) => {
@@ -33,23 +33,29 @@ export default function FloatingCalculator() {
   // در صفحه محصول، نوار پایین «افزودن به سبد» وجود دارد
   const isProductPage = location.pathname.startsWith('/product/');
 
-  // دریافت نرخ
+  // دریافت نرخ از سرویس مشترک؛ درخواست‌های هم‌زمان در کل برنامه یکی می‌شوند.
   useEffect(() => {
+    let cancelled = false;
+
     const fetchRate = async () => {
       try {
-        const res = await api.get('/blog/proxy-prices/');
-        if (res.data?.gold?.gold18) {
-          setBaseRate(res.data.gold.gold18);
+        const data = await getGoldPrices();
+        if (!cancelled && data?.gold?.gold18) {
+          setBaseRate(data.gold.gold18);
         }
       } catch (err) {
-        console.error('خطا در دریافت نرخ');
+        if (!cancelled) console.error('خطا در دریافت نرخ');
       } finally {
-        setIsLoadingRate(false);
+        if (!cancelled) setIsLoadingRate(false);
       }
     };
+
     fetchRate();
     const interval = setInterval(fetchRate, 60000);
-    return () => clearInterval(interval);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, []);
 
   // محاسبات
