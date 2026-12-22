@@ -80,3 +80,19 @@ class Page(models.Model):
 
     def __str__(self):
         return self.title
+
+class ContactMessage(models.Model):
+    name = models.CharField('نام و نام خانوادگی', max_length=100)
+    phone = models.CharField('شماره موبایل', max_length=20)
+    subject = models.CharField('موضوع', max_length=120)
+    message = models.TextField('متن پیام')
+    created_at = models.DateTimeField('زمان ثبت', auto_now_add=True)
+    is_read = models.BooleanField('بررسی شده', default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'پیام تماس'
+        verbose_name_plural = 'پیام‌های تماس'
+
+    def __str__(self):
+        return f'{self.name} - {self.subject}'
