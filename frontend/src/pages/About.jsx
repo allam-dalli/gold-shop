@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Phone, Clock, Send, Navigation, Loader2 } from 'lucide-react';
 import FadeIn from '../components/ui/FadeIn';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
@@ -13,6 +13,16 @@ export default function About() {
   });
   const [formStatus, setFormStatus] = useState('idle'); // idle | loading | success | error
   const [formError, setFormError] = useState('');
+  const submitLockRef = useRef(false);
+  const statusTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (statusTimerRef.current !== null) {
+        window.clearTimeout(statusTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -20,6 +30,8 @@ export default function About() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitLockRef.current) return;
+
     setFormError('');
 
     if (!formData.name.trim() || !formData.phone.trim() || !formData.message.trim()) {
@@ -27,9 +39,10 @@ export default function About() {
       return;
     }
 
+    submitLockRef.current = true;
     setFormStatus('loading');
     try {
-      await api.post('/core/contact/', formData);
+      await api.post('/core/contact/', formData, { skipAuth: true });
       setFormStatus('success');
       setFormData({
         name: '',
@@ -37,10 +50,18 @@ export default function About() {
         subject: 'سوال درباره محصولات',
         message: '',
       });
-      window.setTimeout(() => setFormStatus('idle'), 5000);
+      if (statusTimerRef.current !== null) {
+        window.clearTimeout(statusTimerRef.current);
+      }
+      statusTimerRef.current = window.setTimeout(() => {
+        setFormStatus('idle');
+        statusTimerRef.current = null;
+      }, 5000);
     } catch {
       setFormStatus('error');
       setFormError('ارسال پیام ناموفق بود. لطفاً بعداً دوباره تلاش کنید.');
+    } finally {
+      submitLockRef.current = false;
     }
   };
 
@@ -196,6 +217,7 @@ export default function About() {
                       id="contact-name"
                       name="name"
                       type="text"
+                      maxLength={100}
                       value={formData.name}
                       onChange={handleChange}
                       className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
@@ -214,6 +236,7 @@ export default function About() {
                       id="contact-phone"
                       name="phone"
                       type="tel"
+                      maxLength={20}
                       value={formData.phone}
                       onChange={handleChange}
                       className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
@@ -256,6 +279,7 @@ export default function About() {
                     id="contact-message"
                     name="message"
                     rows="5"
+                    maxLength={5000}
                     value={formData.message}
                     onChange={handleChange}
                     className="w-full p-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
