@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { RefreshCw, Calculator, ArrowLeft, BarChart3, Gem, Coins, Scale, Banknote, Globe, TrendingUp, TrendingDown, AlertCircle, Activity } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
-import api from '../services/api';
+import { getGoldPrices } from '../services/goldPrices';
 import CandlestickChart from '../components/charts/CandlestickChart';
 import CountUp from '../components/ui/CountUp';
 import TiltCard from '../components/ui/TiltCard';
@@ -95,8 +95,7 @@ export default function Prices() {
   const fetchPrices = async (isAuto = false) => {
     if (!isAuto) setIsRefreshing(true);
     try {
-      const res = await api.get('/blog/proxy-prices/');
-      const data = res.data;
+      const data = await getGoldPrices({ force: !isAuto });
       
       if (data && data.gold && data.gold.gold18) {
         setMarketData(data);
