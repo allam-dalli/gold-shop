@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useCallback, useMemo } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
         const res = await api.get('/accounts/me/');
         if (!cancelled) setUser(res.data);
       } catch {
-        clearAuthTokens();
+        if (!cancelled) clearAuthTokens();
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -42,36 +42,41 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = async (phone, password) => {
+  const login = useCallback(async (phone, password) => {
     const api = await getApi();
     const res = await api.post('/auth/token/', { phone, password });
     localStorage.setItem('access_token', res.data.access);
     localStorage.setItem('refresh_token', res.data.refresh);
     setUser(res.data.user);
-  };
+  }, []);
 
-  const loginWithOtp = async (phone, otp) => {
+  const loginWithOtp = useCallback(async (phone, otp) => {
     const api = await getApi();
     const res = await api.post('/accounts/verify-otp/', { phone, otp });
     localStorage.setItem('access_token', res.data.access);
     localStorage.setItem('refresh_token', res.data.refresh);
     const userRes = await api.get('/accounts/me/');
     setUser(userRes.data);
-  };
+  }, []);
 
-  const register = async (phone, full_name, password) => {
+  const register = useCallback(async (phone, full_name, password) => {
     const api = await getApi();
     await api.post('/accounts/register/', { phone, full_name, password });
     await login(phone, password);
-  };
+  }, [login]);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearAuthTokens();
     setUser(null);
-  };
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, setUser, loading, login, loginWithOtp, register, logout }),
+    [user, loading, login, loginWithOtp, register, logout]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, login, loginWithOtp, register, logout }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
