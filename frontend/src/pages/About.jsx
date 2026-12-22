@@ -25,7 +25,33 @@ export default function About() {
   }, []);
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+
+    if (name === 'name') {
+      // فقط حروف، فاصله، نیم‌فاصله، خط تیره و آپاستروف
+      if (!/^[\\p{L} \\u200c'’\\-]*$/u.test(value)) {
+        setFormError('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.');
+        return;
+      }
+    }
+
+    if (name === 'phone') {
+      const normalizedDigits = value
+        .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+        .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+
+      // حروف و فاصله وارد state نمی‌شوند؛ + فقط در ابتدای شماره مجاز است.
+      if (!/^[+]?[0-9]*$/.test(normalizedDigits)) {
+        setFormError('شماره موبایل نباید شامل حروف یا فاصله باشد.');
+        return;
+      }
+      setFormData((prev) => ({ ...prev, phone: normalizedDigits }));
+      setFormError('');
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormError('');
   };
 
   const handleSubmit = async (e) => {
@@ -39,10 +65,25 @@ export default function About() {
       return;
     }
 
+    const nameParts = formData.name.trim().split(/[ \\u200c\\-'’]+/);
+    if (nameParts.some((part) => !part || !/^[\\p{L}]+$/u.test(part))) {
+      setFormError('نام فقط می‌تواند شامل حروف فارسی یا انگلیسی باشد.');
+      return;
+    }
+
+    let normalizedPhone = formData.phone;
+    if (normalizedPhone.startsWith('+98')) {
+      normalizedPhone = '0' + normalizedPhone.slice(3);
+    }
+    if (!/^09[0-9]{9}$/.test(normalizedPhone)) {
+      setFormError('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.');
+      return;
+    }
+
     submitLockRef.current = true;
     setFormStatus('loading');
     try {
-      await api.post('/core/contact/', formData, { skipAuth: true });
+      await api.post('/core/contact/', { ...formData, phone: normalizedPhone }, { skipAuth: true });
       setFormStatus('success');
       setFormData({
         name: '',
