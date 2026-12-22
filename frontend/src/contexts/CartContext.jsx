@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const CartContext = createContext();
 
@@ -12,7 +12,7 @@ export function CartProvider({ children }) {
     localStorage.setItem('cart', JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (item) => {
+  const addToCart = useCallback((item) => {
     setItems(prev => {
       const idx = prev.findIndex(
         i => i.id === item.id && i.weight === item.weight && i.size === item.size
@@ -24,23 +24,40 @@ export function CartProvider({ children }) {
       }
       return [...prev, item];
     });
-  };
+  }, []);
 
-  const removeFromCart = (id, weight, size) =>
-    setItems(prev => prev.filter(i => !(i.id === id && i.weight === weight && i.size === size)));
+  const removeFromCart = useCallback(
+    (id, weight, size) =>
+      setItems(prev => prev.filter(i => !(i.id === id && i.weight === weight && i.size === size))),
+    []
+  );
 
-  const updateQuantity = (id, weight, size, quantity) =>
-    setItems(prev => prev.map(i =>
-      i.id === id && i.weight === weight && i.size === size ? { ...i, quantity } : i
-    ));
+  const updateQuantity = useCallback(
+    (id, weight, size, quantity) =>
+      setItems(prev => prev.map(i =>
+        i.id === id && i.weight === weight && i.size === size ? { ...i, quantity } : i
+      )),
+    []
+  );
 
-  const clearCart = () => setItems([]);
+  const clearCart = useCallback(() => setItems([]), []);
 
-  const totalItems = items.reduce((s, i) => s + i.quantity, 0);
-  const totalPrice = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const totalItems = useMemo(
+    () => items.reduce((sum, item) => sum + item.quantity, 0),
+    [items]
+  );
+  const totalPrice = useMemo(
+    () => items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    [items]
+  );
+
+  const value = useMemo(
+    () => ({ items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }),
+    [items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice]
+  );
 
   return (
-    <CartContext.Provider value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );
