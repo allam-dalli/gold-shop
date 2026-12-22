@@ -18,7 +18,7 @@ export default function FadeIn({ children, delay = 0, className = '' }) {
     if (currentRef) observer.observe(currentRef);
 
     return () => {
-      if (currentRef) observer.unobserve(currentRef);
+      observer.disconnect();
     };
   }, []);
 
