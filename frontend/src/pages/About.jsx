@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MapPin, Phone, Clock, Send, Navigation, Loader2 } from 'lucide-react';
 import FadeIn from '../components/ui/FadeIn';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
+import api from '../services/api';
 
 export default function About() {
   const [formData, setFormData] = useState({
@@ -28,9 +29,7 @@ export default function About() {
 
     setFormStatus('loading');
     try {
-      // TODO: اتصال به بک‌اند واقعی — بعداً این خط را فعال کن:
-      // await api.post('/contact/', formData);
-      await new Promise((r) => setTimeout(r, 800));
+      await api.post('/core/contact/', formData);
       setFormStatus('success');
       setFormData({
         name: '',
@@ -38,8 +37,8 @@ export default function About() {
         subject: 'سوال درباره محصولات',
         message: '',
       });
-      setTimeout(() => setFormStatus('idle'), 5000);
-    } catch (err) {
+      window.setTimeout(() => setFormStatus('idle'), 5000);
+    } catch {
       setFormStatus('error');
       setFormError('ارسال پیام ناموفق بود. لطفاً بعداً دوباره تلاش کنید.');
     }
