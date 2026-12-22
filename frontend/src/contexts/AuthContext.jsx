@@ -4,25 +4,42 @@ const AuthContext = createContext(null);
 
 const getApi = async () => (await import('../services/api')).default;
 
+const clearAuthTokens = () => {
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchUser = async () => {
       const token = localStorage.getItem('access_token');
-      if (token) {
-        try {
-          const api = await getApi();
-          const res = await api.get('/accounts/me/');
-          setUser(res.data);
-        } catch {
-          localStorage.clear();
-        }
+
+      if (!token) {
+        if (!cancelled) setLoading(false);
+        return;
       }
-      setLoading(false);
+
+      try {
+        const api = await getApi();
+        const res = await api.get('/accounts/me/');
+        if (!cancelled) setUser(res.data);
+      } catch {
+        clearAuthTokens();
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
+
     fetchUser();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = async (phone, password) => {
@@ -30,7 +47,7 @@ export function AuthProvider({ children }) {
     const res = await api.post('/auth/token/', { phone, password });
     localStorage.setItem('access_token', res.data.access);
     localStorage.setItem('refresh_token', res.data.refresh);
-    setUser(res.data.user); // 👈 مستقیم از پاسخ، بدون درخواست دوم
+    setUser(res.data.user);
   };
 
   const loginWithOtp = async (phone, otp) => {
@@ -49,14 +66,15 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.clear();
+    clearAuthTokens();
     setUser(null);
   };
 
   return (
     <AuthContext.Provider value={{ user, setUser, loading, login, loginWithOtp, register, logout }}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 }
+
 export const useAuth = () => useContext(AuthContext);
