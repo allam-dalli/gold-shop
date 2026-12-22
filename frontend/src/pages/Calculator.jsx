@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Scale, Gem, Percent, Receipt, HelpCircle, Copy, CheckCircle2, RefreshCw, Sparkles, ShoppingBag, HandCoins, Repeat, TrendingUp } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
-import api from '../services/api';
+import { getGoldPrices } from '../services/goldPrices';
 import CountUp from '../components/ui/CountUp';
 
 const formatPrice = (num) => {
@@ -60,9 +60,9 @@ export default function Calculator() {
   useEffect(() => {
     const fetchRate = async () => {
       try {
-        const res = await api.get('/blog/proxy-prices/');
-        if (res.data?.gold?.gold18) {
-          setBaseRate(res.data.gold.gold18);
+        const data = await getGoldPrices();
+        if (data?.gold?.gold18) {
+          setBaseRate(data.gold.gold18);
           setLastUpdate(new Date());
           setRateError('');
         }
