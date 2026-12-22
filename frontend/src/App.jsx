@@ -77,47 +77,59 @@ function Layout() {
 }
 
 export default function App() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const authPage = loading
+    ? <PageLoader />
+    : user
+      ? <Navigate to="/" replace />
+      : <Auth />;
+
   return (
     <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route path="/login" element={user ? <Navigate to="/" /> : <Auth />} />
-            <Route path="/register" element={user ? <Navigate to="/" /> : <Auth />} />
-            <Route path="/gift/:code" element={<GiftCardView />} />
-            <Route element={<Layout />}>
-              <Route path="/" element={<div className="min-h-screen flex items-center justify-center text-2xl text-gray-500">صفحه اصلی (به زودی)</div>} />
-              <Route path="/licenses" element={<Licenses />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/policies" element={<Policies />} />
-              <Route path="/track" element={<Track />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/:slug" element={<BlogDetail />} />
-              <Route path="/prices" element={<MotionRoute><Prices /></MotionRoute>} />
-              <Route path="/calculator" element={<MotionRoute><Calculator /></MotionRoute>} />
-              <Route path="/shop" element={<CommerceProviders><MotionRoute><Shop /></MotionRoute></CommerceProviders>} />
-              <Route path="/product/:slug" element={<CommerceProviders><MotionRoute><Product /></MotionRoute></CommerceProviders>} />
+      <Routes>
+        <Route path="/login" element={authPage} />
+        <Route path="/register" element={authPage} />
+        <Route path="/gift/:code" element={<GiftCardView />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<div className="min-h-screen flex items-center justify-center text-2xl text-gray-500">صفحه اصلی (به زودی)</div>} />
+          <Route path="/licenses" element={<Licenses />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/policies" element={<Policies />} />
+          <Route path="/track" element={<Track />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogDetail />} />
+          <Route path="/prices" element={<MotionRoute><Prices /></MotionRoute>} />
+          <Route path="/calculator" element={<MotionRoute><Calculator /></MotionRoute>} />
+          <Route path="/shop" element={<CommerceProviders><MotionRoute><Shop /></MotionRoute></CommerceProviders>} />
+          <Route path="/product/:slug" element={<CommerceProviders><MotionRoute><Product /></MotionRoute></CommerceProviders>} />
 
-              <Route
-                path="/account"
-                element={user ? <CommerceProviders><MotionRoute><AccountLayout /></MotionRoute></CommerceProviders> : <Navigate to="/login" />}
-              >
-                <Route index element={<Dashboard />} />
-                <Route path="wishlist" element={<Wishlist />} />
-                <Route path="profile" element={<Profile />} />
-                <Route path="orders" element={<Orders />} />
-                <Route path="orders/:id" element={<OrderDetail />} />
-                <Route path="support" element={<Support />} />
-                <Route path="support/:id" element={<TicketDetail />} />
-                <Route path="addresses" element={<Addresses />} />
-                <Route path="reviews" element={<Reviews />} />
-                <Route path="referral" element={<Referral />} />
-                <Route path="gold-fund" element={<GoldFund />} />
-                <Route path="gift-cards" element={<GiftCard />} />
-              </Route>
-            </Route>
+          <Route
+            path="/account"
+            element={
+              loading
+                ? <PageLoader />
+                : user
+                  ? <CommerceProviders><MotionRoute><AccountLayout /></MotionRoute></CommerceProviders>
+                  : <Navigate to="/login" replace />
+            }
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="wishlist" element={<Wishlist />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="orders" element={<Orders />} />
+            <Route path="orders/:id" element={<OrderDetail />} />
+            <Route path="support" element={<Support />} />
+            <Route path="support/:id" element={<TicketDetail />} />
+            <Route path="addresses" element={<Addresses />} />
+            <Route path="reviews" element={<Reviews />} />
+            <Route path="referral" element={<Referral />} />
+            <Route path="gold-fund" element={<GoldFund />} />
+            <Route path="gift-cards" element={<GiftCard />} />
+          </Route>
+        </Route>
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }
