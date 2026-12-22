@@ -2,6 +2,7 @@ from rest_framework.decorators import api_view, permission_classes, throttle_cla
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework import serializers
+import re
 from rest_framework.status import HTTP_201_CREATED
 from rest_framework.response import Response
 from .models import SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage
@@ -56,12 +57,29 @@ class ContactMessageInputSerializer(serializers.ModelSerializer):
         value = value.strip()
         if not value:
             raise serializers.ValidationError('نام الزامی است.')
+
+        separators = " -'’\\u200c"
+        parts = re.split(r"[ \\u200c\\-\\u0027\\u2019]", value)
+        if not parts or any(not part or not all(char.isalpha() for char in part) for part in parts):
+            raise serializers.ValidationError(
+                'نام فقط می‌تواند شامل حروف فارسی یا انگلیسی و فاصله، خط تیره یا آپاستروف باشد.'
+            )
         return value
 
     def validate_phone(self, value):
-        value = value.strip()
-        if len(value) < 8:
-            raise serializers.ValidationError('شماره تماس معتبر نیست.')
+        # ارقام فارسی و عربی را به انگلیسی تبدیل می‌کنیم؛ فاصله و حروف را نمی‌پذیریم.
+        digit_map = str.maketrans(
+            '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',
+            '01234567890123456789',
+        )
+        value = value.translate(digit_map)
+
+        if value.startswith('+98'):
+            value = '0' + value[3:]
+
+        if not re.fullmatch(r'09[0-9]{9}', value):
+            raise serializers.ValidationError('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')
+
         return value
 
     def validate_subject(self, value):
