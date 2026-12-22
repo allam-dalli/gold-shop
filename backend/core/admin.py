@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SiteSettings, PaymentMethod, ShippingMethod, Page
+from .models import SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage
 
 
 @admin.register(SiteSettings)
@@ -30,3 +30,11 @@ class PageAdmin(admin.ModelAdmin):
     list_display = ('slug', 'title', 'is_active', 'updated_at')
     list_filter = ('is_active',)
     search_fields = ('slug', 'title')
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ('name', 'phone', 'subject', 'created_at', 'is_read')
+    list_filter = ('is_read', 'created_at')
+    search_fields = ('name', 'phone', 'subject', 'message')
+    readonly_fields = ('created_at',)
+    list_editable = ('is_read',)
