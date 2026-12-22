@@ -29,7 +29,7 @@ export default function About() {
 
     if (name === 'name') {
       // فقط حروف، فاصله، نیم‌فاصله، خط تیره و آپاستروف
-      if (!/^[\\p{L} \\u200c'’\\-]*$/u.test(value)) {
+      if (!Array.from(value).every((char) => /\p{L}/u.test(char) || char === ' ' || char === '\u200c' || char === '-' || char === "'" || char === '’')) {
         setFormError('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.');
         return;
       }
@@ -65,8 +65,8 @@ export default function About() {
       return;
     }
 
-    const nameParts = formData.name.trim().split(/[ \\u200c\\-'’]+/);
-    if (nameParts.some((part) => !part || !/^[\\p{L}]+$/u.test(part))) {
+    const nameParts = formData.name.trim().split(/[ \u200c\-’']+/);
+    if (nameParts.some((part) => !part || !Array.from(part).every((char) => /\p{L}/u.test(char)))) {
       setFormError('نام فقط می‌تواند شامل حروف فارسی یا انگلیسی باشد.');
       return;
     }
