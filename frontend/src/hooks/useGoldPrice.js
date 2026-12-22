@@ -1,27 +1,32 @@
 import { useState, useEffect } from 'react';
-import api from '../services/api';
+import { getGoldPrices } from '../services/goldPrices';
 
 export default function useGoldPrice() {
-  const [goldRate, setGoldRate] = useState(24906000); // مقدار پیش‌فرض
+  const [goldRate, setGoldRate] = useState(24906000);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchRate = async () => {
       try {
-        const res = await api.get('/blog/proxy-prices/');
-        if (res.data?.gold?.gold18) {
-          setGoldRate(res.data.gold.gold18);
+        const data = await getGoldPrices();
+        if (!cancelled && data?.gold?.gold18) {
+          setGoldRate(data.gold.gold18);
         }
       } catch (err) {
-        console.error('خطا در دریافت نرخ:', err);
+        if (!cancelled) console.error('خطا در دریافت نرخ:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
-    
+
     fetchRate();
-    const interval = setInterval(fetchRate, 60000); // هر دقیقه آپدیت
-    return () => clearInterval(interval);
+    const interval = setInterval(fetchRate, 60000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return { goldRate, loading };
