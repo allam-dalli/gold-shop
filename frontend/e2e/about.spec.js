@@ -1,6 +1,31 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('About page browser checks', () => {
+
+  test('shows and clears field validation errors while the user types', async ({ page }) => {
+    await page.goto('/about');
+
+    const name = page.getByLabel('نام و نام خانوادگی');
+    await name.fill('Ali123');
+    await expect(name).toHaveValue('');
+    await expect(page.getByText('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.')).toBeVisible();
+
+    await name.fill('Ali Smith');
+    await expect(page.getByText('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.')).toHaveCount(0);
+
+    const phone = page.getByLabel('شماره موبایل');
+    await phone.fill('0912');
+    await expect(page.getByText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')).toBeVisible();
+    await phone.fill('09123456789');
+    await expect(page.getByText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')).toHaveCount(0);
+
+    const message = page.getByLabel('متن پیام');
+    await message.fill('   ');
+    await expect(page.getByText('متن پیام نمی‌تواند فقط شامل فاصله باشد.')).toBeVisible();
+    await message.fill('متن معتبر برای تست');
+    await expect(page.getByText('متن پیام نمی‌تواند فقط شامل فاصله باشد.')).toHaveCount(0);
+  });
+
   test('loads the page without uncaught browser errors', async ({ page }) => {
     const pageErrors = [];
     const consoleErrors = [];
