@@ -78,4 +78,61 @@ test.describe('About page browser checks', () => {
     await expect(page.getByLabel('شماره موبایل')).toHaveValue('');
     await expect(page.getByLabel('متن پیام')).toHaveValue('');
   });
+
+  test('treats HTML-like message content as plain form data', async ({ page }) => {
+    const payload = "<img src=x onerror=alert('XSS')>";
+    let submittedPayload;
+    let dialogCount = 0;
+
+    page.on('dialog', async (dialog) => {
+      dialogCount += 1;
+      await dialog.dismiss();
+    });
+
+    await page.route('**/api/core/contact/', async (route) => {
+      submittedPayload = route.request().postDataJSON();
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'created' }),
+      });
+    });
+
+    await page.goto('/about');
+    await page.getByLabel('نام و نام خانوادگی').fill('علی رضایی');
+    await page.getByLabel('شماره موبایل').fill('09123456789');
+    await page.getByLabel('متن پیام').fill(payload);
+
+    await expect(page.getByLabel('متن پیام')).toHaveValue(payload);
+    expect(dialogCount).toBe(0);
+
+    await page.getByRole('button', { name: /ارسال پیام/ }).click();
+    await expect(page.getByRole('status')).toContainText('پیام شما با موفقیت ارسال شد');
+
+    expect(submittedPayload.message).toBe(payload);
+    expect(dialogCount).toBe(0);
+  });
+
+  test('preserves form values when the contact API fails', async ({ page }) => {
+    await page.route('**/api/core/contact/', async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'Service unavailable' }),
+      });
+    });
+
+    await page.goto('/about');
+    await page.getByLabel('نام و نام خانوادگی').fill('علی رضایی');
+    await page.getByLabel('شماره موبایل').fill('09123456789');
+    await page.getByLabel('متن پیام').fill('پیام برای بررسی خطا');
+
+    await page.getByRole('button', { name: /ارسال پیام/ }).click();
+
+    await expect(page.getByRole('alert')).toContainText('ارسال پیام ناموفق بود');
+    await expect(page.getByLabel('نام و نام خانوادگی')).toHaveValue('علی رضایی');
+    await expect(page.getByLabel('شماره موبایل')).toHaveValue('09123456789');
+    await expect(page.getByLabel('متن پیام')).toHaveValue('پیام برای بررسی خطا');
+  });
+
 });
