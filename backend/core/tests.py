@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.test import SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -117,6 +117,8 @@ class ContactMessageAPITests(TestCase):
         ]
         for payload in invalid_payloads:
             with self.subTest(payload=payload):
+                # Invalid requests are throttled too; isolate each validation case.
+                cache.clear()
                 response = self.client.post(self.endpoint, payload, format='json')
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(ContactMessage.objects.count(), 0)
@@ -151,7 +153,7 @@ class ContactMessageAPITests(TestCase):
 
 class ContactMessageAdminPermissionTests(TestCase):
     def setUp(self):
-        self.client = APIClient()
+        self.client = Client()
         self.changelist_url = reverse('admin:core_contactmessage_changelist')
         self.message = ContactMessage.objects.create(
             name='کاربر آزمایشی', phone='09123456789',
@@ -160,19 +162,19 @@ class ContactMessageAdminPermissionTests(TestCase):
 
     def test_staff_user_without_contact_permissions_cannot_view_messages(self):
         user = get_user_model().objects.create_user(
-            username='staff_without_contact_permissions',
+            phone='09120000001',
             password='test-password', is_staff=True,
         )
-        self.client.force_authenticate(user=user)
+        self.client.force_login(user)
         response = self.client.get(self.changelist_url)
         self.assertEqual(response.status_code, 403)
 
     def test_superuser_can_view_contact_messages(self):
         user = get_user_model().objects.create_superuser(
-            username='contact_admin', email='contact-admin@example.test',
+            phone='09120000002', email='contact-admin@example.test',
             password='test-password',
         )
-        self.client.force_authenticate(user=user)
+        self.client.force_login(user)
         response = self.client.get(self.changelist_url)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.message.name)
@@ -181,10 +183,10 @@ class ContactMessageAdminPermissionTests(TestCase):
         self.message.message = "<script>alert('XSS')</script>"
         self.message.save(update_fields=['message'])
         user = get_user_model().objects.create_superuser(
-            username='xss_admin', email='xss-admin@example.test',
+            phone='09120000003', email='xss-admin@example.test',
             password='test-password',
         )
-        self.client.force_authenticate(user=user)
+        self.client.force_login(user)
         url = reverse('admin:core_contactmessage_change', args=[self.message.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
