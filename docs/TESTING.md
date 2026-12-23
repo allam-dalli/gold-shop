@@ -72,7 +72,7 @@ Vitest، jsdom و React Testing Library به تنظیمات Frontend اضافه 
 
 ## 5. تست‌های مرورگر About با Playwright
 
-Playwright و Chromium test project پیکربندی شده‌اند. تست‌ها در `frontend/e2e/about.spec.js` قرار دارند و با دستور `npm run test:e2e` اجرا می‌شوند. پیکربندی، Vite را به‌صورت خودکار روی پورت 4173 اجرا می‌کند و endpoint ارسال فرم را در تست‌های فرم mock می‌کند.
+Playwright با پروژه Microsoft Edge پیکربندی شده است؛ اجرای محلی کاربر با Edge نصب‌شده انجام شده است. تست‌ها در `frontend/e2e/about.spec.js` قرار دارند و با دستور `npm run test:e2e` اجرا می‌شوند. پیکربندی، Vite را به‌صورت خودکار روی پورت 4173 اجرا می‌کند و endpoint ارسال فرم را در تست‌های فرم mock می‌کند.
 
 سناریوهای اضافه‌شده:
 - بارگذاری صفحه About و نبود uncaught page errors یا console errors
@@ -80,7 +80,7 @@ Playwright و Chromium test project پیکربندی شده‌اند. تست‌�
 - اعتبارسنجی فرم خالی و عدم ارسال درخواست
 - ارسال موفق فرم، payload ارسالی و پاک شدن فیلدها
 
-**وضعیت:** فایل‌های تست اضافه شده‌اند اما هنوز روی سیستم توسعه‌دهنده اجرا نشده‌اند. پس از `npm install` باید Chromium با `npx playwright install chromium` نصب شود.
+**وضعیت:** کاربر اجرای هر ۴ تست Playwright را با موفقیت تأیید کرده است. مرورگر مورد استفاده Microsoft Edge نصب‌شده روی سیستم است؛ نیازی به دانلود Chromium نیست.
 
 **محدودیت:** این تست‌ها endpoint تماس را mock می‌کنند؛ تست اتصال end-to-end با Backend واقعی و Lighthouse CI هنوز جداگانه انجام نشده است.
 
@@ -126,7 +126,7 @@ Playwright و Chromium test project پیکربندی شده‌اند. تست‌�
 |---|---|
 | تست‌های Backend توسعه‌یافته | **موفق — ۱۸ تست، خروجی نهایی OK در اجرای مجدد کاربر** |
 | تست‌های Frontend (Vitest) | ۷ سناریو اضافه شده؛ کاربر اجرای موفق را گزارش کرده است |
-| Playwright | ۴ سناریو اضافه شده؛ در انتظار نصب Chromium و اجرای محلی |
+| Playwright | **موفق — ۴ تست، اجرای محلی با Microsoft Edge طبق تأیید کاربر** |
 | Lighthouse CI | هنوز پیکربندی/اجرا نشده |
 | تست‌های دستی About | نتایج گزارش‌شده در جدول بالا |
 | اصلاحات نهایی About | عمداً تا تکمیل بررسی صفحات به تعویق افتاده |
