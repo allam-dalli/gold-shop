@@ -4,6 +4,37 @@ import FadeIn from '../components/ui/FadeIn';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 import api from '../services/api';
 
+function validateName(value) {
+  if (!value.trim()) return '';
+  const parts = value.trim().split(/[ \u200c\-’']+/);
+  if (parts.some((part) => !part || !Array.from(part).every((char) => /\p{L}/u.test(char)))) {
+    return 'نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.';
+  }
+  return '';
+}
+
+function validatePhone(value) {
+  if (!value) return '';
+  if (!/^[+]?[0-9]*$/.test(value)) {
+    return 'شماره موبایل نباید شامل حروف یا فاصله باشد.';
+  }
+  if (value.startsWith('+') && !'+98'.startsWith(value) && !value.startsWith('+98')) {
+    return 'شماره باید با 09 یا +98 شروع شود.';
+  }
+  const normalized = value.startsWith('+98') ? '0' + value.slice(3) : value;
+  if (normalized.startsWith('0') && normalized.length >= 2 && !normalized.startsWith('09')) {
+    return 'شماره باید با 09 یا +98 شروع شود.';
+  }
+  if ((normalized.startsWith('09') || value.startsWith('+98')) && normalized.length !== 11) {
+    return 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.';
+  }
+  return '';
+}
+
+function validateMessage(value) {
+  return value.trim() ? '' : (value ? 'متن پیام نمی‌تواند فقط شامل فاصله باشد.' : '');
+}
+
 export default function About() {
   const [formData, setFormData] = useState({
     name: '',
@@ -13,6 +44,7 @@ export default function About() {
   });
   const [formStatus, setFormStatus] = useState('idle'); // idle | loading | success | error
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '', message: '' });
   const submitLockRef = useRef(false);
   const statusTimerRef = useRef(null);
 
@@ -28,11 +60,15 @@ export default function About() {
     const { name, value } = e.target;
 
     if (name === 'name') {
-      // فقط حروف، فاصله، نیم‌فاصله، خط تیره و آپاستروف
       if (!Array.from(value).every((char) => /\p{L}/u.test(char) || char === ' ' || char === '\u200c' || char === '-' || char === "'" || char === '’')) {
-        setFormError('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.');
+        setFieldErrors((prev) => ({ ...prev, name: 'نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.' }));
+        setFormError('');
         return;
       }
+      setFormData((prev) => ({ ...prev, name: value }));
+      setFieldErrors((prev) => ({ ...prev, name: validateName(value) }));
+      setFormError('');
+      return;
     }
 
     if (name === 'phone') {
@@ -40,12 +76,20 @@ export default function About() {
         .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
         .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
 
-      // حروف و فاصله وارد state نمی‌شوند؛ + فقط در ابتدای شماره مجاز است.
       if (!/^[+]?[0-9]*$/.test(normalizedDigits)) {
-        setFormError('شماره موبایل نباید شامل حروف یا فاصله باشد.');
+        setFieldErrors((prev) => ({ ...prev, phone: 'شماره موبایل نباید شامل حروف یا فاصله باشد.' }));
+        setFormError('');
         return;
       }
       setFormData((prev) => ({ ...prev, phone: normalizedDigits }));
+      setFieldErrors((prev) => ({ ...prev, phone: validatePhone(normalizedDigits) }));
+      setFormError('');
+      return;
+    }
+
+    if (name === 'message') {
+      setFormData((prev) => ({ ...prev, message: value }));
+      setFieldErrors((prev) => ({ ...prev, message: validateMessage(value) }));
       setFormError('');
       return;
     }
@@ -60,24 +104,27 @@ export default function About() {
 
     setFormError('');
 
-    if (!formData.name.trim() || !formData.phone.trim() || !formData.message.trim()) {
-      setFormError('لطفاً نام، شماره موبایل و متن پیام را پر کنید');
-      return;
-    }
+    const nextFieldErrors = {
+      name: validateName(formData.name),
+      phone: validatePhone(formData.phone),
+      message: validateMessage(formData.message),
+    };
+    if (!formData.name.trim()) nextFieldErrors.name = 'نام الزامی است.';
+    if (!formData.phone.trim()) nextFieldErrors.phone = 'شماره موبایل الزامی است.';
+    if (!formData.message.trim()) nextFieldErrors.message = 'متن پیام الزامی است.';
+    setFieldErrors(nextFieldErrors);
 
-    const nameParts = formData.name.trim().split(/[ \u200c\-’']+/);
-    if (nameParts.some((part) => !part || !Array.from(part).every((char) => /\p{L}/u.test(char)))) {
-      setFormError('نام فقط می‌تواند شامل حروف فارسی یا انگلیسی باشد.');
+    if (Object.values(nextFieldErrors).some(Boolean)) {
+      const missing = !formData.name.trim() || !formData.phone.trim() || !formData.message.trim();
+      setFormError(missing
+        ? 'لطفاً نام، شماره موبایل و متن پیام را پر کنید'
+        : 'لطفاً خطاهای مشخص‌شده را اصلاح کنید.');
       return;
     }
 
     let normalizedPhone = formData.phone;
     if (normalizedPhone.startsWith('+98')) {
       normalizedPhone = '0' + normalizedPhone.slice(3);
-    }
-    if (!/^09[0-9]{9}$/.test(normalizedPhone)) {
-      setFormError('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.');
-      return;
     }
 
     submitLockRef.current = true;
@@ -91,6 +138,7 @@ export default function About() {
         subject: 'سوال درباره محصولات',
         message: '',
       });
+      setFieldErrors({ name: '', phone: '', message: '' });
       if (statusTimerRef.current !== null) {
         window.clearTimeout(statusTimerRef.current);
       }
@@ -261,10 +309,13 @@ export default function About() {
                       maxLength={100}
                       value={formData.name}
                       onChange={handleChange}
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                       className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
                       placeholder="مثلاً علی رضایی"
                       disabled={formStatus === 'loading'}
                     />
+                    {fieldErrors.name && <p id="contact-name-error" className="mt-1 text-xs text-red-600" aria-live="polite">{fieldErrors.name}</p>}
                   </div>
                   <div>
                     <label
@@ -280,10 +331,13 @@ export default function About() {
                       maxLength={20}
                       value={formData.phone}
                       onChange={handleChange}
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'contact-phone-error' : undefined}
                       className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
                       placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                       disabled={formStatus === 'loading'}
                     />
+                    {fieldErrors.phone && <p id="contact-phone-error" className="mt-1 text-xs text-red-600" aria-live="polite">{fieldErrors.phone}</p>}
                   </div>
                 </div>
 
@@ -323,10 +377,13 @@ export default function About() {
                     maxLength={5000}
                     value={formData.message}
                     onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.message)}
+                    aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                     className="w-full p-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
                     placeholder="پیام خود را اینجا بنویسید..."
                     disabled={formStatus === 'loading'}
                   ></textarea>
+                  {fieldErrors.message && <p id="contact-message-error" className="mt-1 text-xs text-red-600" aria-live="polite">{fieldErrors.message}</p>}
                 </div>
 
                 {formError && (
