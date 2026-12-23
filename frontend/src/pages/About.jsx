@@ -21,6 +21,9 @@ function validatePhone(value) {
   if (value.startsWith('+') && !'+98'.startsWith(value) && !value.startsWith('+98')) {
     return 'شماره باید با 09 یا +98 شروع شود.';
   }
+  if (!value.startsWith('+') && !value.startsWith('0')) {
+    return 'شماره باید با 09 یا +98 شروع شود.';
+  }
   const normalized = value.startsWith('+98') ? '0' + value.slice(3) : value;
   if (normalized.startsWith('0') && normalized.length >= 2 && !normalized.startsWith('09')) {
     return 'شماره باید با 09 یا +98 شروع شود.';
