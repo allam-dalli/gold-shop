@@ -2,41 +2,46 @@
 ==================== http://localhost:4173/licenses ====================
 
 ## SCORES
-- Performance: 76
+- Performance: 85
 - Accessibility: 100
 - Best Practices: 100
-- SEO: 82
-- Agentic Browsing: 50
+- SEO: 100
+- PWA: 38
+- Publisher Ads: 0
 
 ## METRICS
-- FCP: 0.8 s
-- LCP: 0.8 s
-- TBT: 1,180 ms
-- CLS: 0.018
-- SI: 2.1 s
+- FCP: 2.1 s
+- LCP: 2.7 s
+- TBT: 380 ms
+- CLS: 0
+- SI: 2.5 s
 - TTFB: Root document took 10 ms
 
+## LCP PHASES
+- undefined: 0ms
+
 ## OPPORTUNITIES (>50ms)
-_none_
+- Reduce unused JavaScript — 150ms / 36KB
+- Eliminate render-blocking resources — 71ms / 0KB
 
 ## FAILED AUDITS (<0.9)
-- [0] Minimize main-thread work — 3.5 s
-- [0] Missing source maps for large first-party JavaScript
-- [0] Document does not have a meta description
-- [0] robots.txt is not valid — 14 errors found
-- [0] llms.txt does not follow recommendations
-- [0] ARD manifest is invalid
-- [0] Network dependency tree
-- [0] Render-blocking requests — Est savings of 150 ms
-- [8] Max Potential First Input Delay — 500 ms
-- [21] Total Blocking Time — 1,180 ms
-- [50] Reduce unused CSS — Est savings of 11 KiB
-- [50] Reduce unused JavaScript — Est savings of 194 KiB
-- [87] Time to Interactive — 4.0 s
+- [0] Web app manifest or service worker do not meet the installability requirements — 1 reason
+- [0] Is not configured for a custom splash screen
+- [0] Does not set a theme color for the address bar.
+- [0] Manifest doesn't have a maskable icon
+- [0] Minimize main-thread work — 2.4 s
+- [0] Largest Contentful Paint element — 2,670 ms
+- [0] Eliminate render-blocking resources — Potential savings of 70 ms
+- [0] Reduce unused JavaScript — Potential savings of 36 KiB
+- [39] Max Potential First Input Delay — 290 ms
+- [50] Reduce unused CSS — Potential savings of 10 KiB
+- [70] Total Blocking Time — 380 ms
+- [80] First Contentful Paint — 2.1 s
+- [86] Largest Contentful Paint — 2.7 s
 
 ## COUNTERS
 - console errors: 0
 - failed requests: 0
 
 ## WEIGHT
-- total: Total size was 402 KiB
+- total: Total size was 150 KiB
