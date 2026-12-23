@@ -2,39 +2,46 @@
 ==================== http://localhost:4173/about ====================
 
 ## SCORES
-- Performance: 80
+- Performance: 82
 - Accessibility: 100
 - Best Practices: 100
 - SEO: 100
+- PWA: 38
+- Publisher Ads: 0
 
 ## METRICS
-- FCP: 3.0 s
-- LCP: 3.3 s
-- TBT: 60 ms
-- CLS: 0
-- SI: 8.2 s
-- TTFB: Root document took 10 ms
+- FCP: 2.5 s
+- LCP: 3.4 s
+- TBT: 310 ms
+- CLS: 0.002
+- SI: 2.7 s
+- TTFB: Root document took 0 ms
 
 ## LCP PHASES
 - undefined: 0ms
 
 ## OPPORTUNITIES (>50ms)
-- Reduce unused JavaScript — 300ms / 49KB
-- Eliminate render-blocking resources — 244ms / 0KB
+- Reduce unused JavaScript — 150ms / 36KB
+- Eliminate render-blocking resources — 99ms / 0KB
 
 ## FAILED AUDITS (<0.9)
-- [0] Minimize main-thread work — 4.6 s
-- [0] Largest Contentful Paint element — 3,280 ms
-- [0] Eliminate render-blocking resources — Potential savings of 240 ms
-- [0] Reduce unused JavaScript — Potential savings of 49 KiB
-- [20] Speed Index — 8.2 s
-- [50] First Contentful Paint — 3.0 s
-- [70] Largest Contentful Paint — 3.3 s
-- [75] First Meaningful Paint — 3.0 s
+- [0] Web app manifest or service worker do not meet the installability requirements — 1 reason
+- [0] Is not configured for a custom splash screen
+- [0] Does not set a theme color for the address bar.
+- [0] Manifest doesn't have a maskable icon
+- [0] Minimize main-thread work — 3.0 s
+- [0] Largest Contentful Paint element — 3,370 ms
+- [0] Eliminate render-blocking resources — Potential savings of 100 ms
+- [0] Reduce unused JavaScript — Potential savings of 36 KiB
+- [59] Max Potential First Input Delay — 220 ms
+- [67] Largest Contentful Paint — 3.4 s
+- [69] First Contentful Paint — 2.5 s
+- [78] Total Blocking Time — 310 ms
+- [87] First Meaningful Paint — 2.5 s
 
 ## COUNTERS
 - console errors: 0
 - failed requests: 0
 
 ## WEIGHT
-- total: Total size was 202 KiB
+- total: Total size was 173 KiB

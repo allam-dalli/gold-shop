@@ -2,105 +2,123 @@
 ==================== http://localhost:4173/about (DETAIL) ====================
 
 ## SCORES
-- Performance: 80
+- Performance: 82
 - Accessibility: 100
 - Best Practices: 100
 - SEO: 100
+- PWA: 38
+- Publisher Ads: 0
 
 ## METRICS
-- FCP: 3.0 s
-- LCP: 3.3 s
-- TBT: 60 ms
-- CLS: 0
-- SI: 8.2 s
-- TTI: 3.2 s
-- TTFB: Root document took 10 ms
+- FCP: 2.5 s
+- LCP: 3.4 s
+- TBT: 310 ms
+- CLS: 0.002
+- SI: 2.7 s
+- TTI: 3.0 s
+- TTFB: Root document took 0 ms
 
 ## LCP PHASES
 - undefined: 0ms
 
 ## FAILED AUDITS (with details)
 
+### [0] Web app manifest or service worker do not meet the installability requirements
+- value: 1 reason
+- what: Service worker is the technology that enables your app to use many Progressive Web App features, such as offline, add to homescreen, and push notifications. With proper service worker and manifest implementations, browsers can proactively prompt user...
+
+### [0] Is not configured for a custom splash screen
+- what: A themed splash screen ensures a high-quality experience when users launch your app from their homescreens. .
+
+### [0] Does not set a theme color for the address bar.
+- what: The browser address bar can be themed to match your site. .
+
+### [0] Manifest doesn't have a maskable icon
+- what: A maskable icon ensures that the image fills the entire shape without being letterboxed when installing the app on a device. [Learn about maskable manifest icons](https://developer.chrome.com/docs/lighthouse/pwa/maskable-icon-audit/).
+
 ### [0] Minimize main-thread work
-- value: 4.6 s
+- value: 3.0 s
 - what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
+  - ... +1 more
 
 ### [0] Largest Contentful Paint element
-- value: 3,280 ms
+- value: 3,370 ms
 - what: This is the largest contentful element painted within the viewport.
 
 ### [0] Eliminate render-blocking resources
-- value: Potential savings of 240 ms
+- value: Potential savings of 100 ms
 - what: Resources are blocking the first paint of your page. Consider delivering critical JS/CSS inline and deferring all non-critical JS/styles. [Learn how to eliminate render-blocking resources](https://developer.chrome.com/docs/lighthouse/performance/rend...
-  - /assets/index-COBud7xU.css | total 12KB | 154ms
+  - /assets/index-tw_-14Sp.css | total 12KB | 177ms
 
 ### [0] Reduce unused JavaScript
-- value: Potential savings of 49 KiB
+- value: Potential savings of 36 KiB
 - what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
-  - /assets/index-BKXixnZj.js | 49KB | total 97KB
+  - /assets/index-Bbf2Lmb6.js | 36KB | total 83KB
 
-### [20] Speed Index
-- value: 8.2 s
-- what: Speed Index shows how quickly the contents of a page are visibly populated. .
+### [59] Max Potential First Input Delay
+- value: 220 ms
+- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
 
-### [50] First Contentful Paint
-- value: 3.0 s
-- what: First Contentful Paint marks the time at which the first text or image is painted. .
-
-### [70] Largest Contentful Paint
-- value: 3.3 s
+### [67] Largest Contentful Paint
+- value: 3.4 s
 - what: Largest Contentful Paint marks the time at which the largest text or image is painted.
 
-### [75] First Meaningful Paint
-- value: 3.0 s
+### [69] First Contentful Paint
+- value: 2.5 s
+- what: First Contentful Paint marks the time at which the first text or image is painted. .
+
+### [78] Total Blocking Time
+- value: 310 ms
+- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
+
+### [87] First Meaningful Paint
+- value: 2.5 s
 - what: First Meaningful Paint measures when the primary content of a page is visible. .
 
 ## MAIN THREAD BREAKDOWN
-- Other: 2094ms
-- Style & Layout: 1394ms
-- Script Evaluation: 831ms
-- Rendering: 220ms
-- Parse HTML & CSS: 34ms
-- Script Parsing & Compilation: 8ms
+- Script Evaluation: 1032ms
+- Other: 945ms
+- Style & Layout: 918ms
+- Rendering: 112ms
+- Parse HTML & CSS: 26ms
+- Garbage Collection: 12ms
+- Script Parsing & Compilation: 6ms
 
 ## JS BOOTUP TIME (top 8)
-- /about: total 1661ms (script 9ms, parse+compile 0ms)
-- Unattributable: total 1035ms (script 7ms, parse+compile 0ms)
-- /assets/About-Cq3-3vEA.js: total 979ms (script 268ms, parse+compile 0ms)
-- /assets/index-BKXixnZj.js: total 800ms (script 541ms, parse+compile 4ms)
+- /about: total 1051ms (script 9ms, parse+compile 1ms)
+- /assets/index-Bbf2Lmb6.js: total 951ms (script 775ms, parse+compile 2ms)
+- /assets/About-Bt29kGWB.js: total 578ms (script 234ms, parse+compile 0ms)
+- Unattributable: total 426ms (script 7ms, parse+compile 0ms)
 
-## LONG TASKS (11)
-- Unattributable: 368ms at t=604ms
-- /about: 346ms at t=1065ms
-- Unattributable: 262ms at t=1411ms
-- /about: 218ms at t=1673ms
-- /assets/index-BKXixnZj.js: 135ms at t=2066ms
-- /assets/index-BKXixnZj.js: 124ms at t=2746ms
-- /assets/index-BKXixnZj.js: 114ms at t=1891ms
-- /assets/About-Cq3-3vEA.js: 102ms at t=2870ms
-- Unattributable: 75ms at t=990ms
-- /assets/index-BKXixnZj.js: 61ms at t=2005ms
+## LONG TASKS (7)
+- /assets/index-Bbf2Lmb6.js: 424ms at t=1938ms
+- /about: 249ms at t=781ms
+- /assets/index-Bbf2Lmb6.js: 153ms at t=1785ms
+- /assets/index-Bbf2Lmb6.js: 151ms at t=2362ms
+- Unattributable: 78ms at t=627ms
+- /assets/index-Bbf2Lmb6.js: 71ms at t=2513ms
+- /assets/index-Bbf2Lmb6.js: 66ms at t=2584ms
 
 ## CRITICAL REQUEST CHAIN
 - root: /about (1KB)
 
 ## PAGE WEIGHT
-- Total: Total size was 202 KiB
-- other: 196KB
+- Total: Total size was 173 KiB
+- other: 169KB
 
 ## TOP 15 LARGEST REQUESTS
-- /assets/index-BKXixnZj.js — 98KB (Script)
+- /assets/index-Bbf2Lmb6.js — 83KB (Script)
 - /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
 - /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
-- /assets/api-1tU1HmqE.js — 19KB (Script)
-- /assets/index-COBud7xU.css — 12KB (Stylesheet)
-- /assets/is-svg-component-DreUVdE3.js — 12KB (Script)
-- /assets/createLucideIcon-D1Rbj1GU.js — 5KB (Script)
-- /assets/About-Cq3-3vEA.js — 4KB (Script)
-- /assets/resolve-start-time-Xyisv15B.js — 4KB (Script)
+- /assets/api-Be4AlCbl.js — 19KB (Script)
+- /assets/index-tw_-14Sp.css — 12KB (Stylesheet)
+- /assets/About-Bt29kGWB.js — 5KB (Script)
+- /assets/jsx-runtime-C3cWAN_r.js — 3KB (Script)
+- /favicon.svg — 2KB (Other)
 - /about — 1KB (Document)
-- /vite.svg — 1KB (Other)
-- /assets/FadeIn-CPMb2a7D.js — 1KB (Script)
-- /assets/phone-D3RCYWZy.js — 1KB (Script)
-- /assets/send-gJZ7Lr00.js — 1KB (Script)
-- /assets/map-pin-QUPUrh3g.js — 1KB (Script)
+- /assets/rolldown-runtime-XKyaHtl9.js — 1KB (Script)
+- /assets/FadeIn-C5l7ZIjn.js — 1KB (Script)
+- /assets/phone-BHTsIDVG.js — 1KB (Script)
+- /assets/send-Ee-ym9jz.js — 1KB (Script)
+- /assets/map-pin-Db1SgWsx.js — 1KB (Script)
+- /assets/clock-BEoBBRt5.js — 1KB (Script)
