@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/playwright.config.js'],
     setupFiles: ['./src/test/setup.js'],
     clearMocks: true,
     restoreMocks: true,
