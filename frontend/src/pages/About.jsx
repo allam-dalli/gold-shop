@@ -18,18 +18,30 @@ function validatePhone(value) {
   if (!/^[+]?[0-9]*$/.test(value)) {
     return 'شماره موبایل نباید شامل حروف یا فاصله باشد.';
   }
-  if (value.startsWith('+') && !'+98'.startsWith(value) && !value.startsWith('+98')) {
-    return 'شماره باید با 09 یا +98 شروع شود.';
+
+  if (value.startsWith('+')) {
+    if (!'+98'.startsWith(value) && !value.startsWith('+98')) {
+      return 'شماره باید با 09 یا +98 شروع شود.';
+    }
+    if (value.length <= 3) return '';
+  } else {
+    if (!value.startsWith('0')) {
+      return 'شماره باید با 09 یا +98 شروع شود.';
+    }
+    if (value.length >= 2 && !value.startsWith('09')) {
+      return 'شماره باید با 09 یا +98 شروع شود.';
+    }
   }
-  if (!value.startsWith('+') && !value.startsWith('0')) {
-    return 'شماره باید با 09 یا +98 شروع شود.';
-  }
+
   const normalized = value.startsWith('+98') ? '0' + value.slice(3) : value;
-  if (normalized.startsWith('0') && normalized.length >= 2 && !normalized.startsWith('09')) {
-    return 'شماره باید با 09 یا +98 شروع شود.';
-  }
-  if ((normalized.startsWith('09') || value.startsWith('+98')) && normalized.length !== 11) {
+  if (normalized.length > 11) {
     return 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.';
+  }
+  if (normalized.startsWith('09') && normalized.length < 11) {
+    return 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.';
+  }
+  if (normalized.length === 11 && !/^09[0-9]{9}$/.test(normalized)) {
+    return 'شماره موبایل معتبر نیست.';
   }
   return '';
 }
