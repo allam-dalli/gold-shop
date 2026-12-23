@@ -324,7 +324,7 @@ export default function About() {
                       maxLength={100}
                       value={formData.name}
                       onChange={handleChange}
-                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-invalid={fieldErrors.name ? 'true' : 'false'}
                       aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                       className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
                       placeholder="مثلاً علی رضایی"
@@ -346,7 +346,7 @@ export default function About() {
                       maxLength={20}
                       value={formData.phone}
                       onChange={handleChange}
-                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-invalid={fieldErrors.phone ? 'true' : 'false'}
                       aria-describedby={fieldErrors.phone ? 'contact-phone-error' : undefined}
                       className="w-full h-11 px-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
                       placeholder="۰۹۱۲۳۴۵۶۷۸۹"
@@ -392,7 +392,7 @@ export default function About() {
                     maxLength={5000}
                     value={formData.message}
                     onChange={handleChange}
-                    aria-invalid={Boolean(fieldErrors.message)}
+                    aria-invalid={fieldErrors.message ? 'true' : 'false'}
                     aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                     className="w-full p-4 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-[#1E3A5F] focus:ring-1 focus:ring-[#1E3A5F]"
                     placeholder="پیام خود را اینجا بنویسید..."
