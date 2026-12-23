@@ -52,9 +52,46 @@ describe('About contact form', () => {
     });
 
     expect(name).toHaveValue('');
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.'
-    );
+    expect(screen.getByText('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.')).toBeInTheDocument();
+  });
+
+  it('updates name validation while typing and clears it after correction', () => {
+    render(<About />);
+
+    const name = getField('نام و نام خانوادگی');
+    fireEvent.change(name, { target: { name: 'name', value: 'Ali123' } });
+
+    expect(name).toHaveValue('');
+    expect(screen.getByText('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.')).toBeInTheDocument();
+
+    fireEvent.change(name, { target: { name: 'name', value: 'Ali Smith' } });
+    expect(name).toHaveValue('Ali Smith');
+    expect(screen.queryByText('نام فقط می‌تواند شامل حروف و جداکننده‌های مجاز باشد.')).not.toBeInTheDocument();
+  });
+
+  it('updates phone validation while typing and clears it for a valid number', () => {
+    render(<About />);
+
+    const phone = getField('شماره موبایل');
+    fireEvent.change(phone, { target: { name: 'phone', value: '0912' } });
+
+    expect(screen.getByText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')).toBeInTheDocument();
+
+    fireEvent.change(phone, { target: { name: 'phone', value: '09123456789' } });
+    expect(phone).toHaveValue('09123456789');
+    expect(screen.queryByText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')).not.toBeInTheDocument();
+  });
+
+  it('shows a live message error for whitespace-only text and clears it when corrected', () => {
+    render(<About />);
+
+    const message = getField('متن پیام');
+    fireEvent.change(message, { target: { name: 'message', value: '   ' } });
+
+    expect(screen.getByText('متن پیام نمی‌تواند فقط شامل فاصله باشد.')).toBeInTheDocument();
+
+    fireEvent.change(message, { target: { name: 'message', value: 'متن معتبر' } });
+    expect(screen.queryByText('متن پیام نمی‌تواند فقط شامل فاصله باشد.')).not.toBeInTheDocument();
   });
 
   it('normalizes Persian and Arabic digits in the phone field', () => {
