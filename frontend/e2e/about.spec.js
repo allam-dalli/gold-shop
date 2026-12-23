@@ -1,0 +1,81 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('About page browser checks', () => {
+  test('loads the page without uncaught browser errors', async ({ page }) => {
+    const pageErrors = [];
+    const consoleErrors = [];
+
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { name: /ارتباط با ما/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /ارسال پیام/ })).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('keeps the About page within common viewport widths', async ({ page }) => {
+    for (const width of [375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/about');
+      await expect(page.getByRole('heading', { name: /داستان ما/ })).toBeVisible();
+
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+      }));
+
+      expect(
+        dimensions.document,
+        `Horizontal overflow at viewport width ${width}px`
+      ).toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+  });
+
+  test('shows client-side validation and does not send an empty form', async ({ page }) => {
+    let contactRequests = 0;
+    await page.route('**/api/core/contact/', async (route) => {
+      contactRequests += 1;
+      await route.fulfill({ status: 201, contentType: 'application/json', body: '{}' });
+    });
+
+    await page.goto('/about');
+    await page.getByRole('button', { name: /ارسال پیام/ }).click();
+
+    await expect(page.getByRole('alert')).toContainText('لطفاً نام، شماره موبایل و متن پیام را پر کنید');
+    expect(contactRequests).toBe(0);
+  });
+
+  test('submits a valid contact form and displays success feedback', async ({ page }) => {
+    let submittedPayload;
+    await page.route('**/api/core/contact/', async (route) => {
+      submittedPayload = route.request().postDataJSON();
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'created' }),
+      });
+    });
+
+    await page.goto('/about');
+    await page.getByLabel('نام و نام خانوادگی').fill('علی رضایی');
+    await page.getByLabel('شماره موبایل').fill('09123456789');
+    await page.getByLabel('متن پیام').fill('پیام آزمایشی مرورگر');
+
+    await page.getByRole('button', { name: /ارسال پیام/ }).click();
+
+    await expect(page.getByRole('status')).toContainText('پیام شما با موفقیت ارسال شد');
+    expect(submittedPayload).toMatchObject({
+      name: 'علی رضایی',
+      phone: '09123456789',
+      message: 'پیام آزمایشی مرورگر',
+    });
+    await expect(page.getByLabel('نام و نام خانوادگی')).toHaveValue('');
+    await expect(page.getByLabel('شماره موبایل')).toHaveValue('');
+    await expect(page.getByLabel('متن پیام')).toHaveValue('');
+  });
+});
