@@ -15,9 +15,11 @@ test.describe('About page browser checks', () => {
 
     const phone = page.getByLabel('شماره موبایل');
     await phone.fill('0912');
-    await expect(page.getByText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')).toBeVisible();
+    await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#contact-phone-error')).toContainText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.');
     await phone.fill('09123456789');
-    await expect(page.getByText('شماره موبایل باید ۱۱ رقم و با 09 شروع شود.')).toHaveCount(0);
+    await expect(phone).toHaveAttribute('aria-invalid', 'false');
+    await expect(page.locator('#contact-phone-error')).toHaveCount(0);
 
     const message = page.getByLabel('متن پیام');
     await message.fill('   ');
