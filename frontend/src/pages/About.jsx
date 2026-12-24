@@ -62,6 +62,37 @@ export default function About() {
   const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '', message: '' });
   const submitLockRef = useRef(false);
   const statusTimerRef = useRef(null);
+  const [pageContent, setPageContent] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (typeof api.get === 'function') {
+      api.get('/core/about/', { skipAuth: true })
+        .then(({ data }) => {
+          if (isMounted && data) setPageContent(data);
+        })
+        .catch(() => {
+          // محتوای پیش‌فرض صفحه در زمان در دسترس نبودن API حفظ می‌شود.
+        });
+    }
+    return () => { isMounted = false; };
+  }, []);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    const descriptionTag = document.querySelector('meta[name="description"]');
+    const previousDescription = descriptionTag?.getAttribute('content');
+    if (pageContent?.meta_title) document.title = pageContent.meta_title;
+    if (pageContent?.meta_desc && descriptionTag) {
+      descriptionTag.setAttribute('content', pageContent.meta_desc);
+    }
+    return () => {
+      document.title = previousTitle;
+      if (descriptionTag && previousDescription !== null) {
+        descriptionTag.setAttribute('content', previousDescription);
+      }
+    };
+  }, [pageContent?.meta_title, pageContent?.meta_desc]);
 
   useEffect(() => {
     return () => {
@@ -177,21 +208,21 @@ export default function About() {
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-16 md:mb-24">
           <div className="space-y-6 min-w-0">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1E3A5F] leading-tight">
-              داستان ما؛ <br />
-              از تجارت بزرگ تا اصالت در هر گرم طلا
+              {pageContent?.title_line_one ?? 'داستان ما؛'} <br />
+              {pageContent?.title_line_two ?? 'از تجارت بزرگ تا اصالت در هر گرم طلا'}
             </h1>
 
             <p className="text-gray-600 leading-relaxed text-base md:text-lg text-justify">
-              گروه تجاری ما فعالیت خود را از سال ۱۳۸۰ در عرصه‌های مختلف اقتصادی از جمله واردات و صادرات و ساخت‌وساز آغاز کرده است. پس از سال‌ها تجربه و کسب اعتماد هموطنان، در سال ۱۴۰۵ تصمیم گرفتیم با ورود به صنعت طلا و جواهر، گامی نوین در ارائه خدمات به مشتریان عزیز برداریم.
+              {pageContent?.story_paragraph_one ?? 'گروه تجاری ما فعالیت خود را از سال ۱۳۸۰ در عرصه‌های مختلف اقتصادی از جمله واردات و صادرات و ساخت‌وساز آغاز کرده است. پس از سال‌ها تجربه و کسب اعتماد هموطنان، در سال ۱۴۰۵ تصمیم گرفتیم با ورود به صنعت طلا و جواهر، گامی نوین در ارائه خدمات به مشتریان عزیز برداریم.'}
             </p>
             <p className="text-gray-600 leading-relaxed text-justify">
-              ما در گالری طلا، با بهره‌گیری از تجربه چندین ساله در تجارت، اصل را بر شفافیت کامل گذاشته‌ایم. تمام محصولات دارای فاکتور رسمی، ضمانت اصالت و قیمت‌گذاری شفاف (تفکیک اجرت و سود) هستند. ما در کنار فروش آنلاین، آماده ارائه مشاوره حضوری در فروشگاه فیزیکی خود هستیم.
+              {pageContent?.story_paragraph_two ?? 'ما در گالری طلا، با بهره‌گیری از تجربه چندین ساله در تجارت، اصل را بر شفافیت کامل گذاشته‌ایم. تمام محصولات دارای فاکتور رسمی، ضمانت اصالت و قیمت‌گذاری شفاف (تفکیک اجرت و سود) هستند. ما در کنار فروش آنلاین، آماده ارائه مشاوره حضوری در فروشگاه فیزیکی خود هستیم.'}
             </p>
 
             <div className="flex items-center gap-8 md:gap-10 pt-4 md:pt-6">
               <div>
                 <p className="text-3xl md:text-4xl font-bold text-[#A8873E]">
-                  <AnimatedCounter end={25} suffix="+" />
+                  <AnimatedCounter end={pageContent?.experience_years ?? 25} suffix="+" />
                 </p>
                 <p className="text-xs sm:text-sm text-gray-500 mt-2 font-medium">
                   سال تجربه در کسب‌وکار
@@ -200,7 +231,7 @@ export default function About() {
               <div className="w-px h-14 bg-gray-300"></div>
               <div>
                 <p className="text-3xl md:text-4xl font-bold text-[#A8873E]">
-                  <AnimatedCounter end={5000} suffix="+" />
+                  <AnimatedCounter end={pageContent?.loyal_customers ?? 5000} suffix="+" />
                 </p>
                 <p className="text-xs sm:text-sm text-gray-500 mt-2 font-medium">
                   مشتری وفادار
@@ -211,10 +242,20 @@ export default function About() {
 
           {/* تصویر فروشگاه (Placeholder) */}
           <div className="relative h-[280px] sm:h-[340px] md:h-[400px] rounded-2xl overflow-hidden shadow-xl border border-gray-200">
-            <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400 px-4 text-center">
-              <span className="text-lg">[تصویر فروشگاه فیزیکی]</span>
-              <span className="text-sm mt-2">(بعدا عکس واقعی قرار می‌گیرد)</span>
-            </div>
+            {pageContent?.store_image_url ? (
+              <img
+                src={pageContent.store_image_url}
+                alt={pageContent.store_image_alt || 'تصویر فروشگاه گالری طلا'}
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400 px-4 text-center">
+                <span className="text-lg">[تصویر فروشگاه فیزیکی]</span>
+                <span className="text-sm mt-2">(بعدا عکس واقعی قرار می‌گیرد)</span>
+              </div>
+            )}
             <div className="absolute inset-0 border-4 border-[#C9A961]/20 rounded-2xl m-4 pointer-events-none"></div>
           </div>
         </div>
@@ -227,7 +268,7 @@ export default function About() {
                 ارتباط با ما
               </h2>
               <p className="text-gray-600 text-sm sm:text-base max-w-xl mx-auto">
-                برای مشاوره، پیگیری سفارش یا هرگونه سوال، از راه‌های زیر با ما در تماس باشید.
+                {pageContent?.contact_intro ?? 'برای مشاوره، پیگیری سفارش یا هرگونه سوال، از راه‌های زیر با ما در تماس باشید.'}
               </p>
             </div>
           </FadeIn>
@@ -246,7 +287,7 @@ export default function About() {
                   <div className="min-w-0">
                     <p className="font-medium text-gray-800">آدرس فروشگاه</p>
                     <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-                      استان البرز، کرج، [آدرس دقیق بعدا قرار می‌گیرد]
+                      {pageContent?.address || 'اطلاعات آدرس فروشگاه به‌زودی اعلام می‌شود.'}
                     </p>
                   </div>
                 </div>
@@ -258,10 +299,10 @@ export default function About() {
                   <div className="min-w-0">
                     <p className="font-medium text-gray-800">شماره تماس</p>
                     <p className="text-sm text-gray-500 mt-1 font-mono" dir="ltr">
-                      ۰۲۶ - XXXXXXXX
+                      {pageContent?.landline_phone || 'ثبت نشده'}
                     </p>
                     <p className="text-sm text-gray-500 mt-1 font-mono" dir="ltr">
-                      ۰۹۱۲ - XXXXXXX
+                      {pageContent?.mobile_phone || 'ثبت نشده'}
                     </p>
                   </div>
                 </div>
@@ -272,8 +313,8 @@ export default function About() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-medium text-gray-800">ساعات کاری</p>
-                    <p className="text-sm text-gray-500 mt-1">شنبه تا پنجشنبه: ۹ صبح الی ۲۰</p>
-                    <p className="text-sm text-gray-500">جمعه‌ها: تعطیل</p>
+                    <p className="text-sm text-gray-500 mt-1">{pageContent?.weekday_hours || 'ساعات کاری اعلام نشده است.'}</p>
+                    {pageContent?.friday_hours && <p className="text-sm text-gray-500">{pageContent.friday_hours}</p>}
                   </div>
                 </div>
               </FadeIn>
@@ -284,20 +325,22 @@ export default function About() {
                 className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden relative group h-56 md:h-64"
               >
                 <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-                  <span className="text-gray-400 text-sm">[تصویر نقشه اینجا قرار می‌گیرد]</span>
+                  <span className="text-gray-400 text-sm">موقعیت فروشگاه</span>
                 </div>
 
-                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-                  <a
-                    href="https://neshan.org/maps"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 bg-[#1E3A5F] text-white px-6 py-3 rounded-full font-medium hover:bg-[#152A45] transition-transform transform scale-95 group-hover:scale-100 shadow-xl"
-                  >
-                    <Navigation size={18} />
-                    مسیریابی در نشان
-                  </a>
-                </div>
+                {pageContent?.map_url && (
+                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
+                    <a
+                      href={pageContent.map_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 bg-[#1E3A5F] text-white px-6 py-3 rounded-full font-medium hover:bg-[#152A45] transition-transform transform scale-95 group-hover:scale-100 shadow-xl"
+                    >
+                      <Navigation size={18} />
+                      مسیریابی در نشان
+                    </a>
+                  </div>
+                )}
               </FadeIn>
             </div>
 
