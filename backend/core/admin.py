@@ -124,3 +124,13 @@ class PolicyFAQAdmin(admin.ModelAdmin):
     list_editable = ('is_active', 'sort_order')
     search_fields = ('question', 'answer')
     ordering = ('sort_order',)
+
+
+
+@admin.register(PolicyClause)
+class PolicyClauseAdmin(admin.ModelAdmin):
+    list_display = ('heading', 'section', 'is_active', 'sort_order')
+    list_filter = ('section', 'is_active')
+    list_editable = ('is_active', 'sort_order')
+    search_fields = ('heading', 'body')
+    ordering = ('section__sort_order', 'sort_order')
