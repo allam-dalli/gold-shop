@@ -117,4 +117,19 @@ test.describe('Policies page browser coverage', () => {
     await expect(page.locator('img[src="x"]')).toHaveCount(0);
     expect(dialogCount).toBe(0);
   });
+
+  test('keeps bundled policy content visible when the public API is unavailable', async ({ page }) => {
+    await page.route('**/api/core/policies/', async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ detail: 'Service unavailable' }),
+      });
+    });
+
+    await page.goto('/policies');
+    await expect(page.getByRole('heading', { name: 'قوانین ثبت سفارش و خرید' })).toBeVisible();
+    await expect(page.getByText(/تمامی فرآیندهای خرید در گالری طلا/)).toBeVisible();
+  });
+
 });
