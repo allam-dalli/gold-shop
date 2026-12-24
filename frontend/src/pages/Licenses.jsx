@@ -31,7 +31,7 @@ export default function Licenses() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\\/+$/, '');
+    const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
 
     fetch(`${apiBaseUrl}/core/licenses/`, { signal: controller.signal })
       .then((response) => {
