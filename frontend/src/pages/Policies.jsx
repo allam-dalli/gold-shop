@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileText, Shield, RotateCcw, HelpCircle, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FadeIn from '../components/ui/FadeIn';
-import { useEffect } from 'react';
 import api from '../services/api';
 
 const TABS = [
