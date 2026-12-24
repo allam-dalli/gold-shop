@@ -94,7 +94,7 @@ export default function App() {
           <Route path="/" element={<div className="min-h-screen flex items-center justify-center text-2xl text-gray-500">صفحه اصلی (به زودی)</div>} />
           <Route path="/licenses" element={<Licenses />} />
           <Route path="/about" element={<About />} />
-          <Route path="/policies" element={<MotionRoute><Policies /></MotionRoute>} />
+          <Route path="/policies" element={<Policies />} />
           <Route path="/track" element={<Track />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogDetail />} />
