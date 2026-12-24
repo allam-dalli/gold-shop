@@ -43,7 +43,7 @@ describe('Policies managed content', () => {
     expect(screen.getByText('متن تازه از API')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /قوانین سفارش/, selected: true })).toBeInTheDocument();
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'policies-tab-terms');
-    expect(screen.getByRole('tab', { name: /حریم خصوصی/ })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('tab', { name: /سوالات متداول/ })).toHaveAttribute('tabindex', '-1');
 
     fireEvent.click(await screen.findByRole('tab', { name: /سوالات متداول/ }));
     expect(screen.getByText('پرسش جدید؟')).toBeInTheDocument();
