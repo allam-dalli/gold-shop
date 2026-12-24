@@ -26,6 +26,11 @@ describe('Policies managed content', () => {
           tab_label: 'قوانین سفارش',
           title: 'قوانین مدیریت‌شده',
           clauses: [{ id: 1, heading: 'بند تازه', body: 'متن تازه از API' }],
+        }, {
+          key: 'privacy',
+          tab_label: 'حریم خصوصی',
+          title: 'سیاست حریم خصوصی',
+          clauses: [{ id: 2, heading: 'اطلاعات', body: 'متن حریم خصوصی' }],
         }],
         faqs: [{ id: 1, question: 'پرسش جدید؟', answer: 'پاسخ جدید' }],
       },
