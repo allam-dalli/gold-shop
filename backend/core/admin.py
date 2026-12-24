@@ -116,6 +116,12 @@ class PolicySectionAdmin(admin.ModelAdmin):
     ordering = ('sort_order',)
     inlines = (PolicyClauseInline,)
 
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
 
 @admin.register(PolicyFAQ)
 class PolicyFAQAdmin(admin.ModelAdmin):
