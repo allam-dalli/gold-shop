@@ -6,5 +6,7 @@ urlpatterns = [
     path('payment-methods/', views.payment_methods),
     path('shipping-methods/', views.shipping_methods),
     path('pages/<slug:slug>/', views.page_detail),
+    path('about/', views.about_page_content),
+    path('licenses/', views.licenses_page_content),
     path('contact/', views.contact_message),
 ]
