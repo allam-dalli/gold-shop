@@ -5,10 +5,11 @@ from rest_framework import serializers
 import re
 from rest_framework.status import HTTP_201_CREATED
 from rest_framework.response import Response
+from django.db.models import Prefetch
 from .models import (
     SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage,
     AboutPageContent, LicensePageContent, BusinessLicense,
-    PolicySection, PolicyFAQ,
+    PolicySection, PolicyClause, PolicyFAQ,
 )
 from .serializers import (
     SiteSettingsSerializer, PaymentMethodSerializer,
@@ -73,7 +74,9 @@ def licenses_page_content(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def policies_page_content(request):
-    sections = PolicySection.objects.filter(is_active=True).prefetch_related('clauses')
+    sections = PolicySection.objects.filter(is_active=True).prefetch_related(
+        Prefetch('clauses', queryset=PolicyClause.objects.filter(is_active=True))
+    )
     faqs = PolicyFAQ.objects.filter(is_active=True)
     return Response({
         'sections': PolicySectionSerializer(sections, many=True).data,
