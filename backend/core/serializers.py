@@ -2,6 +2,7 @@ from rest_framework import serializers
 from .models import (
     SiteSettings, PaymentMethod, ShippingMethod, Page,
     AboutPageContent, LicensePageContent, BusinessLicense,
+    PolicySection, PolicyClause, PolicyFAQ,
 )
 
 
@@ -74,3 +75,24 @@ class BusinessLicenseSerializer(serializers.ModelSerializer):
             data['issued_at'] = None
             data['expires_at'] = None
         return data
+
+
+
+class PolicyClauseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PolicyClause
+        fields = ['id', 'heading', 'body', 'sort_order']
+
+
+class PolicySectionSerializer(serializers.ModelSerializer):
+    clauses = PolicyClauseSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = PolicySection
+        fields = ['key', 'tab_label', 'title', 'sort_order', 'clauses']
+
+
+class PolicyFAQSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PolicyFAQ
+        fields = ['id', 'question', 'answer', 'sort_order']
