@@ -2,13 +2,19 @@ from rest_framework.decorators import api_view, permission_classes, throttle_cla
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework import serializers
+from django.views.decorators.cache import cache_page
+from django.utils.decorators import method_decorator
 import re
 from rest_framework.status import HTTP_201_CREATED
 from rest_framework.response import Response
-from .models import SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage
+from .models import (
+    SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage,
+    AboutPageContent, LicensePageContent, BusinessLicense,
+)
 from .serializers import (
     SiteSettingsSerializer, PaymentMethodSerializer,
-    ShippingMethodSerializer, PageSerializer,
+    ShippingMethodSerializer, PageSerializer, AboutPageContentSerializer,
+    LicensePageContentSerializer, BusinessLicenseSerializer,
 )
 
 
@@ -42,6 +48,30 @@ def page_detail(request, slug):
     return Response(PageSerializer(page).data)
 
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
+@cache_page(60)
+def about_page_content(request):
+    page = AboutPageContent.objects.filter(pk=1, is_active=True).first()
+    if not page:
+        return Response({'detail': 'محتوای صفحه درباره ما در دسترس نیست.'}, status=404)
+    return Response(AboutPageContentSerializer(page).data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+@cache_page(60)
+def licenses_page_content(request):
+    page = LicensePageContent.objects.filter(pk=1, is_active=True).first()
+    if not page:
+        return Response({'detail': 'محتوای صفحه مجوزها در دسترس نیست.'}, status=404)
+    licenses = BusinessLicense.objects.filter(is_active=True)
+    return Response({
+        'page': LicensePageContentSerializer(page).data,
+        'licenses': BusinessLicenseSerializer(licenses, many=True).data,
+    })
+
+
 class ContactSubmissionThrottle(AnonRateThrottle):
     rate = '5/hour'
 
@@ -58,7 +88,6 @@ class ContactMessageInputSerializer(serializers.ModelSerializer):
         if not value:
             raise serializers.ValidationError('نام الزامی است.')
 
-        separators = " -'’\\u200c"
         parts = re.split(r"[ \u200c\-’']+", value)
         if not parts or any(not part or not all(char.isalpha() for char in part) for part in parts):
             raise serializers.ValidationError(
@@ -67,7 +96,6 @@ class ContactMessageInputSerializer(serializers.ModelSerializer):
         return value
 
     def validate_phone(self, value):
-        # ارقام فارسی و عربی را به انگلیسی تبدیل می‌کنیم؛ فاصله و حروف را نمی‌پذیریم.
         digit_map = str.maketrans(
             '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',
             '01234567890123456789',
