@@ -58,9 +58,12 @@ export default function Policies() {
     return () => { cancelled = true; };
   }, []);
 
-  const visibleTabs = [
-    ...TABS.filter((tab) => tab.id === 'faq' ? policyData.faqs.length > 0 : policyData.sections.some((section) => section.key === tab.id)),
-  ];
+  const visibleTabs = TABS
+    .filter((tab) => tab.id === 'faq' ? policyData.faqs.length > 0 : policyData.sections.some((section) => section.key === tab.id))
+    .map((tab) => ({
+      ...tab,
+      label: policyData.sections.find((section) => section.key === tab.id)?.tab_label || tab.label,
+    }));
   const activeSection = policyData.sections.find((section) => section.key === activeTab);
 
   return (
