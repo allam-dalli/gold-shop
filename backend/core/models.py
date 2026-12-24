@@ -145,6 +145,65 @@ class LicensePageContent(models.Model):
         raise TypeError('تنظیمات اصلی صفحه مجوزها قابل حذف نیست.')
 
 
+class PolicySection(models.Model):
+    KEY_TERMS = 'terms'
+    KEY_PRIVACY = 'privacy'
+    KEY_RETURNS = 'returns'
+    KEY_CHOICES = [
+        (KEY_TERMS, 'قوانین خرید'),
+        (KEY_PRIVACY, 'حریم خصوصی'),
+        (KEY_RETURNS, 'شرایط مرجوعی'),
+    ]
+
+    key = models.CharField('بخش', max_length=20, choices=KEY_CHOICES, unique=True)
+    tab_label = models.CharField('عنوان تب', max_length=80)
+    title = models.CharField('عنوان بخش', max_length=200)
+    is_active = models.BooleanField('نمایش در سایت', default=True)
+    sort_order = models.PositiveIntegerField('ترتیب نمایش', default=0)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+        verbose_name = 'بخش قوانین و مقررات'
+        verbose_name_plural = 'بخش‌های قوانین و مقررات'
+
+    def __str__(self):
+        return self.tab_label
+
+
+class PolicyClause(models.Model):
+    section = models.ForeignKey(
+        PolicySection, on_delete=models.CASCADE,
+        related_name='clauses', verbose_name='بخش',
+    )
+    heading = models.CharField('عنوان زیر‌بخش', max_length=200, blank=True)
+    body = models.TextField('متن')
+    sort_order = models.PositiveIntegerField('ترتیب نمایش', default=0)
+    is_active = models.BooleanField('نمایش در سایت', default=True)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+        verbose_name = 'بند قانون'
+        verbose_name_plural = 'بندهای قوانین'
+
+    def __str__(self):
+        return self.heading or self.section.tab_label
+
+
+class PolicyFAQ(models.Model):
+    question = models.CharField('سوال', max_length=300)
+    answer = models.TextField('پاسخ')
+    is_active = models.BooleanField('نمایش در سایت', default=True)
+    sort_order = models.PositiveIntegerField('ترتیب نمایش', default=0)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+        verbose_name = 'سوال متداول'
+        verbose_name_plural = 'سوالات متداول'
+
+    def __str__(self):
+        return self.question
+
+
 class BusinessLicense(models.Model):
     STATUS_NOT_OBTAINED = 'not_obtained'
     STATUS_IN_PROGRESS = 'in_progress'
