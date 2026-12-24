@@ -656,48 +656,45 @@ _none_
 ## WEIGHT
 - total: Total size was 401 KiB
 
-==================== http://localhost:4173/policies ====================
+==================== http://localhost:4173/Policies ====================
 
 ## SCORES
-- Performance: 62
-- Accessibility: 100
+- Performance: 64
+- Accessibility: 92
 - Best Practices: 100
-- SEO: 82
-- Agentic Browsing: 50
+- SEO: 100
 
 ## METRICS
-- FCP: 0.8 s
-- LCP: 3.8 s
-- TBT: 1,620 ms
-- CLS: 0.018
-- SI: 2.9 s
-- TTFB: Root document took 10 ms
+- FCP: 2.2 s
+- LCP: 4.5 s
+- TBT: 690 ms
+- CLS: 0
+- SI: 2.8 s
+- TTI: 4.9 s
+- TTFB: Root document took 10 ms
 
 ## OPPORTUNITIES (>50ms)
-- Reduce unused JavaScript — 900ms / 191KB
+- Reduce unused JavaScript — Est. savings 150 ms / 35.3 KiB
+- Eliminate render-blocking resources — Est. savings 66 ms
 
 ## FAILED AUDITS (<0.9)
-- [0] Minimize main-thread work — 4.3 s
-- [0] Missing source maps for large first-party JavaScript
-- [0] Reduce unused JavaScript — Est savings of 191 KiB
-- [0] Document does not have a meta description
-- [0] robots.txt is not valid — 14 errors found
-- [0] llms.txt does not follow recommendations
-- [0] ARD manifest is invalid
-- [0] Network dependency tree
-- [0] Render-blocking requests — Est savings of 110 ms
-- [5] Max Potential First Input Delay — 560 ms
-- [12] Total Blocking Time — 1,620 ms
-- [50] Reduce unused CSS — Est savings of 11 KiB
-- [56] Largest Contentful Paint — 3.8 s
-- [82] Time to Interactive — 4.5 s
+- [36] Largest Contentful Paint — 4.5 s
+- [43] Total Blocking Time — 690 ms
+- [44] Max Potential First Input Delay — 270 ms
+- [70] First Meaningful Paint — 3.2 s
+- [76] First Contentful Paint — 2.2 s
+- [78] Time to Interactive — 4.9 s
+- [0] Minimize main-thread work — 3.3 s
+- [0] Reduce JavaScript execution time — 1.3 s
+- [0] ARIA tablist has invalid required children (aria-required-children)
 
 ## COUNTERS
 - console errors: 0
 - failed requests: 0
 
 ## WEIGHT
-- total: Total size was 402 KiB
+- Lighthouse report: tests/policies.json
+- Trace: tests/performance/Policies.json
 
 ==================== http://localhost:4173/prices ====================
 
