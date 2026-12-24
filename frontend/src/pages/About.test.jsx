@@ -7,6 +7,7 @@ import api from '../services/api';
 vi.mock('../services/api', () => ({
   default: {
     post: vi.fn(),
+    get: vi.fn(),
   },
 }));
 
@@ -35,12 +36,36 @@ function fillValidForm(phone = '09123456789') {
 describe('About contact form', () => {
   beforeEach(() => {
     api.post.mockResolvedValue({ status: 201 });
+    api.get.mockRejectedValue(new Error('Page content unavailable'));
   });
 
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('loads editable About content from the public content API', async () => {
+    api.get.mockResolvedValueOnce({
+      data: {
+        title_line_one: 'داستان فروشگاه',
+        title_line_two: 'عنوان قابل ویرایش',
+        story_paragraph_one: 'متن معرفی مدیریت‌شده',
+        story_paragraph_two: 'پاراگراف دوم',
+        experience_years: 18,
+        loyal_customers: 1200,
+        contact_intro: 'برای ارتباط تماس بگیرید',
+        meta_title: 'درباره ما - تست',
+        meta_desc: 'توضیحات تست',
+      },
+    });
+
+    render(<About />);
+
+    expect(api.get).toHaveBeenCalledWith('/core/about/', { skipAuth: true });
+    expect(await screen.findByText('عنوان قابل ویرایش')).toBeInTheDocument();
+    expect(screen.getByText('متن معرفی مدیریت‌شده')).toBeInTheDocument();
+    expect(screen.getByText('برای ارتباط تماس بگیرید')).toBeInTheDocument();
   });
 
   it('rejects invalid name characters without putting them into the field', () => {
