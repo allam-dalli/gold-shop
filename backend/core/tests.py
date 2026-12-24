@@ -634,6 +634,25 @@ class PoliciesContentAdminAndAPITests(TestCase):
         response = self.client.get('/api/core/policies/')
         self.assertNotIn('سوال جدید؟', [item['question'] for item in response.data['faqs']])
 
+    def test_public_api_only_exposes_active_policy_content(self):
+        from .models import PolicySection, PolicyFAQ
+        terms = PolicySection.objects.get(key='terms')
+        terms.is_active = False
+        terms.save(update_fields=['is_active'])
+        hidden_clause = PolicySection.objects.get(key='privacy').clauses.first()
+        hidden_clause.is_active = False
+        hidden_clause.save(update_fields=['is_active'])
+        hidden_faq = PolicyFAQ.objects.first()
+        hidden_faq.is_active = False
+        hidden_faq.save(update_fields=['is_active'])
+
+        response = APIClient().get('/api/core/policies/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['key'] for item in response.data['sections']], ['privacy', 'returns'])
+        privacy = response.data['sections'][0]
+        self.assertNotIn(hidden_clause.body, [item['body'] for item in privacy['clauses']])
+        self.assertEqual(len(response.data['faqs']), 2)
+
     def test_policy_content_api_is_read_only(self):
         from .models import PolicySection
         response = self.client.post('/api/core/policies/', {'sections': []}, format='json')
