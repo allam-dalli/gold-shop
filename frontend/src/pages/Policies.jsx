@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Shield, RotateCcw, HelpCircle, ChevronDown } from 'lucide-react';
-import { m, AnimatePresence } from 'framer-motion';
-import FadeIn from '../components/ui/FadeIn';
 import api from '../services/api';
 
 const TABS = [
@@ -81,48 +79,59 @@ export default function Policies() {
             </p>
         </div>
 
-        {/* 🎬 نوار تب‌ها با انیمیشن */}
-        <FadeIn delay={150}>
-          <div role="tablist" aria-label="بخش‌های قوانین و مقررات" className="mb-8 grid grid-cols-2 md:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm relative">
-            {visibleTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative isolate flex w-full min-w-0 items-center justify-center gap-2 px-3 sm:px-5 py-3 rounded-xl text-sm font-medium transition-colors duration-300 z-10 ${isActive ? "bg-[#1E3A5F] shadow-md" : "bg-transparent"}`}
-                >
-                  
-                  {/* انیمیشن آیکون و متن */}
-                  <m.div
-                    animate={{
-                      color: isActive ? '#FFFFFF' : '#4B5563', // سفید برای فعال، خاکستری برای غیرفعال
-                      scale: isActive ? 1.05 : 1,
-                    }}
-                    transition={{ duration: 0.2 }}
-                    className="relative z-10 flex items-center gap-2"
-                  >
-                    <Icon size={18} />
-                    <span>{tab.label}</span>
-                  </m.div>
-                </button>
-              );
-            })}
-          </div>
-        </FadeIn>
+        <div
+          role="tablist"
+          aria-label="بخش‌های قوانین و مقررات"
+          aria-orientation="horizontal"
+          className="mb-8 grid grid-cols-2 md:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm relative"
+          onKeyDown={(event) => {
+            const currentIndex = visibleTabs.findIndex((tab) => tab.id === activeTab);
+            let nextIndex = currentIndex;
+            if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % visibleTabs.length;
+            if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + visibleTabs.length) % visibleTabs.length;
+            if (event.key === 'Home') nextIndex = 0;
+            if (event.key === 'End') nextIndex = visibleTabs.length - 1;
+            if (nextIndex !== currentIndex) {
+              event.preventDefault();
+              const nextTab = visibleTabs[nextIndex];
+              setActiveTab(nextTab.id);
+              event.currentTarget.querySelector(`[data-tab-id="${nextTab.id}"]`)?.focus();
+            }
+          }}
+        >
+          {visibleTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                id={`policies-tab-${tab.id}`}
+                data-tab-id={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="policies-panel"
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative isolate flex w-full min-w-0 items-center justify-center gap-2 px-3 sm:px-5 py-3 rounded-xl text-sm font-medium transition-colors duration-300 z-10 ${isActive ? "bg-[#1E3A5F] shadow-md text-white" : "bg-transparent text-gray-600"}`}
+              >
+                <span className="relative z-10 flex items-center gap-2 transition-transform duration-200" style={{ transform: isActive ? 'scale(1.05)' : 'scale(1)' }}>
+                  <Icon size={18} />
+                  <span>{tab.label}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-        {/* محتوای تب‌ها با انیمیشن جابه‌جایی */}
         <div className="relative">
-          <AnimatePresence mode="wait">
-            <m.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 md:p-12 shadow-sm min-h-[400px] text-gray-700 leading-loose"
-            >
+          <div
+            id="policies-panel"
+            role="tabpanel"
+            aria-labelledby={`policies-tab-${activeTab}`}
+            tabIndex={0}
+            className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 md:p-12 shadow-sm min-h-[400px] text-gray-700 leading-loose"
+          >
               
               {activeTab === 'faq' && (
                 <div className="space-y-4">
@@ -151,8 +160,7 @@ export default function Policies() {
                 </div>
               )}
 
-            </m.div>
-          </AnimatePresence>
+          </div>
         </div>
       </div>
     </div>
