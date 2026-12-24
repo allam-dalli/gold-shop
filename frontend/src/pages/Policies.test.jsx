@@ -20,7 +20,7 @@ vi.mock('framer-motion', async () => {
     </div>
   ));
   return {
-    motion: { div: Motion },
+    m: { div: Motion },
     AnimatePresence: ({ children }) => <>{children}</>,
   };
 });

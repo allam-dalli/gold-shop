@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Shield, RotateCcw, HelpCircle, ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import FadeIn from '../components/ui/FadeIn';
 import api from '../services/api';
 
@@ -91,19 +91,11 @@ export default function Policies() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className="relative isolate flex w-full min-w-0 items-center justify-center gap-2 px-3 sm:px-5 py-3 rounded-xl text-sm font-medium transition-colors duration-300 z-10"
+                  className={`relative isolate flex w-full min-w-0 items-center justify-center gap-2 px-3 sm:px-5 py-3 rounded-xl text-sm font-medium transition-colors duration-300 z-10 ${isActive ? "bg-[#1E3A5F] shadow-md" : "bg-transparent"}`}
                 >
-                  {/* 🪄 حباب آبی متحرک */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-tab-pill"
-                      className="absolute inset-0 z-0 bg-[#1E3A5F] rounded-xl shadow-md"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
                   
                   {/* انیمیشن آیکون و متن */}
-                  <motion.div
+                  <m.div
                     animate={{
                       color: isActive ? '#FFFFFF' : '#4B5563', // سفید برای فعال، خاکستری برای غیرفعال
                       scale: isActive ? 1.05 : 1,
@@ -113,7 +105,7 @@ export default function Policies() {
                   >
                     <Icon size={18} />
                     <span>{tab.label}</span>
-                  </motion.div>
+                  </m.div>
                 </button>
               );
             })}
@@ -123,7 +115,7 @@ export default function Policies() {
         {/* محتوای تب‌ها با انیمیشن جابه‌جایی */}
         <div className="relative">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={activeTab}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -159,7 +151,7 @@ export default function Policies() {
                 </div>
               )}
 
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </div>

@@ -1,153 +1,71 @@
-
 ==================== http://localhost:4173/Policies (DETAIL) ====================
+
+## REPORT
+- Lighthouse fetch time: 2026-12-24 15:09:00 UTC
+- Requested URL: http://localhost:4173/Policies
+- Final URL: http://localhost:4173/Policies
+- Lighthouse report: tests/policies.json
+- Performance trace: tests/performance/Policies.json
 
 ## SCORES
 - Performance: 64
 - Accessibility: 92
 - Best Practices: 100
 - SEO: 100
-- PWA: 38
-- Publisher Ads: 0
+- PWA: 38 (separate Lighthouse category; not included in the four requested page scores)
 
 ## METRICS
-- FCP: 2.2 s
-- LCP: 4.4 s
-- TBT: 740 ms
+- FCP: 2.2 s
+- LCP: 4.5 s
+- TBT: 690 ms
 - CLS: 0
-- SI: 2.8 s
-- TTI: 4.6 s
-- TTFB: Root document took 10 ms
+- Speed Index: 2.8 s
+- Time to Interactive: 4.9 s
+- Max Potential FID: 270 ms
+- TTFB: Root document took approximately 10 ms
 
-## LCP PHASES
-- undefined: 0ms
+## OPPORTUNITIES
+- Reduce unused JavaScript: estimated savings 150 ms / 35.3 KiB.
+- Eliminate render-blocking resources: estimated savings 66 ms.
 
-## FAILED AUDITS (with details)
+## PERFORMANCE FINDINGS
+- Main-thread work: 3.3 s.
+  - Script Evaluation: 1,300 ms
+  - Other: 1,243 ms
+  - Style & Layout: 602 ms
+  - Rendering: 96 ms
+  - Parse HTML & CSS: 46 ms
+- JavaScript execution time: approximately 1.3 s.
+  - Main bundle: approximately 1,385 ms total boot-up time, with 1,077 ms scripting.
+  - SVG component chunk: approximately 536 ms total boot-up time.
+  - Gestures chunk: approximately 71 ms total boot-up time.
+- LCP element: policy content paragraph (selector: p.leading-loose).
+  - LCP: approximately 4,540 ms.
+  - TTFB phase: 474 ms (10%).
+  - Render Delay: approximately 4,061 ms (90%).
+- TBT: 690 ms.
+- CLS: 0.
 
-### [0] Web app manifest or service worker do not meet the installability requirements
-- value: 1 reason
-- what: Service worker is the technology that enables your app to use many Progressive Web App features, such as offline, add to homescreen, and push notifications. With proper service worker and manifest implementations, browsers can proactively prompt user...
+## ACCESSIBILITY FINDING
+- aria-required-children (score 0): the tablist element contains tab buttons that Lighthouse reports as invalid children while aria-busy is active.
+  - Element: div.mb-8 with role="tablist".
+  - Affected children: policy tab buttons.
+  - Review tablist/tab roles and ensure the tablist only contains valid tab elements; avoid exposing aria-busy on the tablist while it contains the tab controls.
 
-### [0] Is not configured for a custom splash screen
-- what: A themed splash screen ensures a high-quality experience when users launch your app from their homescreens. .
+## PWA FINDINGS (SEPARATE FROM CORE PAGE SCORES)
+- No manifest link URL was detected.
+- Manifest does not provide the required name, background_color, theme_color, or a 512px PNG icon.
+- No maskable icon was detected.
+- These findings affect PWA/installability audits, not the four core Lighthouse categories listed above.
 
-### [0] Does not set a theme color for the address bar.
-- what: The browser address bar can be themed to match your site. .
-
-### [0] Manifest doesn't have a maskable icon
-- what: A maskable icon ensures that the image fills the entire shape without being letterboxed when installing the app on a device. [Learn about maskable manifest icons](https://developer.chrome.com/docs/lighthouse/pwa/maskable-icon-audit/).
-
-### [0] Minimize main-thread work
-- value: 3.2 s
-- what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
-  - ... +1 more
-
-### [0] Reduce JavaScript execution time
-- value: 1.3 s
-- what: Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)...
-  - /assets/index-D7iTMQBX.js
-  - /Policies
-  - Unattributable
-  - /assets/is-svg-component-wgjYb7vS.js
-
-### [0] Largest Contentful Paint element
-- value: 4,440 ms
-- what: This is the largest contentful element painted within the viewport.
-
-### [0] Elements with an ARIA `[role]` that require children to contain a specific `[role]` are missing some or all of those required children.
-- what: Some ARIA parent roles must contain specific child roles to perform their intended accessibility functions. .
-  - sel: div.bg-[#FAFAF8] > div.max-w-6xl > div.transition-
-
-### [0] Eliminate render-blocking resources
-- value: Potential savings of 80 ms
-- what: Resources are blocking the first paint of your page. Consider delivering critical JS/CSS inline and deferring all non-critical JS/styles. [Learn how to eliminate render-blocking resources](https://developer.chrome.com/docs/lighthouse/performance/rend...
-  - /assets/index-DMXUUagI.css | total 12KB | 170ms
-
-### [0] Reduce unused JavaScript
-- value: Potential savings of 34 KiB
-- what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
-  - /assets/index-D7iTMQBX.js | 34KB | total 83KB
-
-### [38] Largest Contentful Paint
-- value: 4.4 s
-- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
-
-### [38] Max Potential First Input Delay
-- value: 290 ms
-- what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
-
-### [40] Total Blocking Time
-- value: 740 ms
-- what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
-
-### [50] Reduce unused CSS
-- value: Potential savings of 10 KiB
-- what: Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
-  - /assets/index-DMXUUagI.css | 10KB | total 11KB
-
-### [50] Enable text compression
-- value: Potential savings of 3 KiB
-- what: Text-based resources should be served with compression (gzip, deflate or brotli) to minimize total network bytes. .
-  - /api/core/policies/ | 3KB | total 5KB
-
-### [71] First Meaningful Paint
-- value: 3.1 s
-- what: First Meaningful Paint measures when the primary content of a page is visible. .
-
-### [78] First Contentful Paint
-- value: 2.2 s
-- what: First Contentful Paint marks the time at which the first text or image is painted. .
-
-### [81] Time to Interactive
-- value: 4.6 s
-- what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
-
-## MAIN THREAD BREAKDOWN
-- Script Evaluation: 1336ms
-- Other: 1134ms
-- Style & Layout: 617ms
-- Rendering: 49ms
-- Parse HTML & CSS: 34ms
-- Garbage Collection: 14ms
-- Script Parsing & Compilation: 10ms
-
-## JS BOOTUP TIME (top 8)
-- /assets/index-D7iTMQBX.js: total 1510ms (script 1172ms, parse+compile 3ms)
-- /Policies: total 710ms (script 7ms, parse+compile 1ms)
-- Unattributable: total 562ms (script 13ms, parse+compile 0ms)
-- /assets/is-svg-component-wgjYb7vS.js: total 291ms (script 110ms, parse+compile 1ms)
-
-## LONG TASKS (11)
-- /assets/index-D7iTMQBX.js: 334ms at t=1954ms
-- /assets/index-D7iTMQBX.js: 246ms at t=2540ms
-- /assets/index-D7iTMQBX.js: 202ms at t=1752ms
-- /assets/is-svg-component-wgjYb7vS.js: 183ms at t=4756ms
-- /assets/index-D7iTMQBX.js: 167ms at t=2288ms
-- /assets/index-D7iTMQBX.js: 113ms at t=4327ms
-- Unattributable: 94ms at t=621ms
-- /assets/index-D7iTMQBX.js: 85ms at t=2455ms
-- /assets/index-D7iTMQBX.js: 82ms at t=2977ms
-- /assets/index-D7iTMQBX.js: 75ms at t=2786ms
-
-## CRITICAL REQUEST CHAIN
-- root: /Policies (1KB)
+## COUNTERS
+- Console errors: 0
+- Failed requests: 0
 
 ## PAGE WEIGHT
-- Total: Total size was 230 KiB
-- other: 207KB
+- Lighthouse summary reports: 402 KiB total transfer size.
+- Main JS bundle is the largest identified resource; font files and the stylesheet are the next largest resources.
 
-## TOP 15 LARGEST REQUESTS
-- /assets/index-D7iTMQBX.js — 83KB (Script)
-- /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
-- /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
-- /assets/api-Be4AlCbl.js — 19KB (Script)
-- /assets/gestures-Ch1hDnju.js — 16KB (Script)
-- /assets/proxy-CDFnbRSO.js — 14KB (Script)
-- /assets/index-DMXUUagI.css — 12KB (Stylesheet)
-- /assets/is-svg-component-wgjYb7vS.js — 12KB (Script)
-- /api/core/policies/ — 5KB (XHR)
-- /assets/Policies-C8yTI7u0.js — 4KB (Script)
-- /assets/resolve-start-time-vemt685G.js — 4KB (Script)
-- /assets/create-proxy-QmGkWdgR.js — 3KB (Script)
-- /assets/jsx-runtime-C3cWAN_r.js — 3KB (Script)
-- /assets/AnimatePresence-fzh45rTQ.js — 2KB (Script)
-- /favicon.svg — 2KB (Other)
+## STATUS
+- The new Lighthouse JSON and trace are present in the repository.
+- This summary/detail record reflects the newly uploaded report dated 2026-12-24, replacing the stale Policies scores and metrics.
