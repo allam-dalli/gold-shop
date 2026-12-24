@@ -658,3 +658,161 @@ class PoliciesContentAdminAndAPITests(TestCase):
         response = self.client.post('/api/core/policies/', {'sections': []}, format='json')
         self.assertEqual(response.status_code, 405)
         self.assertEqual(PolicySection.objects.count(), 3)
+
+
+
+class PoliciesDatabaseAndAdminRegressionTests(TestCase):
+    def setUp(self):
+        from .models import PolicySection, PolicyClause, PolicyFAQ
+
+        self.PolicySection = PolicySection
+        self.PolicyClause = PolicyClause
+        self.PolicyFAQ = PolicyFAQ
+        self.client = Client()
+        self.admin_user = get_user_model().objects.create_superuser(
+            phone='09129990021',
+            email='policies-regression-admin@example.test',
+            password='test-password',
+        )
+        self.client.force_login(self.admin_user)
+
+    def test_public_api_is_anonymous_read_only_and_rejects_mutation_methods(self):
+        client = APIClient()
+        response = client.get('/api/core/policies/')
+        self.assertEqual(response.status_code, 200)
+
+        for method in ('post', 'put', 'patch', 'delete'):
+            with self.subTest(method=method):
+                request = getattr(client, method)
+                response = request('/api/core/policies/', {}, format='json')
+                self.assertEqual(response.status_code, 405)
+
+    def test_api_respects_section_clause_and_faq_sort_order(self):
+        terms = self.PolicySection.objects.get(key='terms')
+        privacy = self.PolicySection.objects.get(key='privacy')
+        returns = self.PolicySection.objects.get(key='returns')
+        terms.sort_order = 30
+        privacy.sort_order = 10
+        returns.sort_order = 20
+        terms.save()
+        privacy.save()
+        returns.save()
+
+        first_clause = terms.clauses.first()
+        second_clause = terms.clauses.last()
+        if first_clause and second_clause and first_clause.pk != second_clause.pk:
+            first_clause.sort_order = 20
+            second_clause.sort_order = 10
+            first_clause.save()
+            second_clause.save()
+
+        faq_one = self.PolicyFAQ.objects.create(
+            question='سوال مرتب‌سازی اول؟', answer='پاسخ اول', sort_order=20,
+        )
+        faq_two = self.PolicyFAQ.objects.create(
+            question='سوال مرتب‌سازی دوم؟', answer='پاسخ دوم', sort_order=10,
+        )
+
+        response = APIClient().get('/api/core/policies/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item['key'] for item in response.data['sections']],
+            ['privacy', 'returns', 'terms'],
+        )
+        self.assertEqual(
+            [item['question'] for item in response.data['faqs'][:2]],
+            [faq_two.question, faq_one.question],
+        )
+        terms_data = response.data['sections'][-1]
+        if len(terms_data['clauses']) > 1:
+            self.assertLessEqual(
+                terms_data['clauses'][0]['sort_order'],
+                terms_data['clauses'][1]['sort_order'],
+            )
+
+    def test_deleting_a_section_cascades_to_its_clauses(self):
+        section = self.PolicySection.objects.get(key='privacy')
+        clause_ids = list(section.clauses.values_list('id', flat=True))
+        self.assertTrue(clause_ids)
+        section.delete()
+        self.assertFalse(self.PolicyClause.objects.filter(id__in=clause_ids).exists())
+
+    def test_policy_section_cannot_be_added_or_deleted_through_admin(self):
+        section = self.PolicySection.objects.get(key='terms')
+        self.assertEqual(
+            self.client.get(reverse('admin:core_policysection_add')).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse('admin:core_policysection_delete', args=[section.pk])
+            ).status_code,
+            403,
+        )
+        self.assertTrue(self.PolicySection.objects.filter(pk=section.pk).exists())
+
+    def test_staff_without_permissions_cannot_access_policy_admin_models(self):
+        staff_user = get_user_model().objects.create_user(
+            phone='09129990022',
+            password='test-password',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+        for model_name in ('policysection', 'policyclause', 'policyfaq'):
+            with self.subTest(model=model_name):
+                response = self.client.get(
+                    reverse(f'admin:core_{model_name}_changelist')
+                )
+                self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_create_update_and_delete_faq(self):
+        add_response = self.client.post(
+            reverse('admin:core_policyfaq_add'),
+            {
+                'question': 'سوال قابل مدیریت؟',
+                'answer': 'پاسخ اولیه',
+                'sort_order': '90',
+                'is_active': 'on',
+                '_save': 'ذخیره',
+            },
+        )
+        self.assertEqual(add_response.status_code, 302)
+        faq = self.PolicyFAQ.objects.get(question='سوال قابل مدیریت؟')
+
+        edit_response = self.client.post(
+            reverse('admin:core_policyfaq_change', args=[faq.pk]),
+            {
+                'question': 'سوال ویرایش‌شده؟',
+                'answer': 'پاسخ ویرایش‌شده',
+                'sort_order': '80',
+                'is_active': 'on',
+                '_save': 'ذخیره',
+            },
+        )
+        self.assertEqual(edit_response.status_code, 302)
+        public_response = APIClient().get('/api/core/policies/')
+        self.assertIn(
+            'سوال ویرایش‌شده؟',
+            [item['question'] for item in public_response.data['faqs']],
+        )
+
+        delete_response = self.client.post(
+            reverse('admin:core_policyfaq_delete', args=[faq.pk]),
+            {'post': 'yes'},
+        )
+        self.assertEqual(delete_response.status_code, 302)
+        self.assertFalse(self.PolicyFAQ.objects.filter(pk=faq.pk).exists())
+
+    def test_admin_escapes_html_in_policy_faq_content(self):
+        faq = self.PolicyFAQ.objects.create(
+            question='<script>alert(1)</script>',
+            answer='<img src=x onerror=alert(1)>',
+        )
+        response = self.client.get(
+            reverse('admin:core_policyfaq_change', args=[faq.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '&lt;script&gt;')
+        self.assertContains(response, '&lt;img')
+        self.assertNotContains(response, '<script>alert(1)</script>')
+        self.assertNotContains(response, '<img src=x onerror=alert(1)>')
