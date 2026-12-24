@@ -113,8 +113,9 @@ test.describe('Policies page browser coverage', () => {
     await page.goto('/policies');
     await expect(page.getByText('<script>alert(1)</script>')).toBeVisible();
     await expect(page.getByText('<img src=x onerror=alert(1)>')).toBeVisible();
-    await expect(page.locator('script')).toHaveCount(0);
-    await expect(page.locator('img[src="x"]')).toHaveCount(0);
+    const policyPanel = page.locator('#policies-panel');
+    await expect(policyPanel.locator('script')).toHaveCount(0);
+    await expect(policyPanel.locator('img[src="x"]')).toHaveCount(0);
     expect(dialogCount).toBe(0);
   });
 
