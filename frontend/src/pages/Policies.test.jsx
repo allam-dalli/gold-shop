@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Policies from './Policies';
 import api from '../services/api';
 
@@ -51,7 +51,7 @@ describe('Policies managed content', () => {
     expect(screen.getByText('متن تازه از API')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /قوانین سفارش/ })).toBeInTheDocument();
 
-    await screen.findByRole('button', { name: /سوالات متداول/ }).then((button) => button.click());
+    fireEvent.click(await screen.findByRole('button', { name: /سوالات متداول/ }));
     expect(screen.getByText('پرسش جدید؟')).toBeInTheDocument();
     expect(screen.getByText('پاسخ جدید')).toBeInTheDocument();
   });
