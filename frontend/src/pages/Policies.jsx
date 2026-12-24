@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { FileText, Shield, RotateCcw, HelpCircle, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FadeIn from '../components/ui/FadeIn';
+import { useEffect } from 'react';
+import api from '../services/api';
 
 const TABS = [
   { id: 'terms', label: 'قوانین خرید', icon: FileText },
@@ -10,8 +12,56 @@ const TABS = [
   { id: 'faq', label: 'سوالات متداول', icon: HelpCircle },
 ];
 
+const DEFAULT_POLICY_DATA = {
+  sections: [
+    { key: 'terms', tab_label: 'قوانین خرید', title: 'قوانین ثبت سفارش و خرید', clauses: [
+      { heading: '', body: 'تمامی فرآیندهای خرید در گالری طلا بر اساس نرخ لحظه‌ای طلا انجام می‌شود. قیمت‌های نمایش داده شده شامل ارزش طلا، اجرت ساخت، سود فروشنده و مالیات بر ارزش افزوده به صورت کاملاً شفاف تفکیک شده است.' },
+      { heading: '۱. قفل قیمت (Price Lock)', body: 'هنگام ورود به صفحه پرداخت، قیمت محصولات به مدت ۱۵ دقیقه قفل می‌شود. در صورت اتمام این زمان و عدم پرداخت، سفارش لغو شده و قیمت‌ها بر اساس نرخ جدید به‌روزرسانی می‌شوند.' },
+      { heading: '۲. روش‌های پرداخت', body: 'شما می‌توانید از طریق درگاه‌های بانکی امن، کارت به کارت (پس از تأیید کارشناسان) یا پرداخت اقساطی (با احتساب کارمزد درگاه) سفارش خود را تکمیل کنید.' },
+      { heading: '۳. صدور فاکتور رسمی', body: 'برای تمامی سفارش‌ها، فاکتور رسمی با کد رهگیری معتبر صادر می‌شود. جهت صدور فاکتور، درج کد ملی خریدار الزامی است.' },
+    ]},
+    { key: 'privacy', tab_label: 'حریم خصوصی', title: 'سیاست حریم خصوصی', clauses: [
+      { heading: '', body: 'امنیت اطلاعات شخصی شما برای ما از اهمیت بالایی برخوردار است. ما متعهد می‌شویم که اطلاعات شما را تنها در جهت بهبود خدمات و مطابق با قوانین جمهوری اسلامی ایران استفاده کنیم.' },
+      { heading: 'اطلاعات جمع‌آوری شده', body: 'ما نام، شماره تماس، آدرس و کد ملی شما را صرفاً جهت صدور فاکتور رسمی و ارسال سفارش دریافت می‌کنیم.' },
+      { heading: 'عدم اشتراک‌گذاری', body: 'اطلاعات شما به هیچ عنوان در اختیار اشخاص ثالث قرار نمی‌گیرد، مگر در مواردی که مراجع قانونی و قضایی درخواست کنند.' },
+    ]},
+    { key: 'returns', tab_label: 'شرایط مرجوعی', title: 'شرایط بازگشت و ضمانت', clauses: [
+      { heading: '', body: 'فروشگاه ما متعهد به ارائه کالای اصل و باکیفیت است. در صورتی که کالای دریافتی با مشخصات ثبت شده مغایرت داشته باشد، می‌توانید درخواست مرجوعی ثبت کنید.' },
+      { heading: 'مهلت بازگشت', body: 'شما تا ۷ روز پس از دریافت کالا فرصت دارید تا در صورت عدم استفاده و باز نشدن پلمب، درخواست مرجوعی خود را از طریق پنل کاربری ثبت کنید.' },
+      { heading: 'استثناها (مهم)', body: 'توجه داشته باشید که طلای سفارشی و دست‌ساز، شمش‌های سرمایه‌گذاری و محصولاتی که شخصی‌سازی (مثل حکاکی) شده‌اند، به دلیل ماهیت خاص، شامل شرایط بازگشت نمی‌شوند.' },
+    ]},
+  ],
+  faqs: [
+    { question: 'اجرت ساخت چیست و چگونه محاسبه می‌شود؟', answer: 'اجرت ساخت، هزینه‌ای است که بابت طراحی و ساخت زیورآلات دریافت می‌شود. در گالری طلا، درصد اجرت به صورت شفاف برای هر محصول مشخص شده است.' },
+    { question: 'آیا فاکتور رسمی صادر می‌شود؟', answer: 'بله، برای تمامی خریدهای آنلاین و حضوری، فاکتور رسمی با کد رهگیری صادر می‌شود که نشان‌دهنده اصالت کالا است.' },
+    { question: 'ارسال کالا چگونه انجام می‌شود؟', answer: 'تمامی مرسولات با پست پیشتاز یا تیپاکس و به صورت بیمه‌شده ارسال می‌شوند. همچنین امکان تحویل حضوری در فروشگاه البرز وجود دارد.' },
+  ],
+};
+
 export default function Policies() {
   const [activeTab, setActiveTab] = useState('terms');
+  const [policyData, setPolicyData] = useState(DEFAULT_POLICY_DATA);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/core/policies/', { skipAuth: true })
+      .then(({ data }) => {
+        if (!cancelled && Array.isArray(data?.sections) && Array.isArray(data?.faqs)) {
+          setPolicyData(data);
+          const availableKeys = data.sections.map((section) => section.key);
+          setActiveTab((current) => availableKeys.includes(current) ? current : (availableKeys[0] || 'faq'));
+        }
+      })
+      .catch(() => {
+        // Keep the bundled content available if the public API is temporarily unavailable.
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  const visibleTabs = [
+    ...TABS.filter((tab) => tab.id === 'faq' ? policyData.faqs.length > 0 : policyData.sections.some((section) => section.key === tab.id)),
+  ];
+  const activeSection = policyData.sections.find((section) => section.key === activeTab);
 
   return (
     <div className="bg-[#FAFAF8] min-h-screen py-16 overflow-hidden">
@@ -29,7 +79,7 @@ export default function Policies() {
         {/* 🎬 نوار تب‌ها با انیمیشن */}
         <FadeIn delay={150}>
           <div role="tablist" aria-label="بخش‌های قوانین و مقررات" className="mb-8 grid grid-cols-2 md:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm relative">
-            {TABS.map((tab) => {
+            {visibleTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -77,80 +127,30 @@ export default function Policies() {
               className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 md:p-12 shadow-sm min-h-[400px] text-gray-700 leading-loose"
             >
               
-              {/* ۱. قوانین خرید */}
-              {activeTab === 'terms' && (
-                <div className="space-y-6">
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#1E3A5F] mb-6 border-b border-gray-200 pb-4">قوانین ثبت سفارش و خرید</h2>
-                  <p>تمامی فرآیندهای خرید در گالری طلا بر اساس نرخ لحظه‌ای طلا انجام می‌شود. قیمت‌های نمایش داده شده شامل ارزش طلا، اجرت ساخت، سود فروشنده و مالیات بر ارزش افزوده به صورت کاملاً شفاف تفکیک شده است.</p>
-                  <h3 className="text-base sm:text-lg font-bold text-[#1E3A5F] mt-8 mb-2">۱. قفل قیمت (Price Lock)</h3>
-                  <p>هنگام ورود به صفحه پرداخت، قیمت محصولات به مدت ۱۵ دقیقه قفل می‌شود. در صورت اتمام این زمان و عدم پرداخت، سفارش لغو شده و قیمت‌ها بر اساس نرخ جدید به‌روزرسانی می‌شوند.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">۲. روش‌های پرداخت</h3>
-                  <p>شما می‌توانید از طریق درگاه‌های بانکی امن، کارت به کارت (پس از تأیید کارشناسان) یا پرداخت اقساطی (با احتساب کارمزد درگاه) سفارش خود را تکمیل کنید.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">۳. صدور فاکتور رسمی</h3>
-                  <p>برای تمامی سفارش‌ها، فاکتور رسمی با کد رهگیری معتبر صادر می‌شود. جهت صدور فاکتور، درج کد ملی خریدار الزامی است.</p>
-                </div>
-              )}
-
-              {/* ۲. حریم خصوصی */}
-              {activeTab === 'privacy' && (
-                <div className="space-y-6">
-                  <h2 className="text-2xl font-bold text-[#1E3A5F] mb-6 border-b pb-4">سیاست حریم خصوصی</h2>
-                  <p>امنیت اطلاعات شخصی شما برای ما از اهمیت بالایی برخوردار است. ما متعهد می‌شویم که اطلاعات شما را تنها در جهت بهبود خدمات و مطابق با قوانین جمهوری اسلامی ایران استفاده کنیم.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">اطلاعات جمع‌آوری شده</h3>
-                  <p>ما نام، شماره تماس، آدرس و کد ملی شما را صرفاً جهت صدور فاکتور رسمی و ارسال سفارش دریافت می‌کنیم.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">عدم اشتراک‌گذاری</h3>
-                  <p>اطلاعات شما به هیچ عنوان در اختیار اشخاص ثالث قرار نمی‌گیرد، مگر در مواردی که مراجع قانونی و قضایی درخواست کنند.</p>
-                </div>
-              )}
-
-              {/* ۳. شرایط مرجوعی */}
-              {activeTab === 'returns' && (
-                <div className="space-y-6">
-                  <h2 className="text-2xl font-bold text-[#1E3A5F] mb-6 border-b pb-4">شرایط بازگشت و ضمانت</h2>
-                  <p>فروشگاه ما متعهد به ارائه کالای اصل و باکیفیت است. در صورتی که کالای دریافتی با مشخصات ثبت شده مغایرت داشته باشد، می‌توانید درخواست مرجوعی ثبت کنید.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">مهلت بازگشت</h3>
-                  <p>شما تا ۷ روز پس از دریافت کالا فرصت دارید تا در صورت عدم استفاده و باز نشدن پلمب، درخواست مرجوعی خود را از طریق پنل کاربری ثبت کنید.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">استثناها (مهم)</h3>
-                  <p className="bg-gray-50 p-4 rounded-lg border border-gray-200 text-gray-900">
-                    توجه داشته باشید که طلای سفارشی و دست‌ساز، شمش‌های سرمایه‌گذاری و محصولاتی که شخصی‌سازی (مثل حکاکی) شده‌اند، به دلیل ماهیت خاص، شامل شرایط بازگشت نمی‌شوند.
-                  </p>
-                </div>
-              )}
-
-              {/* ۴. سوالات متداول */}
               {activeTab === 'faq' && (
                 <div className="space-y-4">
-                  <h2 className="text-2xl font-bold text-[#1E3A5F] mb-6 border-b pb-4">سوالات متداول</h2>
-                  
-                  <details className="group border border-gray-200 rounded-xl p-4 open:bg-gray-50 transition-all">
-                    <summary className="flex justify-between items-center cursor-pointer font-medium text-[#1E3A5F]">
-                      اجرت ساخت چیست و چگونه محاسبه می‌شود؟
-                      <ChevronDown className="group-open:rotate-180 transition-transform" size={18} />
-                    </summary>
-                    <p className="mt-4 text-gray-600 text-sm leading-relaxed">
-                      اجرت ساخت، هزینه‌ای است که بابت طراحی و ساخت زیورآلات دریافت می‌شود. در گالری طلا، درصد اجرت به صورت شفاف برای هر محصول مشخص شده است.
-                    </p>
-                  </details>
+                  <h2 className="text-2xl font-bold text-[#1E3A5F] mb-6 border-b border-gray-200 pb-4">سوالات متداول</h2>
+                  {policyData.faqs.map((faq) => (
+                    <details key={faq.id || faq.question} className="group border border-gray-200 rounded-xl p-4 open:bg-gray-50 transition-all">
+                      <summary className="flex justify-between items-center gap-4 cursor-pointer font-medium text-[#1E3A5F]">
+                        <span>{faq.question}</span>
+                        <ChevronDown className="group-open:rotate-180 transition-transform shrink-0" size={18} />
+                      </summary>
+                      <p className="mt-4 text-gray-600 text-sm leading-relaxed whitespace-pre-line">{faq.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              )}
 
-                  <details className="group border border-gray-200 rounded-xl p-4 open:bg-gray-50 transition-all">
-                    <summary className="flex justify-between items-center cursor-pointer font-medium text-[#1E3A5F]">
-                      آیا فاکتور رسمی صادر می‌شود؟
-                      <ChevronDown className="group-open:rotate-180 transition-transform" size={18} />
-                    </summary>
-                    <p className="mt-4 text-gray-600 text-sm leading-relaxed">
-                      بله، برای تمامی خریدهای آنلاین و حضوری، فاکتور رسمی با کد رهگیری صادر می‌شود که نشان‌دهنده اصالت کالا است.
-                    </p>
-                  </details>
-
-                  <details className="group border border-gray-200 rounded-xl p-4 open:bg-gray-50 transition-all">
-                    <summary className="flex justify-between items-center cursor-pointer font-medium text-[#1E3A5F]">
-                      ارسال کالا چگونه انجام می‌شود؟
-                      <ChevronDown className="group-open:rotate-180 transition-transform" size={18} />
-                    </summary>
-                    <p className="mt-4 text-gray-600 text-sm leading-relaxed">
-                      تمامی مرسولات با پست پیشتاز یا تیپاکس و به صورت بیمه‌شده ارسال می‌شوند. همچنین امکان تحویل حضوری در فروشگاه البرز وجود دارد.
-                    </p>
-                  </details>
+              {activeSection && (
+                <div className="space-y-6">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#1E3A5F] mb-6 border-b border-gray-200 pb-4">{activeSection.title}</h2>
+                  {activeSection.clauses.map((clause) => (
+                    <section key={clause.id || clause.heading || clause.body}>
+                      {clause.heading && <h3 className="text-base sm:text-lg font-bold text-[#1E3A5F] mt-8 mb-2">{clause.heading}</h3>}
+                      <p className={`leading-loose whitespace-pre-line ${activeTab === 'returns' && clause.heading.startsWith('استثناها') ? 'bg-gray-50 p-4 rounded-lg border border-gray-200 text-gray-900' : ''}`}>{clause.body}</p>
+                    </section>
+                  ))}
                 </div>
               )}
 
