@@ -4,7 +4,9 @@ from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from .models import ContactMessage
+from .models import (
+    ContactMessage, AboutPageContent, LicensePageContent, BusinessLicense,
+)
 from .views import ContactMessageInputSerializer
 
 
@@ -192,3 +194,82 @@ class ContactMessageAdminPermissionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '&lt;script&gt;')
         self.assertNotContains(response, "<script>alert('XSS')</script>")
+
+
+
+class ManagedPublicPageContentAPITests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+        AboutPageContent.objects.create(
+            pk=1,
+            title_line_one='داستان ما',
+            title_line_two='عنوان تست',
+            story_paragraph_one='پاراگراف اول',
+            story_paragraph_two='پاراگراف دوم',
+            experience_years=10,
+            loyal_customers=100,
+            contact_intro='راه ارتباط',
+            meta_title='درباره ما',
+            meta_desc='توضیحات درباره ما',
+        )
+        LicensePageContent.objects.create(
+            pk=1,
+            intro='وضعیت مجوزها',
+            store_name='گالری طلا',
+            entity_type='حقیقی',
+            province='البرز',
+            meta_title='مجوزها',
+            meta_desc='توضیحات مجوزها',
+        )
+        self.not_issued = BusinessLicense.objects.create(
+            code='enamad',
+            title='اینماد',
+            description='هنوز دریافت نشده',
+            status=BusinessLicense.STATUS_NOT_OBTAINED,
+            license_number='SHOULD-NOT-LEAK',
+            verification_url='https://example.test/should-not-leak',
+        )
+        self.issued = BusinessLicense.objects.create(
+            code='union',
+            title='پروانه کسب',
+            description='دریافت شده',
+            status=BusinessLicense.STATUS_ISSUED,
+            license_number='REAL-123',
+            verification_url='https://example.test/verify',
+        )
+
+    def test_about_content_is_public_and_returns_managed_fields(self):
+        response = self.client.get('/api/core/about/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['title_line_two'], 'عنوان تست')
+        self.assertEqual(response.data['experience_years'], 10)
+        self.assertEqual(response.data['meta_title'], 'درباره ما')
+
+    def test_about_content_endpoint_is_read_only(self):
+        response = self.client.post('/api/core/about/', {'title_line_two': 'تغییر غیرمجاز'}, format='json')
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(AboutPageContent.objects.get(pk=1).title_line_two, 'عنوان تست')
+
+    def test_licenses_endpoint_hides_numbers_and_links_until_issued(self):
+        response = self.client.get('/api/core/licenses/')
+        self.assertEqual(response.status_code, 200)
+        licenses = {item['code']: item for item in response.data['licenses']}
+        self.assertEqual(licenses['enamad']['license_number'], '')
+        self.assertEqual(licenses['enamad']['verification_url'], '')
+        self.assertIsNone(licenses['enamad']['issued_at'])
+        self.assertEqual(licenses['union']['license_number'], 'REAL-123')
+        self.assertEqual(licenses['union']['verification_url'], 'https://example.test/verify')
+
+    def test_licenses_endpoint_excludes_hidden_licenses(self):
+        self.not_issued.is_active = False
+        self.not_issued.save(update_fields=['is_active'])
+        cache.clear()
+        response = self.client.get('/api/core/licenses/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['code'] for item in response.data['licenses']], ['union'])
+
+    def test_licenses_content_endpoint_is_read_only(self):
+        response = self.client.post('/api/core/licenses/', {'intro': 'تغییر غیرمجاز'}, format='json')
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(LicensePageContent.objects.get(pk=1).intro, 'وضعیت مجوزها')
