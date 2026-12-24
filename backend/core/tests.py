@@ -201,42 +201,50 @@ class ManagedPublicPageContentAPITests(TestCase):
     def setUp(self):
         cache.clear()
         self.client = APIClient()
-        AboutPageContent.objects.create(
+        AboutPageContent.objects.update_or_create(
             pk=1,
-            title_line_one='داستان ما',
-            title_line_two='عنوان تست',
-            story_paragraph_one='پاراگراف اول',
-            story_paragraph_two='پاراگراف دوم',
-            experience_years=10,
-            loyal_customers=100,
-            contact_intro='راه ارتباط',
-            meta_title='درباره ما',
-            meta_desc='توضیحات درباره ما',
+            defaults={
+                'title_line_one': 'داستان ما',
+                'title_line_two': 'عنوان تست',
+                'story_paragraph_one': 'پاراگراف اول',
+                'story_paragraph_two': 'پاراگراف دوم',
+                'experience_years': 10,
+                'loyal_customers': 100,
+                'contact_intro': 'راه ارتباط',
+                'meta_title': 'درباره ما',
+                'meta_desc': 'توضیحات درباره ما',
+            },
         )
-        LicensePageContent.objects.create(
+        LicensePageContent.objects.update_or_create(
             pk=1,
-            intro='وضعیت مجوزها',
-            store_name='گالری طلا',
-            entity_type='حقیقی',
-            province='البرز',
-            meta_title='مجوزها',
-            meta_desc='توضیحات مجوزها',
+            defaults={
+                'intro': 'وضعیت مجوزها',
+                'store_name': 'گالری طلا',
+                'entity_type': 'حقیقی',
+                'province': 'البرز',
+                'meta_title': 'مجوزها',
+                'meta_desc': 'توضیحات مجوزها',
+            },
         )
-        self.not_issued = BusinessLicense.objects.create(
+        self.not_issued, _ = BusinessLicense.objects.update_or_create(
             code='enamad',
-            title='اینماد',
-            description='هنوز دریافت نشده',
-            status=BusinessLicense.STATUS_NOT_OBTAINED,
-            license_number='SHOULD-NOT-LEAK',
-            verification_url='https://example.test/should-not-leak',
+            defaults={
+                'title': 'اینماد',
+                'description': 'هنوز دریافت نشده',
+                'status': BusinessLicense.STATUS_NOT_OBTAINED,
+                'license_number': 'SHOULD-NOT-LEAK',
+                'verification_url': 'https://example.test/should-not-leak',
+            },
         )
-        self.issued = BusinessLicense.objects.create(
+        self.issued, _ = BusinessLicense.objects.update_or_create(
             code='union',
-            title='پروانه کسب',
-            description='دریافت شده',
-            status=BusinessLicense.STATUS_ISSUED,
-            license_number='REAL-123',
-            verification_url='https://example.test/verify',
+            defaults={
+                'title': 'پروانه کسب',
+                'description': 'دریافت شده',
+                'status': BusinessLicense.STATUS_ISSUED,
+                'license_number': 'REAL-123',
+                'verification_url': 'https://example.test/verify',
+            },
         )
 
     def test_about_content_is_public_and_returns_managed_fields(self):
