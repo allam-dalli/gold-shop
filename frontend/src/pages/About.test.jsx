@@ -63,7 +63,7 @@ describe('About contact form', () => {
     render(<About />);
 
     expect(api.get).toHaveBeenCalledWith('/core/about/', { skipAuth: true });
-    expect(await screen.findByText('عنوان قابل ویرایش')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /عنوان قابل ویرایش/ })).toBeInTheDocument();
     expect(screen.getByText('متن معرفی مدیریت‌شده')).toBeInTheDocument();
     expect(screen.getByText('برای ارتباط تماس بگیرید')).toBeInTheDocument();
   });
