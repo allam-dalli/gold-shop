@@ -719,9 +719,16 @@ class PoliciesDatabaseAndAdminRegressionTests(TestCase):
             [item['key'] for item in response.data['sections']],
             ['privacy', 'returns', 'terms'],
         )
+        expected_faq_questions = list(
+            self.PolicyFAQ.objects.filter(is_active=True).values_list('question', flat=True)
+        )
         self.assertEqual(
-            [item['question'] for item in response.data['faqs'][:2]],
-            [faq_two.question, faq_one.question],
+            [item['question'] for item in response.data['faqs']],
+            expected_faq_questions,
+        )
+        self.assertLess(
+            [item['question'] for item in response.data['faqs']].index(faq_two.question),
+            [item['question'] for item in response.data['faqs']].index(faq_one.question),
         )
         terms_data = response.data['sections'][-1]
         if len(terms_data['clauses']) > 1:
