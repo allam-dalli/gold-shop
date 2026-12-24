@@ -2,13 +2,6 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import Licenses from './Licenses';
-import api from '../services/api';
-
-vi.mock('../services/api', () => ({
-  default: {
-    get: vi.fn(),
-  },
-}));
 
 vi.mock('../components/ui/FadeIn', () => ({
   default: ({ children }) => <div>{children}</div>,
@@ -18,11 +11,13 @@ describe('Licenses page managed content', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('requests public license content without authentication', async () => {
-    api.get.mockResolvedValueOnce({
-      data: {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
         page: {
           intro: 'محتوای مدیریت‌شده مجوزها',
           store_name: 'گالری نمونه',
@@ -43,12 +38,15 @@ describe('Licenses page managed content', () => {
             verification_url: '',
           },
         ],
-      },
-    });
+      }),
+    }));
 
     render(<Licenses />);
 
-    expect(api.get).toHaveBeenCalledWith('/core/licenses/', { skipAuth: true });
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:8000/api/core/licenses/',
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
     expect(await screen.findByText('محتوای مدیریت‌شده مجوزها')).toBeInTheDocument();
     expect(screen.getByText('گالری نمونه')).toBeInTheDocument();
     expect(screen.queryByText(/License ID:/)).not.toBeInTheDocument();
@@ -56,8 +54,9 @@ describe('Licenses page managed content', () => {
   });
 
   it('keeps license numbers and verification links hidden until issued', async () => {
-    api.get.mockResolvedValueOnce({
-      data: {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
         page: {
           intro: 'وضعیت مجوزها',
           store_name: '',
@@ -76,8 +75,8 @@ describe('Licenses page managed content', () => {
             verification_url: 'https://example.test/not-issued',
           },
         ],
-      },
-    });
+      }),
+    }));
 
     render(<Licenses />);
 
@@ -87,8 +86,9 @@ describe('Licenses page managed content', () => {
   });
 
   it('renders official verification only for an issued license with a URL', async () => {
-    api.get.mockResolvedValueOnce({
-      data: {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
         page: {
           intro: 'وضعیت مجوزها',
           store_name: '',
@@ -107,8 +107,8 @@ describe('Licenses page managed content', () => {
             verification_url: 'https://example.test/verify',
           },
         ],
-      },
-    });
+      }),
+    }));
 
     render(<Licenses />);
 
