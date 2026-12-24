@@ -1,121 +1,153 @@
 
-==================== http://localhost:4173/policies (DETAIL) ====================
+==================== http://localhost:4173/Policies (DETAIL) ====================
 
 ## SCORES
-- Performance: 62
-- Accessibility: 100
+- Performance: 64
+- Accessibility: 92
 - Best Practices: 100
-- SEO: 82
-- Agentic Browsing: 50
+- SEO: 100
+- PWA: 38
+- Publisher Ads: 0
 
 ## METRICS
-- FCP: 0.8 s
-- LCP: 3.8 s
-- TBT: 1,620 ms
-- CLS: 0.018
-- SI: 2.9 s
-- TTI: 4.5 s
+- FCP: 2.2 s
+- LCP: 4.4 s
+- TBT: 740 ms
+- CLS: 0
+- SI: 2.8 s
+- TTI: 4.6 s
 - TTFB: Root document took 10 ms
+
+## LCP PHASES
+- undefined: 0ms
 
 ## FAILED AUDITS (with details)
 
+### [0] Web app manifest or service worker do not meet the installability requirements
+- value: 1 reason
+- what: Service worker is the technology that enables your app to use many Progressive Web App features, such as offline, add to homescreen, and push notifications. With proper service worker and manifest implementations, browsers can proactively prompt user...
+
+### [0] Is not configured for a custom splash screen
+- what: A themed splash screen ensures a high-quality experience when users launch your app from their homescreens. .
+
+### [0] Does not set a theme color for the address bar.
+- what: The browser address bar can be themed to match your site. .
+
+### [0] Manifest doesn't have a maskable icon
+- what: A maskable icon ensures that the image fills the entire shape without being letterboxed when installing the app on a device. [Learn about maskable manifest icons](https://developer.chrome.com/docs/lighthouse/pwa/maskable-icon-audit/).
+
 ### [0] Minimize main-thread work
-- value: 4.3 s
+- value: 3.2 s
 - what: Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-break...
   - ... +1 more
 
-### [0] Missing source maps for large first-party JavaScript
-- what: Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. .
+### [0] Reduce JavaScript execution time
+- value: 1.3 s
+- what: Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)...
+  - /assets/index-D7iTMQBX.js
+  - /Policies
+  - Unattributable
+  - /assets/is-svg-component-wgjYb7vS.js
+
+### [0] Largest Contentful Paint element
+- value: 4,440 ms
+- what: This is the largest contentful element painted within the viewport.
+
+### [0] Elements with an ARIA `[role]` that require children to contain a specific `[role]` are missing some or all of those required children.
+- what: Some ARIA parent roles must contain specific child roles to perform their intended accessibility functions. .
+  - sel: div.bg-[#FAFAF8] > div.max-w-6xl > div.transition-
+
+### [0] Eliminate render-blocking resources
+- value: Potential savings of 80 ms
+- what: Resources are blocking the first paint of your page. Consider delivering critical JS/CSS inline and deferring all non-critical JS/styles. [Learn how to eliminate render-blocking resources](https://developer.chrome.com/docs/lighthouse/performance/rend...
+  - /assets/index-DMXUUagI.css | total 12KB | 170ms
 
 ### [0] Reduce unused JavaScript
-- value: Est savings of 191 KiB
+- value: Potential savings of 34 KiB
 - what: Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
-  - /assets/index-B8rMRI9g.js | 191KB | total 270KB
+  - /assets/index-D7iTMQBX.js | 34KB | total 83KB
 
-### [0] Document does not have a meta description
-- what: Meta descriptions may be included in search results to concisely summarize page content. .
+### [38] Largest Contentful Paint
+- value: 4.4 s
+- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
 
-### [0] robots.txt is not valid
-- value: 14 errors found
-- what: If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. .
-  - ... +8 more
-
-### [0] llms.txt does not follow recommendations
-- what: If your llms.txt file does not follow recommendations, large language models may not be able to understand how you want your website to be crawled or used for training. The [llms.txt](https://llmstxt.org/) file should be a Markdown file containing at...
-
-### [0] ARD manifest is invalid
-- what: A valid Agentic Resource Discovery (ARD) manifest, served at `/.well-known/ard.json` or linked with `rel="ard"`, lets AI agents and registries discover and verify your resources. .
-
-### [0] Network dependency tree
-- what: [Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improv...
-  - [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints he...
-  - Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hint...
-
-### [0] Render-blocking requests
-- value: Est savings of 110 ms
-- what: Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.
-  - /assets/index-DYkZyMDD.css | total 12KB | 167ms
-
-### [5] Max Potential First Input Delay
-- value: 560 ms
+### [38] Max Potential First Input Delay
+- value: 290 ms
 - what: The maximum potential First Input Delay that your users could experience is the duration of the longest task. .
 
-### [12] Total Blocking Time
-- value: 1,620 ms
+### [40] Total Blocking Time
+- value: 740 ms
 - what: Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. .
 
 ### [50] Reduce unused CSS
-- value: Est savings of 11 KiB
+- value: Potential savings of 10 KiB
 - what: Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
-  - /assets/index-DYkZyMDD.css | 11KB | total 12KB
+  - /assets/index-DMXUUagI.css | 10KB | total 11KB
 
-### [56] Largest Contentful Paint
-- value: 3.8 s
-- what: Largest Contentful Paint marks the time at which the largest text or image is painted.
+### [50] Enable text compression
+- value: Potential savings of 3 KiB
+- what: Text-based resources should be served with compression (gzip, deflate or brotli) to minimize total network bytes. .
+  - /api/core/policies/ | 3KB | total 5KB
 
-### [82] Time to Interactive
-- value: 4.5 s
+### [71] First Meaningful Paint
+- value: 3.1 s
+- what: First Meaningful Paint measures when the primary content of a page is visible. .
+
+### [78] First Contentful Paint
+- value: 2.2 s
+- what: First Contentful Paint marks the time at which the first text or image is painted. .
+
+### [81] Time to Interactive
+- value: 4.6 s
 - what: Time to Interactive is the amount of time it takes for the page to become fully interactive. .
 
 ## MAIN THREAD BREAKDOWN
-- Other: 1553ms
-- Style & Layout: 1517ms
-- Script Evaluation: 1069ms
-- Rendering: 67ms
-- Parse HTML & CSS: 33ms
-- Script Parsing & Compilation: 14ms
-- Garbage Collection: 10ms
+- Script Evaluation: 1336ms
+- Other: 1134ms
+- Style & Layout: 617ms
+- Rendering: 49ms
+- Parse HTML & CSS: 34ms
+- Garbage Collection: 14ms
+- Script Parsing & Compilation: 10ms
 
 ## JS BOOTUP TIME (top 8)
-- /policies: total 1753ms (script 7ms, parse+compile 1ms)
-- /assets/index-B8rMRI9g.js: total 1326ms (script 1050ms, parse+compile 13ms)
-- Unattributable: total 1158ms (script 8ms, parse+compile 0ms)
+- /assets/index-D7iTMQBX.js: total 1510ms (script 1172ms, parse+compile 3ms)
+- /Policies: total 710ms (script 7ms, parse+compile 1ms)
+- Unattributable: total 562ms (script 13ms, parse+compile 0ms)
+- /assets/is-svg-component-wgjYb7vS.js: total 291ms (script 110ms, parse+compile 1ms)
 
-## LONG TASKS (13)
-- /policies: 561ms at t=1368ms
-- /assets/index-B8rMRI9g.js: 335ms at t=3886ms
-- Unattributable: 311ms at t=1008ms
-- /assets/index-B8rMRI9g.js: 220ms at t=3666ms
-- Unattributable: 185ms at t=675ms
-- /assets/index-B8rMRI9g.js: 152ms at t=3368ms
-- /assets/index-B8rMRI9g.js: 146ms at t=3520ms
-- Unattributable: 109ms at t=860ms
-- /assets/index-B8rMRI9g.js: 101ms at t=4414ms
-- /assets/index-B8rMRI9g.js: 83ms at t=4260ms
+## LONG TASKS (11)
+- /assets/index-D7iTMQBX.js: 334ms at t=1954ms
+- /assets/index-D7iTMQBX.js: 246ms at t=2540ms
+- /assets/index-D7iTMQBX.js: 202ms at t=1752ms
+- /assets/is-svg-component-wgjYb7vS.js: 183ms at t=4756ms
+- /assets/index-D7iTMQBX.js: 167ms at t=2288ms
+- /assets/index-D7iTMQBX.js: 113ms at t=4327ms
+- Unattributable: 94ms at t=621ms
+- /assets/index-D7iTMQBX.js: 85ms at t=2455ms
+- /assets/index-D7iTMQBX.js: 82ms at t=2977ms
+- /assets/index-D7iTMQBX.js: 75ms at t=2786ms
+
+## CRITICAL REQUEST CHAIN
+- root: /Policies (1KB)
 
 ## PAGE WEIGHT
-- Total: Total size was 402 KiB
-- other: 401KB
+- Total: Total size was 230 KiB
+- other: 207KB
 
 ## TOP 15 LARGEST REQUESTS
-- /assets/index-B8rMRI9g.js — 274KB (Script)
-- /assets/vazirmatn-arabic-500-normal-C_lbnnKa.woff2 — 22KB (Font)
+- /assets/index-D7iTMQBX.js — 83KB (Script)
 - /assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2 — 22KB (Font)
 - /assets/vazirmatn-arabic-400-normal-DMZFCm7K.woff2 — 21KB (Font)
-- /assets/vazirmatn-latin-700-normal-9BlbvDRV.woff2 — 16KB (Font)
-- /assets/vazirmatn-latin-500-normal-6zZzgpg4.woff2 — 16KB (Font)
-- /assets/vazirmatn-latin-400-normal-BT_DHTc7.woff2 — 16KB (Font)
-- /assets/index-DYkZyMDD.css — 12KB (Stylesheet)
-- /api/blog/proxy-prices/ — 1KB (XHR)
-- /policies — 1KB (Document)
-- /vite.svg — 1KB (Other)
+- /assets/api-Be4AlCbl.js — 19KB (Script)
+- /assets/gestures-Ch1hDnju.js — 16KB (Script)
+- /assets/proxy-CDFnbRSO.js — 14KB (Script)
+- /assets/index-DMXUUagI.css — 12KB (Stylesheet)
+- /assets/is-svg-component-wgjYb7vS.js — 12KB (Script)
+- /api/core/policies/ — 5KB (XHR)
+- /assets/Policies-C8yTI7u0.js — 4KB (Script)
+- /assets/resolve-start-time-vemt685G.js — 4KB (Script)
+- /assets/create-proxy-QmGkWdgR.js — 3KB (Script)
+- /assets/jsx-runtime-C3cWAN_r.js — 3KB (Script)
+- /assets/AnimatePresence-fzh45rTQ.js — 2KB (Script)
+- /favicon.svg — 2KB (Other)
