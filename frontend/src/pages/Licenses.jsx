@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, FileText, CheckCircle2 } from 'lucide-react';
 import FadeIn from '../components/ui/FadeIn';
-import api from '../services/api';
 
 const DEFAULT_PAGE = {
   intro: 'در این صفحه وضعیت مجوزها و اطلاعات قابل استعلام فروشگاه را به‌صورت شفاف منتشر می‌کنیم. اطلاعات رسمی هر مجوز پس از دریافت و ثبت آن در همین صفحه قرار خواهد گرفت.',
@@ -31,17 +30,26 @@ export default function Licenses() {
   const [content, setContent] = useState({ page: DEFAULT_PAGE, licenses: DEFAULT_LICENSES });
 
   useEffect(() => {
-    let isMounted = true;
-    api.get('/core/licenses/', { skipAuth: true })
-      .then(({ data }) => {
-        if (isMounted && data?.page && Array.isArray(data.licenses)) {
+    const controller = new AbortController();
+    const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\\/+$/, '');
+
+    fetch(`${apiBaseUrl}/core/licenses/`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Unable to load license content');
+        return response.json();
+      })
+      .then((data) => {
+        if (data?.page && Array.isArray(data.licenses)) {
           setContent(data);
         }
       })
-      .catch(() => {
-        // در صورت خطای API، متن شفاف پیش‌فرض نمایش داده می‌شود.
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          // در صورت خطای API، متن شفاف پیش‌فرض نمایش داده می‌شود.
+        }
       });
-    return () => { isMounted = false; };
+
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
