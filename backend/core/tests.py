@@ -197,6 +197,300 @@ class ContactMessageAdminPermissionTests(TestCase):
 
 
 
+class ManagedPagesAdminWorkflowTests(TestCase):
+    """Exercise Django Admin workflows and verify their public API effects."""
+
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = get_user_model().objects.create_superuser(
+            phone='09129990001',
+            email='managed-pages-admin@example.test',
+            password='test-password',
+        )
+        self.client.force_login(self.admin_user)
+
+        self.about = AboutPageContent.objects.update_or_create(
+            pk=1,
+            defaults={
+                'title_line_one': 'داستان ما',
+                'title_line_two': 'عنوان اولیه',
+                'story_paragraph_one': 'متن اول',
+                'story_paragraph_two': 'متن دوم',
+                'contact_intro': 'راه ارتباط',
+            },
+        )[0]
+        self.page = LicensePageContent.objects.update_or_create(
+            pk=1,
+            defaults={'intro': 'معرفی اولیه'},
+        )[0]
+        self.license = BusinessLicense.objects.update_or_create(
+            code='enamad',
+            defaults={
+                'title': 'اینماد',
+                'description': 'دریافت نشده',
+                'status': BusinessLicense.STATUS_NOT_OBTAINED,
+            },
+        )[0]
+
+    def _post_change(self, model_name, obj, data):
+        url = reverse(f'admin:core_{model_name}_change', args=[obj.pk])
+        return self.client.post(url, data)
+
+    def test_admin_dashboard_and_managed_models_are_accessible(self):
+        response = self.client.get(reverse('admin:index'))
+        self.assertEqual(response.status_code, 200)
+        for model_name in ('aboutpagecontent', 'licensepagecontent', 'businesslicense'):
+            with self.subTest(model=model_name):
+                response = self.client.get(reverse(f'admin:core_{model_name}_changelist'))
+                self.assertEqual(response.status_code, 200)
+
+    def test_about_content_can_be_updated_in_admin_and_is_reflected_by_public_api(self):
+        response = self._post_change('aboutpagecontent', self.about, {
+            'title_line_one': 'داستان تازه',
+            'title_line_two': 'عنوان ویرایش‌شده',
+            'story_paragraph_one': 'پاراگراف جدید اول',
+            'story_paragraph_two': 'پاراگراف جدید دوم',
+            'experience_years': '21',
+            'loyal_customers': '2300',
+            'store_image_url': '',
+            'store_image_alt': 'تصویر فروشگاه',
+            'contact_intro': 'برای تماس با ما',
+            'address': 'کرج، خیابان نمونه',
+            'landline_phone': '02612345678',
+            'mobile_phone': '09123456789',
+            'weekday_hours': 'شنبه تا پنجشنبه ۹ تا ۲۰',
+            'friday_hours': 'جمعه تعطیل',
+            'map_url': '',
+            'meta_title': 'درباره ما - جدید',
+            'meta_desc': 'توضیحات جدید',
+            'is_active': 'on',
+            '_save': 'ذخیره',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.about.refresh_from_db()
+        self.assertEqual(self.about.title_line_two, 'عنوان ویرایش‌شده')
+        self.assertEqual(self.about.experience_years, 21)
+
+        public_response = self.client.get('/api/core/about/')
+        self.assertEqual(public_response.status_code, 200)
+        self.assertEqual(public_response.data['title_line_two'], 'عنوان ویرایش‌شده')
+        self.assertEqual(public_response.data['mobile_phone'], '09123456789')
+
+    def test_license_page_content_can_be_updated_and_is_reflected_by_public_api(self):
+        response = self._post_change('licensepagecontent', self.page, {
+            'intro': 'متن معرفی ویرایش‌شده',
+            'store_name': 'گالری آزمایشی',
+            'entity_type': 'حقوقی',
+            'province': 'تهران',
+            'meta_title': 'مجوزها - جدید',
+            'meta_desc': 'توضیحات سئو جدید',
+            'is_active': 'on',
+            '_save': 'ذخیره',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.page.refresh_from_db()
+        self.assertEqual(self.page.intro, 'متن معرفی ویرایش‌شده')
+
+        public_response = self.client.get('/api/core/licenses/')
+        self.assertEqual(public_response.status_code, 200)
+        self.assertEqual(public_response.data['page']['store_name'], 'گالری آزمایشی')
+
+    def test_admin_can_create_license_and_public_api_reflects_it(self):
+        response = self.client.post(reverse('admin:core_businesslicense_add'), {
+            'code': 'union',
+            'title': 'پروانه کسب اتحادیه',
+            'description': 'در حال پیگیری',
+            'status': BusinessLicense.STATUS_IN_PROGRESS,
+            'license_number': '',
+            'verification_url': '',
+            'issued_at': '',
+            'expires_at': '',
+            'is_active': 'on',
+            'sort_order': '20',
+            '_save': 'ذخیره',
+        })
+        self.assertEqual(response.status_code, 302)
+        created = BusinessLicense.objects.get(code='union')
+        self.assertEqual(created.status, BusinessLicense.STATUS_IN_PROGRESS)
+
+        public_response = self.client.get('/api/core/licenses/')
+        self.assertEqual(public_response.status_code, 200)
+        api_license = next(item for item in public_response.data['licenses'] if item['code'] == 'union')
+        self.assertEqual(api_license['status'], BusinessLicense.STATUS_IN_PROGRESS)
+
+    def test_license_status_transitions_control_public_sensitive_fields(self):
+        change_url = reverse('admin:core_businesslicense_change', args=[self.license.pk])
+        base_data = {
+            'code': 'enamad',
+            'title': 'اینماد',
+            'description': 'وضعیت مجوز',
+            'license_number': 'EN-12345',
+            'verification_url': 'https://verify.example.test/license',
+            'issued_at': '2026-01-10',
+            'expires_at': '2027-01-10',
+            'is_active': 'on',
+            'sort_order': '10',
+            '_save': 'ذخیره',
+        }
+
+        for status in (
+            BusinessLicense.STATUS_NOT_OBTAINED,
+            BusinessLicense.STATUS_IN_PROGRESS,
+        ):
+            with self.subTest(status=status):
+                response = self.client.post(change_url, {**base_data, 'status': status})
+                self.assertEqual(response.status_code, 302)
+                public_response = self.client.get('/api/core/licenses/')
+                item = next(x for x in public_response.data['licenses'] if x['code'] == 'enamad')
+                self.assertEqual(item['license_number'], '')
+                self.assertEqual(item['verification_url'], '')
+                self.assertIsNone(item['issued_at'])
+                self.assertIsNone(item['expires_at'])
+
+        response = self.client.post(
+            change_url,
+            {**base_data, 'status': BusinessLicense.STATUS_ISSUED},
+        )
+        self.assertEqual(response.status_code, 302)
+        public_response = self.client.get('/api/core/licenses/')
+        item = next(x for x in public_response.data['licenses'] if x['code'] == 'enamad')
+        self.assertEqual(item['license_number'], 'EN-12345')
+        self.assertEqual(item['verification_url'], 'https://verify.example.test/license')
+        self.assertEqual(item['issued_at'], '2026-01-10')
+        self.assertEqual(item['expires_at'], '2027-01-10')
+
+    def test_invalid_official_url_is_rejected_by_admin_form(self):
+        response = self.client.post(
+            reverse('admin:core_businesslicense_change', args=[self.license.pk]),
+            {
+                'code': 'enamad',
+                'title': 'اینماد',
+                'description': 'تست لینک نامعتبر',
+                'status': BusinessLicense.STATUS_ISSUED,
+                'license_number': 'EN-INVALID',
+                'verification_url': 'javascript:alert(1)',
+                'issued_at': '',
+                'expires_at': '',
+                'is_active': 'on',
+                'sort_order': '10',
+                '_save': 'ذخیره',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.license.refresh_from_db()
+        self.assertEqual(self.license.status, BusinessLicense.STATUS_NOT_OBTAINED)
+        self.assertEqual(self.license.license_number, '')
+
+    def test_deactivating_license_removes_it_from_public_api_but_keeps_admin_record(self):
+        response = self.client.post(
+            reverse('admin:core_businesslicense_change', args=[self.license.pk]),
+            {
+                'code': 'enamad',
+                'title': 'اینماد',
+                'description': 'غیرفعال',
+                'status': BusinessLicense.STATUS_NOT_OBTAINED,
+                'license_number': '',
+                'verification_url': '',
+                'issued_at': '',
+                'expires_at': '',
+                'sort_order': '10',
+                '_save': 'ذخیره',
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.license.refresh_from_db()
+        self.assertFalse(self.license.is_active)
+        public_response = self.client.get('/api/core/licenses/')
+        self.assertEqual(public_response.status_code, 200)
+        self.assertNotIn('enamad', [item['code'] for item in public_response.data['licenses']])
+        self.assertTrue(BusinessLicense.objects.filter(pk=self.license.pk).exists())
+
+    def test_singleton_pages_cannot_be_added_or_deleted_from_admin(self):
+        for model_name, obj in (
+            ('aboutpagecontent', self.about),
+            ('licensepagecontent', self.page),
+        ):
+            with self.subTest(model=model_name):
+                add_response = self.client.get(reverse(f'admin:core_{model_name}_add'))
+                self.assertEqual(add_response.status_code, 403)
+                delete_response = self.client.get(
+                    reverse(f'admin:core_{model_name}_delete', args=[obj.pk])
+                )
+                self.assertEqual(delete_response.status_code, 403)
+                self.assertTrue(obj.__class__.objects.filter(pk=1).exists())
+
+    def test_admin_change_forms_keep_updated_at_read_only(self):
+        for model_name, obj in (
+            ('aboutpagecontent', self.about),
+            ('licensepagecontent', self.page),
+        ):
+            with self.subTest(model=model_name):
+                response = self.client.get(
+                    reverse(f'admin:core_{model_name}_change', args=[obj.pk])
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'updated_at')
+                self.assertNotContains(response, 'name="updated_at"')
+
+    def test_staff_without_permissions_cannot_access_managed_admin(self):
+        staff_user = get_user_model().objects.create_user(
+            phone='09129990002',
+            password='test-password',
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+        for model_name in ('aboutpagecontent', 'licensepagecontent', 'businesslicense'):
+            with self.subTest(model=model_name):
+                response = self.client.get(reverse(f'admin:core_{model_name}_changelist'))
+                self.assertEqual(response.status_code, 403)
+
+    def test_staff_with_change_permission_can_edit_but_cannot_add_or_delete_singletons(self):
+        from django.contrib.auth.models import Permission
+        from django.contrib.contenttypes.models import ContentType
+
+        staff_user = get_user_model().objects.create_user(
+            phone='09129990003',
+            password='test-password',
+            is_staff=True,
+        )
+        content_type = ContentType.objects.get_for_model(AboutPageContent)
+        change_permission = Permission.objects.get(
+            content_type=content_type,
+            codename='change_aboutpagecontent',
+        )
+        staff_user.user_permissions.add(change_permission)
+        self.client.force_login(staff_user)
+
+        change_response = self.client.get(
+            reverse('admin:core_aboutpagecontent_change', args=[self.about.pk])
+        )
+        self.assertEqual(change_response.status_code, 200)
+        self.assertEqual(
+            self.client.get(reverse('admin:core_aboutpagecontent_add')).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse('admin:core_aboutpagecontent_delete', args=[self.about.pk])
+            ).status_code,
+            403,
+        )
+
+    def test_license_sorting_and_admin_filters_are_available(self):
+        second = BusinessLicense.objects.create(
+            code='union',
+            title='پروانه کسب',
+            status=BusinessLicense.STATUS_ISSUED,
+            sort_order=1,
+        )
+        response = self.client.get(
+            reverse('admin:core_businesslicense_changelist') + '?status__exact=issued'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, second.title)
+        self.assertNotContains(response, self.license.title)
+
+
 class ManagedPublicPageContentAPITests(TestCase):
     def setUp(self):
         cache.clear()
