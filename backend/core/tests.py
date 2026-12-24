@@ -575,3 +575,67 @@ class ManagedPublicPageContentAPITests(TestCase):
         response = self.client.post('/api/core/licenses/', {'intro': 'تغییر غیرمجاز'}, format='json')
         self.assertEqual(response.status_code, 405)
         self.assertEqual(LicensePageContent.objects.get(pk=1).intro, 'وضعیت مجوزها')
+
+
+
+class PoliciesContentAdminAndAPITests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = get_user_model().objects.create_superuser(
+            phone='09129990011', email='policies-admin@example.test',
+            password='test-password',
+        )
+        self.client.force_login(self.admin_user)
+
+    def test_seeded_policy_sections_and_faq_are_available_from_public_api(self):
+        response = self.client.get('/api/core/policies/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['key'] for item in response.data['sections']], ['terms', 'privacy', 'returns'])
+        self.assertEqual(len(response.data['faqs']), 3)
+        self.assertTrue(response.data['sections'][0]['clauses'])
+
+    def test_admin_can_edit_policy_clause_and_public_api_reflects_change(self):
+        from .models import PolicySection, PolicyClause
+        section = PolicySection.objects.get(key='privacy')
+        clause = section.clauses.get(heading='اطلاعات جمع‌آوری شده')
+        response = self.client.post(
+            reverse('admin:core_policyclause_change', args=[clause.pk]),
+            {
+                'section': str(section.pk),
+                'heading': clause.heading,
+                'body': 'متن به‌روزشده از پنل مدیریت',
+                'sort_order': str(clause.sort_order),
+                'is_active': 'on',
+                '_save': 'ذخیره',
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        response = self.client.get('/api/core/policies/')
+        privacy = next(item for item in response.data['sections'] if item['key'] == 'privacy')
+        self.assertEqual(
+            next(item for item in privacy['clauses'] if item['heading'] == clause.heading)['body'],
+            'متن به‌روزشده از پنل مدیریت',
+        )
+
+    def test_admin_can_add_and_hide_faq_items(self):
+        from .models import PolicyFAQ
+        response = self.client.post(reverse('admin:core_policyfaq_add'), {
+            'question': 'سوال جدید؟',
+            'answer': 'پاسخ جدید',
+            'sort_order': '40',
+            'is_active': 'on',
+            '_save': 'ذخیره',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(PolicyFAQ.objects.filter(question='سوال جدید؟').exists())
+        faq = PolicyFAQ.objects.get(question='سوال جدید؟')
+        faq.is_active = False
+        faq.save(update_fields=['is_active'])
+        response = self.client.get('/api/core/policies/')
+        self.assertNotIn('سوال جدید؟', [item['question'] for item in response.data['faqs']])
+
+    def test_policy_content_api_is_read_only(self):
+        from .models import PolicySection
+        response = self.client.post('/api/core/policies/', {'sections': []}, format='json')
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(PolicySection.objects.count(), 3)
