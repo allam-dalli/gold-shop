@@ -74,7 +74,7 @@ export default function Policies() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
-              className="bg-white border border-gray-200 rounded-2xl p-8 md:p-12 shadow-sm min-h-[400px] text-gray-900 leading-loose"
+              className="bg-white border border-gray-200 rounded-2xl p-8 md:p-12 shadow-sm min-h-[400px] text-gray-700 leading-loose"
             >
               
               {/* ۱. قوانین خرید */}
