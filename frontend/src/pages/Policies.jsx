@@ -15,7 +15,7 @@ export default function Policies() {
 
   return (
     <div className="bg-[#FAFAF8] min-h-screen py-16 overflow-hidden">
-      <div className="max-w-4xl mx-auto px-6 text-gray-900">
+      <div className="max-w-6xl mx-auto px-6 text-gray-900">
         
         <div className="text-center mb-12">
             <h1 className="text-3xl md:text-4xl font-bold text-[#1E3A5F] mb-4">
@@ -28,7 +28,7 @@ export default function Policies() {
 
         {/* 🎬 نوار تب‌ها با انیمیشن */}
         <FadeIn delay={150}>
-          <div className="flex flex-wrap justify-center gap-2 mb-8 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm relative">
+          <div role="tablist" aria-label="بخش‌های قوانین و مقررات" className="mb-8 grid grid-cols-2 md:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm relative">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -36,7 +36,7 @@ export default function Policies() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className="relative isolate flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-medium transition-colors duration-300 z-10"
+                  className="relative isolate flex w-full min-w-0 items-center justify-center gap-2 px-3 sm:px-5 py-3 rounded-xl text-sm font-medium transition-colors duration-300 z-10"
                 >
                   {/* 🪄 حباب آبی متحرک */}
                   {isActive && (
@@ -74,15 +74,15 @@ export default function Policies() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
-              className="bg-white border border-gray-200 rounded-2xl p-8 md:p-12 shadow-sm min-h-[400px] text-gray-700 leading-loose"
+              className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 md:p-12 shadow-sm min-h-[400px] text-gray-700 leading-loose"
             >
               
               {/* ۱. قوانین خرید */}
               {activeTab === 'terms' && (
                 <div className="space-y-6">
-                  <h2 className="text-2xl font-bold text-[#1E3A5F] mb-6 border-b pb-4">قوانین ثبت سفارش و خرید</h2>
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#1E3A5F] mb-6 border-b border-gray-200 pb-4">قوانین ثبت سفارش و خرید</h2>
                   <p>تمامی فرآیندهای خرید در گالری طلا بر اساس نرخ لحظه‌ای طلا انجام می‌شود. قیمت‌های نمایش داده شده شامل ارزش طلا، اجرت ساخت، سود فروشنده و مالیات بر ارزش افزوده به صورت کاملاً شفاف تفکیک شده است.</p>
-                  <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">۱. قفل قیمت (Price Lock)</h3>
+                  <h3 className="text-base sm:text-lg font-bold text-[#1E3A5F] mt-8 mb-2">۱. قفل قیمت (Price Lock)</h3>
                   <p>هنگام ورود به صفحه پرداخت، قیمت محصولات به مدت ۱۵ دقیقه قفل می‌شود. در صورت اتمام این زمان و عدم پرداخت، سفارش لغو شده و قیمت‌ها بر اساس نرخ جدید به‌روزرسانی می‌شوند.</p>
                   <h3 className="text-lg font-bold text-[#1E3A5F] mt-8 mb-2">۲. روش‌های پرداخت</h3>
                   <p>شما می‌توانید از طریق درگاه‌های بانکی امن، کارت به کارت (پس از تأیید کارشناسان) یا پرداخت اقساطی (با احتساب کارمزد درگاه) سفارش خود را تکمیل کنید.</p>
