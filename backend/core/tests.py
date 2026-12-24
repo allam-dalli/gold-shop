@@ -297,8 +297,8 @@ class ManagedPagesAdminWorkflowTests(TestCase):
 
     def test_admin_can_create_license_and_public_api_reflects_it(self):
         response = self.client.post(reverse('admin:core_businesslicense_add'), {
-            'code': 'union',
-            'title': 'پروانه کسب اتحادیه',
+            'code': 'other',
+            'title': 'سایر مجوزها',
             'description': 'در حال پیگیری',
             'status': BusinessLicense.STATUS_IN_PROGRESS,
             'license_number': '',
@@ -310,12 +310,12 @@ class ManagedPagesAdminWorkflowTests(TestCase):
             '_save': 'ذخیره',
         })
         self.assertEqual(response.status_code, 302)
-        created = BusinessLicense.objects.get(code='union')
+        created = BusinessLicense.objects.get(code='other')
         self.assertEqual(created.status, BusinessLicense.STATUS_IN_PROGRESS)
 
         public_response = self.client.get('/api/core/licenses/')
         self.assertEqual(public_response.status_code, 200)
-        api_license = next(item for item in public_response.data['licenses'] if item['code'] == 'union')
+        api_license = next(item for item in public_response.data['licenses'] if item['code'] == 'other')
         self.assertEqual(api_license['status'], BusinessLicense.STATUS_IN_PROGRESS)
 
     def test_license_status_transitions_control_public_sensitive_fields(self):
@@ -478,8 +478,8 @@ class ManagedPagesAdminWorkflowTests(TestCase):
 
     def test_license_sorting_and_admin_filters_are_available(self):
         second = BusinessLicense.objects.create(
-            code='union',
-            title='پروانه کسب',
+            code='other',
+            title='سایر مجوزها',
             status=BusinessLicense.STATUS_ISSUED,
             sort_order=1,
         )
