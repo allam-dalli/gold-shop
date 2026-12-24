@@ -57,7 +57,6 @@ def about_page_content(request):
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
-@cache_page(60)
 def licenses_page_content(request):
     page = LicensePageContent.objects.filter(pk=1, is_active=True).first()
     if not page:
