@@ -2,6 +2,7 @@ from django.contrib import admin
 from .models import (
     SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage,
     AboutPageContent, LicensePageContent, BusinessLicense,
+    PolicySection, PolicyClause, PolicyFAQ,
 )
 
 
@@ -97,3 +98,29 @@ class ContactMessageAdmin(admin.ModelAdmin):
     search_fields = ('name', 'phone', 'subject', 'message')
     readonly_fields = ('created_at',)
     list_editable = ('is_read',)
+
+
+
+class PolicyClauseInline(admin.TabularInline):
+    model = PolicyClause
+    extra = 1
+    fields = ('heading', 'body', 'sort_order', 'is_active')
+    ordering = ('sort_order',)
+
+
+@admin.register(PolicySection)
+class PolicySectionAdmin(admin.ModelAdmin):
+    list_display = ('tab_label', 'key', 'is_active', 'sort_order')
+    list_filter = ('is_active',)
+    list_editable = ('is_active', 'sort_order')
+    ordering = ('sort_order',)
+    inlines = (PolicyClauseInline,)
+
+
+@admin.register(PolicyFAQ)
+class PolicyFAQAdmin(admin.ModelAdmin):
+    list_display = ('question', 'is_active', 'sort_order')
+    list_filter = ('is_active',)
+    list_editable = ('is_active', 'sort_order')
+    search_fields = ('question', 'answer')
+    ordering = ('sort_order',)
