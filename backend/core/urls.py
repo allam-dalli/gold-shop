@@ -8,5 +8,6 @@ urlpatterns = [
     path('pages/<slug:slug>/', views.page_detail),
     path('about/', views.about_page_content),
     path('licenses/', views.licenses_page_content),
+    path('policies/', views.policies_page_content),
     path('contact/', views.contact_message),
 ]
