@@ -8,11 +8,13 @@ from rest_framework.response import Response
 from .models import (
     SiteSettings, PaymentMethod, ShippingMethod, Page, ContactMessage,
     AboutPageContent, LicensePageContent, BusinessLicense,
+    PolicySection, PolicyFAQ,
 )
 from .serializers import (
     SiteSettingsSerializer, PaymentMethodSerializer,
     ShippingMethodSerializer, PageSerializer, AboutPageContentSerializer,
     LicensePageContentSerializer, BusinessLicenseSerializer,
+    PolicySectionSerializer, PolicyFAQSerializer,
 )
 
 
@@ -65,6 +67,17 @@ def licenses_page_content(request):
     return Response({
         'page': LicensePageContentSerializer(page).data,
         'licenses': BusinessLicenseSerializer(licenses, many=True).data,
+    })
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def policies_page_content(request):
+    sections = PolicySection.objects.filter(is_active=True).prefetch_related('clauses')
+    faqs = PolicyFAQ.objects.filter(is_active=True)
+    return Response({
+        'sections': PolicySectionSerializer(sections, many=True).data,
+        'faqs': PolicyFAQSerializer(faqs, many=True).data,
     })
 
 
