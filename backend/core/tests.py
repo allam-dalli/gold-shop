@@ -796,6 +796,22 @@ class PoliciesDatabaseAndAdminRegressionTests(TestCase):
             [item['question'] for item in public_response.data['faqs']],
         )
 
+        inactive_edit_response = self.client.post(
+            reverse('admin:core_policyfaq_change', args=[faq.pk]),
+            {
+                'question': 'سوال ویرایش‌شده؟',
+                'answer': 'پاسخ غیرفعال',
+                'sort_order': '80',
+                '_save': 'ذخیره',
+            },
+        )
+        self.assertEqual(inactive_edit_response.status_code, 302)
+        public_response = APIClient().get('/api/core/policies/')
+        self.assertNotIn(
+            'سوال ویرایش‌شده؟',
+            [item['question'] for item in public_response.data['faqs']],
+        )
+
         delete_response = self.client.post(
             reverse('admin:core_policyfaq_delete', args=[faq.pk]),
             {'post': 'yes'},
